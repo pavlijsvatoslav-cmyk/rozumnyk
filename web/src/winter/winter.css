@@ -1,0 +1,29 @@
+.cosmic-hero.winter-hero {
+  background: radial-gradient(ellipse at 71% 0%, #32566b66, transparent 53%), radial-gradient(ellipse at 97% 77%, #31395985, transparent 41%), linear-gradient(125deg,#0d1b2b,#102438 64%,#20243f);
+}
+.winter-hero .hero-copy h1 em { color: #a8e9df; }
+.winter-display { margin: 0; min-width: 0; position: relative; isolation: isolate; }
+.winter-stage { position: relative; height: clamp(350px,36vw,520px); }
+.winter-stage::before {
+  content: ""; position: absolute; inset: 8% 3%; z-index: -1;
+  background: radial-gradient(ellipse, #689aa339, transparent 70%);
+}
+.winter-stage canvas, .winter-poster { width: 100%; height: 100%; position: absolute; inset: 0; display: block; }
+.winter-poster { object-fit: contain; }
+.winter-caption { margin: 0 auto; color: #eaf6fb; text-align: center; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .45rem 1rem; }
+.winter-caption strong { font-size: 1rem; }
+.winter-controls { display: flex; align-items: center; gap: 4px; }
+.winter-controls button { min-height: 42px; min-width: 42px; padding: 4px 10px; cursor: pointer; border: 1px solid #678795; border-radius: 14px; background: #0a1b2ae6; color: #edfaff; font-family: inherit; font-size: 1.18rem; }
+.winter-controls .winter-play { font-size: .9rem; font-weight: 650; }
+.winter-controls button:hover, .winter-controls button:focus-visible { background: #27475a; }
+.winter-question { margin: 1rem 0 0; padding: 1rem 1.3rem; border: 1px solid #466776; border-radius: 18px; background: #122635; color: #edfaf9; }
+.winter-question summary { cursor: pointer; font-weight: 700; font-size: 1.03rem; }
+.winter-question summary::marker { color: #a8e9df; }
+.winter-question p { max-width: 72ch; line-height: 1.6; margin: .75rem 0 .15rem; }
+@media (max-width: 820px) {
+  .winter-stage { max-width: 32rem; margin-inline: auto; height: clamp(290px,77vw,440px); }
+}
+@media (max-width: 560px) {
+  .winter-hero .winter-display { margin: 0 -12px; }
+  .winter-caption { flex-direction: column; }
+}

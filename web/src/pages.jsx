@@ -3,33 +3,23 @@ import { CareersPage } from "./careers.jsx";
 import { NmtPage } from "./nmt.jsx";
 import QuizCard from "./quiz.jsx";
 import LessonNotes from "./LessonNotes.jsx";
+import WinterScene, { WinterQuestion } from "./winter/WinterScene.jsx";
 import { MISTAKES_KEY, pageUrl, PROGRESS_KEY, readMistakes, readNotes, readProgress, topicKey } from "./state.js";
 
-const PLANETS = [
-  ["Меркурій", "#b8a8ff", "24", "Найменша планета Сонячної системи. Її поверхня вкрита кратерами.", "88 днів"],
-  ["Венера", "#ffc37e", "31", "Густа атмосфера утримує тепло, тому Венера гарячіша за Меркурій.", "225 днів"],
-  ["Земля", "#56c9ef", "37", "Рідка вода вкриває більшу частину поверхні Землі.", "365 днів"],
-  ["Марс", "#ef836d", "29", "На Марсі є найбільший відомий вулкан Сонячної системи — гора Олімп.", "687 днів"],
-  ["Юпітер", "#e8b981", "58", "Велика червона пляма — велетенський шторм, який спостерігають століттями.", "11,9 року"],
-  ["Сатурн", "#e9d192", "51", "Його кільця складаються переважно з частинок льоду й каміння.", "29,4 року"],
-  ["Уран", "#78e2dc", "42", "Уран обертається навколо своєї осі майже «лежачи на боці».", "84 роки"],
-  ["Нептун", "#668df4", "40", "На Нептуні зафіксували надзвичайно швидкі вітри.", "165 років"],
-];
 
 export function HomePage({ grade, catalog, progressTick }) {
   const subjects = catalog[String(grade)] || [];
   const [query, setQuery] = useState("");
-  const [planetIndex, setPlanetIndex] = useState(2);
   const progress = readProgress();
   const completed = Object.entries(progress).filter(([key, item]) => key.startsWith(grade + ":") && item && item.passed).length;
   const total = subjects.reduce((sum, subject) => sum + subject.lesson_count, 0);
   const visibleSubjects = subjects.filter((item) => item.name.toLocaleLowerCase("uk").includes(query.toLocaleLowerCase("uk")));
-  const planet = PLANETS[planetIndex];
   return <>
-    <section className="hero cosmic-hero">
+    <section className="hero cosmic-hero winter-hero">
       <div className="hero-copy"><p className="eyebrow">ТВОЄ НАВЧАННЯ · ТВОЄ ВІДКРИТТЯ</p><h1>Зрозуміло.<br/><em>Крок за кроком.</em></h1><p className="hero-intro">Предмети, теми, приклади й тести для учнів 5–11 класів. Обирай напрям і вчися у своєму темпі.</p><div className="hero-actions"><a className="button button-primary" href="#subjects">Почати навчання <span>↓</span></a>{grade === 11 && <a className="button button-outline" href={pageUrl("/nmt/simulation", grade)}>Тренувальний НМТ ↗</a>}</div><div className="hero-stats"><div><strong>{subjects.length}</strong><span>предметів у {grade} класі</span></div><div><strong>{total.toLocaleString("uk")}</strong><span>тем для відкриття</span></div><div><strong>{completed}</strong><span>вже пройдено</span></div></div></div>
-      <div className="solar-showcase" aria-label="Інтерактивна Сонячна система"><div className="solar-core" aria-hidden="true"><span>☼</span></div><div className="solar-orbit orbit-a"/><div className="solar-orbit orbit-b"/><div className="solar-orbit orbit-c"/>{PLANETS.map((item, index) => <button key={item[0]} className={"orbit-planet planet-" + index + (planetIndex === index ? " is-selected" : "")} style={{"--planet-color":item[1],"--planet-size":item[2]+"px"}} aria-label={"Дізнатися про планету "+item[0]} onClick={() => setPlanetIndex(index)}><span className="planet-ball"/></button>)}<aside className="planet-fact-card" aria-live="polite"><p className="eyebrow">ДОСЛІДЖУЙ КОСМОС</p><h2>{planet[0]}</h2><p>{planet[3]}</p><small>Рік на планеті · {planet[4]}</small></aside></div>
+      <WinterScene />
     </section>
+    <WinterQuestion />
     {grade === 11 && <NmtBanner grade={grade} subjects={subjects}/>}
     <section className="continue-card"><div><p className="eyebrow">НАВЧАННЯ У ТВОЄМУ БРАУЗЕРІ</p><h2>{completed ? "Продовжуй відкривати нові теми" : "Почни з теми, яка тебе цікавить"}</h2><p>Після тесту наступна тема відкриється автоматично.</p></div><a className="button button-soft" href="#subjects">Обрати предмет →</a></section>
     <section className="facts-section"><div className="section-heading"><div><p className="eyebrow">НЕОЧІКУВАНО, АЛЕ ПРАВДА</p><h2>Світ цікавіший, ніж здається</h2></div><p>Факти, після яких хочеться запитати: «А чому так?»</p></div><div className="facts-grid"><Fact icon="☀️" tag="КОСМОС" title="Світло теж має час у дорозі" text="Промінь від Сонця летить до Землі приблизно 8 хвилин. Ми бачимо Сонце таким, яким воно було кілька хвилин тому."/><Fact icon="🌊" tag="ОКЕАН" title="Морська сіль — величезний запас" text="Якби сіль з океанів рівномірно розсипати по суші, утворився б шар завтовшки з десятки поверхів."/><Fact icon="📜" tag="ІСТОРІЯ" title="Документ Пилипа Орлика мав дві версії" text="У 1710 році уклали документ із 16 статей. Він мав українську й латинську версії та з’явився в еміграції."/></div></section>
