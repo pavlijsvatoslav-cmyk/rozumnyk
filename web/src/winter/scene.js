@@ -1,5 +1,7 @@
 import * as T from "three";
-import {buildTree, buildNicholas} from "./model.js";
+import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
+import {buildTree} from "./model.js";
+import {winterStories} from "./stories.js";
 
 function pointTexture() {
   const image = document.createElement("canvas");
@@ -19,17 +21,34 @@ export function mountWinterScene(canvas, onFailure) {
   const renderer = new T.WebGLRenderer({canvas, alpha: true, antialias: true, powerPreference: "low-power"});
   renderer.setClearColor(0, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.06;
   const scene = new T.Scene();
+  const lighting = new RoomEnvironment();
+  const generator = new T.PMREMGenerator(renderer);
+  const reflection = generator.fromScene(lighting, .045, .1, 100, {size: 64});
+  scene.environment = reflection.texture;
+  scene.environmentIntensity = .44;
+  lighting.dispose();
+  generator.dispose();
   const camera = new T.OrthographicCamera(-4,4,3,-3,.1,40);
   const {tree, lights} = buildTree();
-  const figure = buildNicholas();
-  figure.scale.setScalar(.79);
-  scene.add(tree, figure, new T.HemisphereLight(0xe2f5ff,0xa4acc0,1.72));
-  const moon = new T.DirectionalLight(0xc6e9ff,2.25);
-  moon.position.set(-4,7,5);
-  const rim = new T.DirectionalLight(0xffdd9f,2.0);
-  rim.position.set(4,4,-2);
-  scene.add(moon,rim);
+  const poseStory = winterStories(scene);
+  scene.add(tree, new T.HemisphereLight(0xc0dbff,0x887785,.90));
+  const moon = new T.DirectionalLight(0xffe0b9,2.65);
+  moon.position.set(-3.6,7,4.8);
+  moon.target.position.set(0,1.85,0);
+  moon.castShadow = true;
+  moon.shadow.mapSize.set(1024,1024);
+  Object.assign(moon.shadow.camera,{left:-3.4,right:3.4,top:3.6,bottom:-3.7,near:.2,far:18});
+  moon.shadow.camera.updateProjectionMatrix();
+  moon.shadow.bias = -.00032;
+  moon.shadow.normalBias = .014;
+  const rim = new T.DirectionalLight(0xb6dbff,2.25);
+  rim.position.set(2.6,4,-3.6);
+  scene.add(moon,moon.target,rim);
 
   const sprite = pointTexture();
   function points(coords, color, size, opacity) {
@@ -46,9 +65,7 @@ export function mountWinterScene(canvas, onFailure) {
   let running = false, visible = true, elapsed = 0, yaw = .05, frame = 0, previous = 0;
 
   function paint() {
-    const angle = -.96 + elapsed*.35;
-    figure.position.set(2.32*Math.sin(angle), 2.04+.27*Math.sin(angle*2+.1), 1.95*Math.cos(angle));
-    figure.rotation.set(.03*Math.sin(angle), .35 + .69*Math.cos(angle), -.12*Math.cos(angle));
+    poseStory(elapsed);
     const coords = snow.geometry.attributes.position;
     for (let i=0;i<coords.count;i++) {
       coords.setXY(i, flakes[3*i] + .10*Math.sin(i+elapsed*.45), (flakes[3*i+1] + 56 - (elapsed*.22)%5.6)%5.6-.1);
@@ -113,7 +130,9 @@ export function mountWinterScene(canvas, onFailure) {
         if (obj.isInstancedMesh) obj.dispose();
       });
       geometries.forEach(g => g.dispose());
-      materials.forEach(m => m.dispose());
+      materials.forEach(m => { if (m.map && m.map !== sprite) m.map.dispose(); m.dispose(); });
+      moon.shadow.dispose();
+      reflection.dispose();
       sprite.dispose();
       renderer.dispose();
     },

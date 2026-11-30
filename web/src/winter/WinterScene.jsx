@@ -38,15 +38,15 @@ export default function WinterScene() {
   }, [paused, ready]);
 
   return <figure className="winter-display" aria-label="Зимова ялинка">
-    <div className="winter-stage" role="img" aria-label="Святий Миколай у синій ризі із золотим посохом летить навколо засніженої ялинки. На верхівці сяє зірка, а внизу стоять подарунки.">
-      {!ready && <img className="winter-poster" src="/winter-tree.webp" alt="" />}
+    <div className="winter-stage" role="img" aria-label="Святий Миколай визирає з-за ялинки, вітається, кладе цукерку в подарункову коробку, садить ведмедика та запускає дзиґу.">
+      {!ready && <img className="winter-poster" src="/winter-story.webp" alt="" />}
       <canvas ref={canvas} aria-hidden="true" />
     </div>
     <figcaption className="winter-caption">
       <strong>Ялинка Святого Миколая</strong>
       {ready && <div className="winter-controls" role="group" aria-label="Керування ялинкою">
         <button type="button" aria-label="Повернути ялинку ліворуч" title="Повернути ліворуч" onClick={() => engine.current?.turn(-1)}>↶</button>
-        <button type="button" className="winter-play" onClick={() => setPaused(value => !value)}>{paused ? "Продовжити політ" : "Пауза"}</button>
+        <button type="button" className="winter-play" onClick={() => setPaused(value => !value)}>{paused ? "Продовжити анімацію" : "Пауза"}</button>
         <button type="button" aria-label="Повернути ялинку праворуч" title="Повернути праворуч" onClick={() => engine.current?.turn(1)}>↷</button>
       </div>}
     </figcaption>
