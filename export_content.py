@@ -12,6 +12,7 @@ from pathlib import Path
 import curriculum
 from grade9_books import apply_grade9_books
 from grade9_more import apply_grade9_more
+from nush_topics import additional_lessons
 
 
 ROOT = Path(__file__).resolve().parent
@@ -80,6 +81,8 @@ def main_export():
 
         for subject in subjects:
             slug = subject["slug"]
+            if grade == 5:
+                subject = {**subject, "lessons": [*subject["lessons"], *additional_lessons(slug)]}
             public_subject = json_ready(subject)
             catalog[grade_key].append({
                 "slug": slug,
