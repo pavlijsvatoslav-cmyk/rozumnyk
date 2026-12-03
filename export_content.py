@@ -13,6 +13,7 @@ import curriculum
 from grade9_books import apply_grade9_books
 from grade9_more import apply_grade9_more
 from nush_topics import additional_lessons
+from grade6_workshop import GEOGRAPHY, illustrated_lessons
 
 
 ROOT = Path(__file__).resolve().parent
@@ -79,10 +80,14 @@ def main_export():
         catalog[grade_key] = []
         answer_bank[grade_key] = {}
 
+        if grade == 6 and not any(subject["slug"] == "geography" for subject in subjects):
+            subjects = [*subjects, GEOGRAPHY]
         for subject in subjects:
             slug = subject["slug"]
             if grade == 5:
                 subject = {**subject, "lessons": [*subject["lessons"], *additional_lessons(slug)]}
+            elif grade == 6:
+                subject = {**subject, "lessons": [*subject["lessons"], *illustrated_lessons(slug)]}
             public_subject = json_ready(subject)
             catalog[grade_key].append({
                 "slug": slug,
