@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import "./lesson-drawing.css";
+import { drawUpper, upperCaptions } from "./UpperDiagrams.js";
 
 const ink="#243453", blue="#2166a5", green="#26765b", amber="#bc611d", pale="#d2e6ed";
 function render(canvas, painter, width, height) {
@@ -57,6 +58,7 @@ function drawMark(p,mark) {
 }
 
 const captions={
+  ...upperCaptions,
   equator:"Екватор ділить Землю на Північну й Південну півкулі.",
   meridian:"Меридіан проходить через обидва полюси.",
   coordinates:"Місце на глобусі визначає перетин паралелі й меридіана.",
@@ -85,6 +87,10 @@ const captions={
 };
 
 function drawDiagram(p,key){
+  if (upperCaptions[key]) {
+    drawUpper(p,key);
+    return;
+  }
   const {line,oval,label,rect,arrow}=p;
   if(["equator","meridian","coordinates"].includes(key)){
     oval(155,65,57,57,"#aedbd3");oval(155,65,57,57,ink,false);

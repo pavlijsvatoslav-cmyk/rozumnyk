@@ -86,8 +86,8 @@ def main_export():
             slug = subject["slug"]
             if grade == 5:
                 subject = {**subject, "lessons": [*subject["lessons"], *additional_lessons(slug)]}
-            elif grade == 6:
-                subject = {**subject, "lessons": [*subject["lessons"], *illustrated_lessons(slug)]}
+            elif grade in (6, 7, 8):
+                subject = {**subject, "lessons": [*subject["lessons"], *illustrated_lessons(slug, grade)]}
             public_subject = json_ready(subject)
             catalog[grade_key].append({
                 "slug": slug,
