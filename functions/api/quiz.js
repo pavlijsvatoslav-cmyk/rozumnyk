@@ -81,6 +81,8 @@ export async function onRequestPost({ request }) {
       index,
       correct: choiceIndex >= 0 && choiceIndex === correctOption,
       correctOption,
+      ...(typeof lesson.explanations?.[questionIndex] === "string"
+        ? { explanation: lesson.explanations[questionIndex] } : {}),
     });
   }
 

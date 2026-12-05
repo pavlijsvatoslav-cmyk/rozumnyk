@@ -28,7 +28,7 @@ def json_ready(value):
         return {
             str(key): json_ready(item)
             for key, item in value.items()
-            if str(key).casefold() not in {"answer", "correct_answer", "answer_index"}
+            if str(key).casefold() not in {"answer", "correct_answer", "answer_index", "answer_explanations"}
         }
     if isinstance(value, (list, tuple)):
         return [json_ready(item) for item in value]
@@ -86,7 +86,7 @@ def main_export():
             slug = subject["slug"]
             if grade == 5:
                 subject = {**subject, "lessons": [*subject["lessons"], *additional_lessons(slug)]}
-            elif grade in (6, 7, 8):
+            elif grade in (6, 7, 8, 9):
                 subject = {**subject, "lessons": [*subject["lessons"], *illustrated_lessons(slug, grade)]}
             public_subject = json_ready(subject)
             catalog[grade_key].append({
@@ -113,6 +113,7 @@ def main_export():
                         question.get("answer")
                         for question in lesson.get("control_work", [])
                     ],
+                    **({"explanations": lesson["answer_explanations"]} if lesson.get("answer_explanations") else {}),
                 }
                 for lesson in subject.get("lessons", [])
             ]
