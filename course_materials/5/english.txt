@@ -1,0 +1,32 @@
+A і an|Неозначений артикль перед назвою одного предмета обирають за першим звуком наступного слова.|A pencil, an orange.
+The при повторній згадці|Означений артикль показує, що слухач уже знає, про який предмет ідеться.|I have a kite. The kite is green.
+Множина на -es|Після деяких шиплячих закінчень до іменника додають -es.|One box, two boxes.
+Неправильна множина|Деякі іменники змінюють основу замість додавання звичайного закінчення.|One child, three children.
+This і these|Для предметів поблизу вживай this в однині та these у множині.|This scarf is red. These gloves are blue.
+That і those|Для віддалених предметів розрізняй однину й множину.|That hill is high. Those hills are higher.
+Присвійне закінчення|Апостроф із s після імені вказує на власника.|This is Mia’s notebook.
+Присвійні прикметники|Перед іменником вибирай my, your, his, her, our або their відповідно до власника.|Leo and I share our desk.
+There is|Повідомляючи про один предмет у певному місці, використовуй форму is.|There is a lamp by the bed.
+There are|Для кількох предметів після there потрібна форма are.|There are four chairs in the kitchen.
+Прийменник between|Позначає розміщення між двома названими об’єктами.|The bakery is between the bank and the park.
+Прийменник opposite|Об’єкт розташований навпроти іншого.|The library is opposite the station.
+Закінчення -s у Present Simple|У ствердженні про звичку після he, she, it дієслово змінює форму.|She walks to school every morning.
+Заперечення з doesn’t|Після doesn’t вживай початкову форму дієслова.|He doesn’t play tennis on Fridays.
+Запитання з do|У простому теперішньому перед you, we або they ставимо допоміжне do.|Do you collect stamps?
+Частотність дії|Прислівник зазвичай стоїть перед основним дієсловом і пояснює, як часто відбувається дія.|We often read together.
+Дія просто зараз|Для дії, яку бачиш у цей момент, поєднай am, is або are з формою на -ing.|Look! A bird is building a nest.
+Коротка відповідь з be|У відповіді повтори форму be, узгоджену із займенником.|Is Ava reading? Yes, she is.
+Can для вміння|Після can використовуй дієслово без to.|My cousin can skate.
+Ввічливе прохання з could|Питальне речення з Could you допомагає чемно звернутися по допомогу.|Could you open the window, please?
+Злічувані іменники|Предмети, які можна перелічити окремо, мають форму множини.|Two apples and five pears.
+Незлічувані іменники|Для кількості речовини часто називай міру або посудину.|A glass of water, a bowl of rice.
+How many|Перед злічуваним іменником у множині запитуй про кількість за допомогою many.|How many tickets do we need?
+How much|Перед незлічуваним іменником про кількість запитуй за допомогою much.|How much milk is left?
+Was і were|Минула форма be залежить від підмета.|I was at home. We were at the museum.
+Закінчення -ed|У ствердній формі минулого часу правильні дієслова отримують -ed або -d.|Yesterday we visited the castle.
+Went і saw|Минула форма неправильного дієслова може відрізнятися від початкової.|We went to the park and saw a fox.
+Запитання з did|Після did основне дієслово повертається до початкової форми.|Did you see the fox?
+Порівняння з -er|Короткі прикметники часто отримують закінчення -er для порівняння двох об’єктів.|This rope is longer than that one.
+Найвищий ступінь із the|Коли виділяєш один предмет із групи, короткий прикметник часто має форму the ...-est.|This is the tallest tree in our garden.
+План із going to|Щоб висловити намір, узгодь be з підметом і додай going to з дієсловом.|We are going to paint a mural.
+Запрошення з would like|Після Would you like to постав дію, до якої запрошуєш.|Would you like to join our game?
