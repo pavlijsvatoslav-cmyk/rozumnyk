@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Calculator from "./Calculator.jsx";
+import { TutorPilotPage } from "./LessonTutor.jsx";
 import { CareersPage, DiscoveryPage, HomePage, LessonPage, NmtPage, ProgressPage, SubjectPage } from "./pages.jsx";
 import { gradeFromUrl, pageUrl } from "./state.js";
 
@@ -32,6 +33,8 @@ function App() {
   let page;
   if (!catalog) {
     page = <section className="loading-card" role="status"><span className="loading-star">✦</span><h1>{catalogError ? "Не вдалося відкрити матеріали" : "Готуємо сторінку"}</h1><p>{catalogError ? "Онови сторінку трохи пізніше." : "Навчальні матеріали завантажуються."}</p>{catalogError && <button className="button button-primary" onClick={() => location.reload()}>Спробувати ще раз</button>}</section>;
+  } else if (pathname === "/tutor") {
+    page = <TutorPilotPage />;
   } else if (route.lesson) {
     page = <LessonPage grade={grade} slug={route.lesson} lessonId={route.lessonId} />;
   } else if (route.subject) {

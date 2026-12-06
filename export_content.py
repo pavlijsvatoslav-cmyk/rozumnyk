@@ -20,6 +20,10 @@ ROOT = Path(__file__).resolve().parent
 PUBLIC = ROOT / "web" / "public" / "data"
 SUBJECTS_DIR = PUBLIC / "subjects"
 FUNCTION_DATA = ROOT / "functions" / "data"
+TUTOR_TOPICS = {
+    "algebra": {"Знак різниці як доказ нерівності", "Вершина параболи після перенесення", "Рівноймовірні результати досліду"},
+    "geometry": {"Відстань на координатній сітці", "Центр і радіус із рівняння кола", "Площа кругового сектора"},
+}
 
 
 def json_ready(value):
@@ -74,6 +78,7 @@ def main_export():
 
     catalog = {}
     answer_bank = {}
+    tutor_lessons = {}
 
     for grade, subjects in sorted(curriculum.GRADES.items()):
         grade_key = str(grade)
@@ -88,6 +93,15 @@ def main_export():
                 subject = {**subject, "lessons": [*subject["lessons"], *additional_lessons(slug)]}
             elif grade in (6, 7, 8, 9):
                 subject = {**subject, "lessons": [*subject["lessons"], *illustrated_lessons(slug, grade)]}
+            if grade == 9:
+                for index, lesson in enumerate(subject["lessons"]):
+                    if lesson["title"] in TUTOR_TOPICS.get(slug, set()):
+                        lesson["tutor_enabled"] = True
+                        tutor_lessons[f"{grade}:{slug}:{index+1}"] = {
+                            "grade": grade, "subject": subject["name"], "title": lesson["title"],
+                            "explain": lesson["explain"], "example": lesson["example"],
+                            "steps": [p["caption"] for p in lesson.get("illustration", [])],
+                        }
             public_subject = json_ready(subject)
             catalog[grade_key].append({
                 "slug": slug,
@@ -120,6 +134,10 @@ def main_export():
 
     write_json(PUBLIC / "catalog.json", catalog)
     write_json(FUNCTION_DATA / "answers.json", answer_bank)
+    if len(tutor_lessons) != 6:
+        raise ValueError("Expected six reviewed pilot lessons for the tutor")
+    write_json(FUNCTION_DATA / "tutor-lessons.json", tutor_lessons)
+    write_json(PUBLIC / "tutor-pilot.json", [{"key": key, **lesson} for key, lesson in tutor_lessons.items()])
 
     career_content = read_career_content()
     career_data = {

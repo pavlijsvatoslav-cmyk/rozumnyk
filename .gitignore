@@ -12,3 +12,9 @@ web/public/data/catalog.json
 web/public/data/careers.json
 web/public/data/subjects/
 functions/data/answers.json
+functions/data/tutor-lessons.json
+web/public/data/tutor-pilot.json
+.dev.vars
+*.private.json
+*.private.txt
+*.private.sql
