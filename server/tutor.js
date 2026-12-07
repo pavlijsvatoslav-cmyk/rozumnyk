@@ -118,8 +118,14 @@ export async function ask({body,user,db,ai,lessons,now=Date.now(),globalLimit=20
       new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("timeout")),timeoutMs);})
     ]);
     answer=answerText(result);
-    if(answer.length<10||answer.length>6000||/<think>/i.test(answer))throw Error("empty_or_invalid");
-  }catch{
+    if(answer.length<10||answer.length>6000||/<think>/i.test(answer)){
+      console.warn("tutor_response_invalid",{hasResponse:typeof result?.response==="string",hasChoices:Array.isArray(result?.choices),hasOutput:Array.isArray(result?.output),length:answer.length,truncated:result?.choices?.[0]?.finish_reason==="length"});
+      throw Error("empty_or_invalid");
+    }
+  }catch(error){
+    // Operational metadata only: never log questions, answers, sessions or credentials.
+    const detail=String(error?.message||"");
+    console.warn("tutor_generation_failed",{kind:detail==="timeout"?"timeout":detail==="empty_or_invalid"?"invalid_answer":"provider",code:detail.match(/(?:code|error|status)[: =]+(\d{3,6})/i)?.[1]||null,permission:/permission|unauthori[sz]ed|forbidden|access|10000/i.test(detail),billing:/billing|payment|paid/i.test(detail),model:/model|not found/i.test(detail),quota:/quota|limit|neurons/i.test(detail)});
     await db.prepare("UPDATE tutor_requests SET state='failed',answer=NULL WHERE id=? AND user_id=? AND state='pending'").bind(body.requestId,user.id).run();
     return json({error:"Помічник зараз не зміг відповісти. Запит не списано. Спробуй трохи пізніше.",failed:true,...await allowance(db,user.id,Date.now())},503);
   }finally{clearTimeout(timer);}
