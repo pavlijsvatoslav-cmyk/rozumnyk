@@ -114,7 +114,7 @@ export async function ask({body,user,db,ai,lessons,now=Date.now(),globalLimit=20
   let timer, answer;
   try{
     const result=await Promise.race([
-      ai.run(MODEL,{messages:messagesFor(lesson,message),max_completion_tokens:900,temperature:0.3,stream:false,store:false,tool_choice:"none"}),
+      ai.run(MODEL,{messages:messagesFor(lesson,message),max_completion_tokens:900,temperature:0.3,stream:false,store:false,tool_choice:"none",chat_template_kwargs:{enable_thinking:false}}),
       new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("timeout")),timeoutMs);})
     ]);
     answer=answerText(result);
