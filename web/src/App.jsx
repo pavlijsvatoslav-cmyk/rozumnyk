@@ -58,7 +58,7 @@ function Header({ grade, catalog }) {
   return <header className="topbar">
     <a className="brand" href={pageUrl("/", grade)} aria-label="Розумник — на головну"><span className="brand-mark">R</span><span>РОЗУМНИК<small>ЗРОЗУМІЛЕ НАВЧАННЯ</small></span></a>
     <nav className="header-links" aria-label="Головна навігація"><a href={pageUrl("/", grade) + "#subjects"}>Предмети</a><a href={pageUrl("/career-guide", grade)}>Професії</a>{grade === 11 && <a href={pageUrl("/nmt/simulation", grade)}>НМТ</a>}</nav>
-    <Calculator />
+    <div className="header-tools"><Calculator /><a className="tutor-launch" href={pageUrl("/tutor", grade)} aria-label="Відкрити ШІ-помічника" aria-current={location.pathname==="/tutor"?"page":undefined}><span aria-hidden="true">✦</span><b>ШІ</b></a></div>
     <label className="grade-picker"><span className="sr-only">Обрати клас</span><select value={grade} onChange={(event) => { location.href = pageUrl("/", Number(event.target.value)); }}>{Object.keys(catalog || {}).map((value) => <option key={value} value={value}>{value} клас</option>)}</select></label>
   </header>;
 }

@@ -68,6 +68,7 @@ export default function LessonTutor({grade,slug,lessonId,initiallyOpen=false}) {
   const exhausted=account?.remaining===0;
   return <section className="tutor-panel" aria-labelledby={uid+"-title"}>
     <div className="tutor-heading"><div><p className="eyebrow">ШІ-ПОМІЧНИК · ПРОБНИЙ ДОСТУП</p><h2 id={uid+"-title"}>Розберімося ще раз</h2><p>Інші слова. Знайомий приклад. Один крок за раз.</p></div><button className="button button-outline" type="button" aria-expanded={open} aria-controls={uid+"-body"} onClick={()=>setOpen(v=>!v)}>{open?"Згорнути":"Поясни простіше"}</button></div>
+    <p className="tutor-disclaimer">ШІ може помилятися, перевіряйте важливу інформацію</p>
     {open&&<div id={uid+"-body"} className="tutor-body">
       {!account&&!error&&<p role="status">Перевіряємо доступ…</p>}
       {account?.available===false&&<div className="tutor-notice"><strong>Пілот готується до запуску</strong><p>Після підключення помічника тут можна буде отримати додаткове пояснення. Зараз користуйся прикладами й тестом у темі.</p><button className="button button-small" type="button" disabled={busy} onClick={refresh}>Перевірити доступ</button></div>}
@@ -89,7 +90,7 @@ export default function LessonTutor({grade,slug,lessonId,initiallyOpen=false}) {
           <p id={uid+"-privacy"} className="tutor-privacy">Запитання та матеріал теми передаються Cloudflare для відповіді ШІ. Не вводь імен, контактів чи інших особистих даних. Запитання не записуємо в базу; отриману відповідь тимчасово зберігаємо для відновлення після збою.</p>
         </form>}
         {busy&&<p className="tutor-working" role="status">Це може зайняти кілька десятків секунд.</p>}
-        {reply&&<div className="tutor-answer" tabIndex={-1} ref={answerRef}><p className="eyebrow">ДОДАТКОВЕ ПОЯСНЕННЯ</p><div>{reply}</div><small>Це відповідь ШІ: він може помилятися. Звір важливі кроки з матеріалом уроку або запитай учителя.</small></div>}
+        {reply&&<div className="tutor-answer" tabIndex={-1} ref={answerRef}><p className="eyebrow">ДОДАТКОВЕ ПОЯСНЕННЯ</p><div>{reply}</div><small>ШІ може помилятися, перевіряйте важливу інформацію</small></div>}
       </>}
       {error&&<p className="tutor-error" role="alert">{error}</p>}
       {!account&&error&&<button className="button button-outline" onClick={refresh} disabled={busy}>Перевірити доступ</button>}
