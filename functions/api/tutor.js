@@ -1,5 +1,6 @@
 import lessons from "../data/tutor-lessons.json";
 import {configured,json,readBody,session,allowance,login,logout,cleanup,ask} from "../../server/tutor.js";
+import {emailReady,requestEmailCode,verifyEmailCode} from "../../server/tutor-email.js";
 
 export async function onRequest({request,env}) {
   if(!["GET","POST"].includes(request.method))return json({error:"Метод недоступний."},405,{Allow:"GET, POST"});
@@ -15,7 +16,9 @@ export async function onRequest({request,env}) {
   try{
     await cleanup(db,now);
     const user=await session(request,db,now);
-    if(request.method==="GET")return json({available:true,authenticated:Boolean(user),...(user?await allowance(db,user.id,now):{})});
+    if(request.method==="GET")return json({available:true,emailAvailable:emailReady(env),authenticated:Boolean(user),...(user?await allowance(db,user.id,now):{})});
+    if(body.action==="request-email-code")return await requestEmailCode(request,body,db,env,now);
+    if(body.action==="verify-email-code")return await verifyEmailCode(request,body,db,env,now);
     if(body.action==="login")return await login(request,body,db,now);
     if(body.action==="logout")return await logout(user,db);
     if(body.action!=="ask")return json({error:"Невідома дія."},400);

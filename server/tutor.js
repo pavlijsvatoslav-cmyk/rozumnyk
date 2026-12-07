@@ -53,6 +53,9 @@ export async function login(request,body,db,now) {
   if(!limited)return json({error:"Забагато спроб входу. Спробуй через 15 хвилин."},429);
   const user=await db.prepare("SELECT id FROM tutor_users WHERE code_hash=? AND enabled=1").bind(await hash(body.code.trim().toLowerCase())).first();
   if(!user)return json({error:"Код не підійшов або його доступ вимкнений."},401);
+  return startSession(user,db,now);
+}
+export async function startSession(user,db,now) {
   const raw=token();
   await db.prepare("INSERT INTO tutor_sessions(token_hash,user_id,expires_at) VALUES(?,?,?)").bind(await hash(raw),user.id,now+604800000).run();
   return json({available:true,authenticated:true,...await allowance(db,user.id,now)},200,{"Set-Cookie":cookie(raw)});

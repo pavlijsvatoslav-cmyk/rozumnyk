@@ -1,5 +1,6 @@
 import React, {useEffect,useId,useRef,useState} from "react";
 import "./tutor.css";
+import TutorEmailLogin from "./TutorEmailLogin.jsx";
 
 async function api(body) {
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),65000);
@@ -34,13 +35,13 @@ export default function LessonTutor({grade,slug,lessonId,initiallyOpen=false}) {
   async function signIn(event) {
     event.preventDefault();if(lock.current)return;
     lock.current=true;setBusy(true);setError("");
-    try{const r=await api({action:"login",code:code.trim()});if(r.status>=400)setError(r.error);else{setAccount(r);setCode("");}}
+    try{const r=await api({action:"login",code:code.trim()});if(r.status>=400)setError(r.error);else{setAccount(a=>({...a,...r}));setCode("");}}
     catch{setError("Не вдалося увійти. Перевір з’єднання й спробуй знову.");}
     finally{lock.current=false;setBusy(false);}
   }
   async function signOut() {
     if(lock.current)return;lock.current=true;setBusy(true);
-    try{const r=await api({action:"logout"});if(r.status>=400)setError(r.error);else{setAccount({available:true,authenticated:false});setReply("");setMessage("");setError("");pending.current=null;setUncertain(false);}}
+    try{const r=await api({action:"logout"});if(r.status>=400)setError(r.error);else{setAccount(a=>({...a,available:true,authenticated:false}));setReply("");setMessage("");setError("");pending.current=null;setUncertain(false);}}
     catch{setError("Не вдалося вийти. Спробуй ще раз.");}
     finally{lock.current=false;setBusy(false);}
   }
@@ -59,7 +60,7 @@ export default function LessonTutor({grade,slug,lessonId,initiallyOpen=false}) {
       else if(r.status>=400){
         setError(r.error||"Відповідь не надійшла.");
         if(r.failed||r.status===429||r.status===400||r.status===404){pending.current=null;setUncertain(false);}
-        else if(r.status===401){setAccount({available:true,authenticated:false});pending.current=null;setUncertain(false);}
+        else if(r.status===401){setAccount(a=>({...a,available:true,authenticated:false}));pending.current=null;setUncertain(false);}
         else setUncertain(true);
       }
     }catch{setUncertain(true);setError("З’єднання перервалося. Перевір відповідь: повторна перевірка цього запитання не списує ще один запит.");}
@@ -72,13 +73,15 @@ export default function LessonTutor({grade,slug,lessonId,initiallyOpen=false}) {
     {open&&<div id={uid+"-body"} className="tutor-body">
       {!account&&!error&&<p role="status">Перевіряємо доступ…</p>}
       {account?.available===false&&<div className="tutor-notice"><strong>Пілот готується до запуску</strong><p>Після підключення помічника тут можна буде отримати додаткове пояснення. Зараз користуйся прикладами й тестом у темі.</p><button className="button button-small" type="button" disabled={busy} onClick={refresh}>Перевірити доступ</button></div>}
-      {account?.available&& !account.authenticated&&<form className="tutor-login" onSubmit={signIn}>
-        <p>У пілоті вхід за особистим кодом учня. Отримай його в адміністратора «Розумника». Електронна пошта не потрібна.</p>
+      {account?.available&& !account.authenticated&&<>
+      <TutorEmailLogin available={account.emailAvailable} api={api} onAuthenticated={r=>{setAccount(a=>({...a,...r}));setCode('');setError('');}}/>
+      <details className="tutor-legacy" open={!account.emailAvailable}><summary>Маю попередній особистий код</summary><form className="tutor-login" onSubmit={signIn}>
+        <p>Якщо адміністратор уже видав тобі довгий особистий код, він продовжує працювати.</p>
         <label htmlFor={uid+"-code"}>Особистий код</label>
         <input id={uid+"-code"} type="password" autoComplete="off" value={code} onChange={e=>setCode(e.target.value)} minLength={48} maxLength={48} required aria-describedby={uid+"-code-help"}/>
         <small id={uid+"-code-help"}>48 символів. Не передавай свій код іншим. Ліміт спільний для твоїх пристроїв.</small>
         <button className="button button-primary" disabled={busy} type="submit">{busy?"Входимо…":"Увійти до помічника"}</button>
-      </form>}
+      </form></details></>}
       {account?.authenticated&&<>
         <div className="tutor-quota"><span><strong>{account.remaining} із {account.limit}</strong> запитів залишилося</span><button className="tutor-text-button" type="button" disabled={busy} onClick={signOut}>Вийти</button></div>
         <p className="tutor-reset">Ліміт відновиться {resetText(account.resetAt)}.</p>
