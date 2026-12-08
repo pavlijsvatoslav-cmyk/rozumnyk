@@ -53,3 +53,47 @@
 .tutor-legacy summary{cursor:pointer;color:#d3b6ff;padding:.6rem 0;min-height:44px}
 .tutor-legacy summary:focus-visible{outline:3px solid #c6acff;outline-offset:3px}
 .tutor-email-setup p{color:#c2cce0}
+.tutor-intro{padding:clamp(1rem,3vw,2.5rem) 0 .5rem}
+.tutor-intro h1{font-size:clamp(2.2rem,5.5vw,3.8rem);line-height:1.12;letter-spacing:-.035em}
+.tutor-intro h1 em{font-style:normal;color:#cab3ff}
+.tutor-intro-tags{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.4rem}
+.tutor-intro-tags span,.tutor-intro-tags a{background:#1e2940;border:1px solid #5c6785;border-radius:2rem;padding:.55rem .9rem;color:#d9e3f7;font-size:.95rem}
+.tutor-intro-tags a{color:#d5bfff;text-underline-offset:3px}
+.tutor-context-label{border-left:3px solid #b99bea;padding:.4rem 1rem;color:#c9d4e9}
+.tutor-conversation{display:grid;gap:.75rem;margin:1.3rem 0}
+.tutor-conversation .tutor-answer{margin:0}
+.tutor-question-bubble{justify-self:end;max-width:90%;border:1px solid #8573ab;border-radius:1rem 1rem .2rem 1rem;background:#352c4e;padding:1rem 1.2rem}
+.tutor-question-bubble>div{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;color:#f2edff}
+.tutor-thinking{display:flex;align-items:center;gap:1.2rem;border:1px solid #77619f;background:linear-gradient(120deg,#28213f,#142d39);border-radius:1rem;padding:1.2rem;margin:1.2rem 0;color:#e8dbff}
+.tutor-thinking p{margin:.3rem 0 0;color:#c7d3e7;font-size:1rem}
+.tutor-thinking strong{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.tutor-thinking-orb{position:relative;width:54px;height:54px;flex:0 0 54px;border:1px solid #a88fd5;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#9a79d0,#3c2e60 62%,#172335);box-shadow:0 0 20px #a081d833;animation:tutor-breathe 2.4s ease-in-out infinite}
+.tutor-thinking-orb>span{font-size:1.8rem;color:#f8efff}
+.tutor-thinking-orb>i{position:absolute;inset:-7px;border:1px solid transparent;border-top-color:#9ddfdb;border-radius:50%;animation:tutor-orbit 3s linear infinite}
+.tutor-thinking-orb>i:nth-of-type(2){inset:-3px;border-top-color:#d1b6ff;animation-direction:reverse;animation-duration:4.5s}
+.tutor-thinking-orb>i:nth-of-type(3){inset:4px;border-top-color:#ffffff55;animation-duration:6s}
+.tutor-thinking-dots{display:inline-flex;gap:4px}
+.tutor-thinking-dots i{width:5px;height:5px;background:#bfa6ee;border-radius:50%;animation:tutor-dot 1.5s ease-in-out infinite}
+.tutor-thinking-dots i:nth-child(2){animation-delay:.2s}.tutor-thinking-dots i:nth-child(3){animation-delay:.4s}
+@keyframes tutor-orbit{to{transform:rotate(360deg)}}
+@keyframes tutor-breathe{50%{box-shadow:0 0 26px #b490e866;transform:scale(1.05)}}
+@keyframes tutor-dot{0%,70%,100%{transform:translateY(0);opacity:.5}35%{transform:translateY(-3px);opacity:1}}
+.tutor-plans{scroll-margin-top:110px;margin:3.5rem 0}
+.tutor-plans h2{font-size:clamp(1.7rem,3vw,2.3rem);color:#f4efff}
+.tutor-plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:1.5rem}
+.tutor-plan-card{background:#131e30;border:1px solid #5f6e89;border-radius:1.2rem;padding:clamp(1.2rem,3vw,1.8rem);color:#d7e0f0;display:flex;flex-direction:column;align-items:flex-start}
+.tutor-plan-professor{background:linear-gradient(145deg,#322548,#19263b);border-color:#a88cce}
+.tutor-plan-card h3{font-size:1.7rem;margin:1rem 0 .3rem;color:#f6f0ff}
+.tutor-plan-card h4{margin:.8rem 0 0;color:#eee3ff}
+.tutor-plan-card p{line-height:1.65}
+.tutor-plan-card .tutor-plan-price{font-size:2.3rem;font-weight:800;color:#f8f2ff;margin:.2rem 0}
+.tutor-plan-price small{font-size:1rem;font-weight:500;color:#d3c5e9}
+.tutor-plan-card ul{padding-left:1.25rem;margin:1rem 0 1.5rem;line-height:1.7}
+.tutor-plan-card li+li{margin-top:.5rem}
+.tutor-plan-badge{font-size:.75rem;letter-spacing:.08em;font-weight:800;color:#b5efdf;border:1px solid #527b77;border-radius:2rem;padding:.35rem .6rem}
+.tutor-plan-professor .tutor-plan-badge{color:#e0caff;border-color:#9978bc}
+.tutor-plan-card .tutor-plan-footnote{font-size:.9rem;color:#b9c8df}
+.tutor-plan-card button:disabled{cursor:not-allowed;opacity:.7;margin-top:auto;white-space:normal}
+.tutor-panel button:disabled{cursor:not-allowed}
+@media(max-width:650px){.tutor-plan-grid{grid-template-columns:1fr}.tutor-intro-tags span,.tutor-intro-tags a{font-size:.85rem}.tutor-thinking{gap:1rem;padding:1rem}.tutor-thinking-orb{width:42px;height:42px;flex-basis:42px}.tutor-question-bubble{max-width:96%}}
+@media(prefers-reduced-motion:reduce){.tutor-thinking-orb,.tutor-thinking-orb>i,.tutor-thinking-dots i{animation:none;transform:none}.tutor-thinking-dots i{opacity:1}}

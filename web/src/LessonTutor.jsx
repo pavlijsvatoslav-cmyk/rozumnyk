@@ -1,6 +1,7 @@
 import React, {useEffect,useId,useRef,useState} from "react";
 import "./tutor.css";
 import TutorEmailLogin from "./TutorEmailLogin.jsx";
+import TutorPlans from "./TutorPlans.jsx";
 
 async function api(body) {
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),65000);
@@ -14,10 +15,14 @@ function resetText(value) {
   if(!value)return "опівночі за Києвом";
   return new Intl.DateTimeFormat("uk-UA",{timeZone:"Europe/Kyiv",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}).format(new Date(value))+" за Києвом";
 }
-export default function LessonTutor({grade,slug,lessonId,initiallyOpen=false}) {
+function Thinking(){
+  return <div className="tutor-thinking" role="status" aria-live="polite"><div className="tutor-thinking-orb" aria-hidden="true"><span>✦</span><i/><i/><i/></div><div><strong>Готую відповідь<span className="tutor-thinking-dots" aria-hidden="true"><i/><i/><i/></span></strong><p>Це може зайняти кілька десятків секунд.</p></div></div>;
+}
+export default function LessonTutor({grade,slug,lessonId,lessonTitle,initiallyOpen=false}) {
   const uid=useId(),[open,setOpen]=useState(initiallyOpen),[account,setAccount]=useState(null);
-  const [code,setCode]=useState(""),[message,setMessage]=useState(""),[reply,setReply]=useState("");
-  const [error,setError]=useState(""),[busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(false),[pro,setPro]=useState(false);
+  const [code,setCode]=useState(""),[message,setMessage]=useState(""),[conversation,setConversation]=useState([]);
+  const [error,setError]=useState(""),[busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(false),[asking,setAsking]=useState(false);
+  const hasLesson=grade!==undefined&&slug!==undefined&&lessonId!==undefined;
   const pending=useRef(null),lock=useRef(false),answerRef=useRef(null);
   useEffect(()=>{
     if(!open)return;
@@ -41,38 +46,40 @@ export default function LessonTutor({grade,slug,lessonId,initiallyOpen=false}) {
   }
   async function signOut() {
     if(lock.current)return;lock.current=true;setBusy(true);
-    try{const r=await api({action:"logout"});if(r.status>=400)setError(r.error);else{setAccount(a=>({...a,available:true,authenticated:false}));setReply("");setMessage("");setError("");pending.current=null;setUncertain(false);}}
+    try{const r=await api({action:"logout"});if(r.status>=400)setError(r.error);else{setAccount(a=>({...a,available:true,authenticated:false}));setConversation([]);setMessage("");setError("");pending.current=null;setUncertain(false);}}
     catch{setError("Не вдалося вийти. Спробуй ще раз.");}
     finally{lock.current=false;setBusy(false);}
   }
   async function submit(event) {
     event?.preventDefault();
     if(lock.current||(!pending.current&&!message.trim()))return;
-    lock.current=true;setBusy(true);setError("");
-    if(!pending.current)pending.current={action:"ask",grade,subjectSlug:slug,lessonId,message:message.trim(),requestId:crypto.randomUUID()};
+    lock.current=true;setBusy(true);setAsking(true);setError("");
+    if(!pending.current)pending.current={action:"ask",...(hasLesson?{grade,subjectSlug:slug,lessonId}:{}),history:conversation.slice(-6).map(item=>({role:item.role,content:item.content.slice(0,2000)})),message:message.trim(),requestId:crypto.randomUUID()};
     try{
       const r=await api(pending.current);
       if(Number.isInteger(r.remaining))setAccount(a=>({...a,remaining:r.remaining,limit:r.limit,resetAt:r.resetAt}));
       if(r.answer){
-        setReply(r.answer);setMessage("");pending.current=null;setUncertain(false);
-        requestAnimationFrame(()=>answerRef.current?.focus());
+        const question=pending.current.message;
+        setConversation(items=>[...items,{role:"user",content:question},{role:"assistant",content:r.answer}]);setMessage("");pending.current=null;setUncertain(false);
+        requestAnimationFrame(()=>answerRef.current?.focus({preventScroll:true}));
       }else if(r.pending){setUncertain(true);setError(r.error);}
       else if(r.status>=400){
         setError(r.error||"Відповідь не надійшла.");
-        if(r.failed||r.status===429||r.status===400||r.status===404){pending.current=null;setUncertain(false);}
-        else if(r.status===401){setAccount(a=>({...a,available:true,authenticated:false}));pending.current=null;setUncertain(false);}
+        if(r.failed||[400,404,409,413,429].includes(r.status)){pending.current=null;setUncertain(false);}
+        else if(r.status===401){setAccount(a=>({...a,available:true,authenticated:false}));setConversation([]);pending.current=null;setUncertain(false);}
         else setUncertain(true);
       }
     }catch{setUncertain(true);setError("З’єднання перервалося. Перевір відповідь: повторна перевірка цього запитання не списує ще один запит.");}
-    finally{lock.current=false;setBusy(false);}
+    finally{lock.current=false;setBusy(false);setAsking(false);}
   }
   const exhausted=account?.remaining===0;
   return <section className="tutor-panel" aria-labelledby={uid+"-title"}>
-    <div className="tutor-heading"><div><p className="eyebrow">ШІ-ПОМІЧНИК · ПРОБНИЙ ДОСТУП</p><h2 id={uid+"-title"}>Розберімося ще раз</h2><p>Інші слова. Знайомий приклад. Один крок за раз.</p></div><button className="button button-outline" type="button" aria-expanded={open} aria-controls={uid+"-body"} onClick={()=>setOpen(v=>!v)}>{open?"Згорнути":"Поясни простіше"}</button></div>
+    <div className="tutor-heading"><div><p className="eyebrow">РОЗУМНИК · ШІ-ПОМІЧНИК</p><h2 id={uid+"-title"}>{hasLesson?"Розберімося разом":"Про що хочеш запитати?"}</h2><p>{hasLesson?"Можеш запитати про цей урок або перейти до іншого питання.":"Навчання, ідеї, програмування та все, що тобі цікаво."}</p></div><button className="button button-outline" type="button" aria-expanded={open} aria-controls={uid+"-body"} onClick={()=>setOpen(v=>!v)}>{open?"Згорнути":"Запитати ШІ"}</button></div>
     <p className="tutor-disclaimer">ШІ може помилятися, перевіряйте важливу інформацію</p>
     {open&&<div id={uid+"-body"} className="tutor-body">
+      {hasLesson&&<p className="tutor-context-label">Контекст уроку: {lessonTitle||"поточна тема"}. Запитання може стосуватися й іншої теми.</p>}
       {!account&&!error&&<p role="status">Перевіряємо доступ…</p>}
-      {account?.available===false&&<div className="tutor-notice"><strong>Пілот готується до запуску</strong><p>Після підключення помічника тут можна буде отримати додаткове пояснення. Зараз користуйся прикладами й тестом у темі.</p><button className="button button-small" type="button" disabled={busy} onClick={refresh}>Перевірити доступ</button></div>}
+      {account?.available===false&&<div className="tutor-notice"><strong>Помічник зараз недоступний</strong><p>Уроки, приклади й тести залишаються доступними.</p><button className="button button-small" type="button" disabled={busy} onClick={refresh}>Перевірити доступ</button></div>}
       {account?.available&& !account.authenticated&&<>
       <TutorEmailLogin available={account.emailAvailable} api={api} onAuthenticated={r=>{setAccount(a=>({...a,...r}));setCode('');setError('');}}/>
       <details className="tutor-legacy" open={!account.emailAvailable}><summary>Маю попередній особистий код</summary><form className="tutor-login" onSubmit={signIn}>
@@ -83,17 +90,17 @@ export default function LessonTutor({grade,slug,lessonId,initiallyOpen=false}) {
         <button className="button button-primary" disabled={busy} type="submit">{busy?"Входимо…":"Увійти до помічника"}</button>
       </form></details></>}
       {account?.authenticated&&<>
-        <div className="tutor-quota"><span><strong>{account.remaining} із {account.limit}</strong> запитів залишилося</span><button className="tutor-text-button" type="button" disabled={busy} onClick={signOut}>Вийти</button></div>
-        <p className="tutor-reset">Ліміт відновиться {resetText(account.resetAt)}.</p>
-        {exhausted&&!uncertain?<div className="tutor-notice"><h3>На сьогодні — шість пояснень</h3><p>Повернися завтра. Усі уроки, малюнки та тести залишаються доступними.</p><button className="button button-outline" type="button" aria-expanded={pro} onClick={()=>setPro(v=>!v)}>Про «Розумник Про»</button>{pro&&<div className="tutor-pro"><h3>«Розумник Про» — у планах</h3><p>Плануємо більше запитів і додаткові вправи. Ціну ще не визначено, оплата поки недоступна.</p></div>}</div>:<form onSubmit={submit}>
-          <label htmlFor={uid+"-question"}>Що саме незрозуміло в цій темі?</label>
-          <div className="tutor-suggestions">{["Поясни основне правило простішими словами.","Наведи зрозумілий приклад із життя.","Покажи розв’язання схожої задачі крок за кроком."].map(text=><button type="button" key={text} disabled={busy||uncertain} onClick={()=>setMessage(text)}>{text.startsWith("Поясни")?"Простіше":text.startsWith("Наведи")?"Приклад із життя":"Крок за кроком"}</button>)}</div>
-          <textarea id={uid+"-question"} rows={3} maxLength={600} required disabled={busy||uncertain} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Наприклад: чому під час множення на від’ємне число змінюється знак нерівності?" aria-describedby={uid+"-privacy"}/>
-          <div className="tutor-form-bottom"><small>{message.length}/600</small><button className="button button-primary" disabled={busy||(!message.trim()&&!uncertain)} type={uncertain?"button":"submit"} onClick={uncertain?()=>submit():undefined}>{busy?"Готуємо пояснення…":uncertain?"Перевірити відповідь":"Отримати пояснення"}</button></div>
-          <p id={uid+"-privacy"} className="tutor-privacy">Запитання та матеріал теми передаються Cloudflare для відповіді ШІ. Не вводь імен, контактів чи інших особистих даних. Запитання не записуємо в базу; отриману відповідь тимчасово зберігаємо для відновлення після збою.</p>
+        <div className="tutor-quota"><span><strong>{account.remaining} із {account.limit}</strong> запитів залишилося</span><div><button className="tutor-text-button" type="button" disabled={busy||uncertain||!conversation.length} onClick={()=>{setConversation([]);setMessage("");setError("");}}>Нова розмова</button><button className="tutor-text-button" type="button" disabled={busy} onClick={signOut}>Вийти</button></div></div>
+        <p className="tutor-reset">Ліміт відновиться {resetText(account.resetAt)}. Нова розмова його не скидає.</p>
+        {!!conversation.length&&<div className="tutor-conversation" aria-label="Поточна розмова">{conversation.map((item,index)=><article key={index} className={item.role==='user'?'tutor-question-bubble':'tutor-answer'} tabIndex={item.role==='assistant'?-1:undefined} ref={index===conversation.length-1?answerRef:undefined}><p className="eyebrow">{item.role==='user'?'ТВОЄ ЗАПИТАННЯ':'РОЗУМНИК · ВІДПОВІДЬ'}</p><div>{item.content}</div></article>)}</div>}
+        {asking&&<Thinking/>}
+        {exhausted&&!uncertain?<div className="tutor-notice"><h3>На сьогодні запити використано</h3><p>Нові будуть доступні після відновлення ліміту. Уроки й тести працюють далі.</p><a className="tutor-text-button" href="/tutor#professor">Про майбутній план «ПРОФЕСОР» →</a></div>:<form onSubmit={submit} aria-busy={asking}>
+          <label htmlFor={uid+"-question"}>{conversation.length?"Уточни відповідь або постав нове запитання":"Твоє запитання"}</label>
+          {!conversation.length&&<div className="tutor-suggestions">{(hasLesson?["Поясни головну ідею цього уроку простими словами.","Наведи приклад із життя за цією темою."]:["Чому небо блакитне?","Чим атом відрізняється від молекули?","Запропонуй сюжет оповідання про подорож у часі."]).map(text=><button type="button" key={text} disabled={busy||uncertain} onClick={()=>setMessage(text)}>{text}</button>)}</div>}
+          <textarea id={uid+"-question"} rows={4} maxLength={2000} required disabled={busy||uncertain} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Напиши своє запитання. Наприклад: як працює інтернет?" aria-describedby={uid+"-privacy"}/>
+          <div className="tutor-form-bottom"><small>{message.length}/2000</small><button className="button button-primary" disabled={busy||(!message.trim()&&!uncertain)} type={uncertain?"button":"submit"} onClick={uncertain?()=>submit():undefined}>{asking?"Готую відповідь…":uncertain?"Перевірити відповідь":"Надіслати запитання"}</button></div>
+          <p id={uid+"-privacy"} className="tutor-privacy">Для відповіді Cloudflare отримує запитання, до трьох попередніх пар запитань і відповідей та, за наявності, матеріал уроку. Не вводь приватних даних. Розмова зникне після оновлення сторінки або виходу. Запитання не записуємо в базу; відповіді зберігаємо до 24 годин для відновлення після збою. Пошук в інтернеті та завантаження файлів поки недоступні.</p>
         </form>}
-        {busy&&<p className="tutor-working" role="status">Це може зайняти кілька десятків секунд.</p>}
-        {reply&&<div className="tutor-answer" tabIndex={-1} ref={answerRef}><p className="eyebrow">ДОДАТКОВЕ ПОЯСНЕННЯ</p><div>{reply}</div><small>ШІ може помилятися, перевіряйте важливу інформацію</small></div>}
       </>}
       {error&&<p className="tutor-error" role="alert">{error}</p>}
       {!account&&error&&<button className="button button-outline" onClick={refresh} disabled={busy}>Перевірити доступ</button>}
@@ -101,14 +108,5 @@ export default function LessonTutor({grade,slug,lessonId,initiallyOpen=false}) {
   </section>;
 }
 export function TutorPilotPage() {
-  const [topics,setTopics]=useState([]),[selected,setSelected]=useState(""),[error,setError]=useState(false);
-  useEffect(()=>{fetch("/data/tutor-pilot.json").then(r=>{if(!r.ok)throw Error();return r.json();}).then(rows=>{setTopics(rows);setSelected(rows[0]?.key||"");}).catch(()=>setError(true));},[]);
-  const topic=topics.find(t=>t.key===selected),[grade,slug,id]=selected.split(":");
-  return <section className="page-wrap tutor-pilot"><header><p className="eyebrow">ПРОБНИЙ ЗАПУСК · 9 КЛАС</p><h1>Зрозуміти можна по-різному</h1><p>Спробуй ШІ-помічника на шести темах з математики. Особистий код дає 6 запитів на день на всі теми разом.</p></header>
-    {error?<p role="alert">Не вдалося завантажити теми. Онови сторінку.</p>:!topic?<p role="status">Завантажуємо теми…</p>:<>
-      <label htmlFor="pilot-topic">Обери тему для проби</label><select id="pilot-topic" value={selected} onChange={e=>setSelected(e.target.value)}>{topics.map(t=><option value={t.key} key={t.key}>{t.subject} · {t.title}</option>)}</select>
-      <article className="tutor-source"><h2>{topic.title}</h2><p>{topic.explain}</p><p><strong>Приклад: </strong>{topic.example}</p></article>
-      <LessonTutor key={selected} grade={Number(grade)} slug={slug} lessonId={Number(id)} initiallyOpen/>
-    </>}
-  </section>;
+  return <section className="page-wrap tutor-pilot"><header className="tutor-intro"><p className="eyebrow">ЦІКАВІСТЬ БЕЗ МЕЖ ПРЕДМЕТА</p><h1>Твоє запитання.<br/><em>Зрозуміла відповідь.</em></h1><p>Пиши своїми словами. Не потрібно обирати тему зі списку — помічник відповідає на запитання з різних сфер і враховує уточнення в поточній розмові.</p><div className="tutor-intro-tags"><span>6 безкоштовних запитів на день</span><span>Вхід через пошту</span><a href="#professor">План «ПРОФЕСОР» ↓</a></div></header><LessonTutor initiallyOpen/><TutorPlans/></section>;
 }

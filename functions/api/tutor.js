@@ -1,6 +1,7 @@
 import lessons from "../data/tutor-lessons.json";
 import {configured,json,readBody,session,allowance,login,logout,cleanup,ask} from "../../server/tutor.js";
 import {emailReady,requestEmailCode,verifyEmailCode} from "../../server/tutor-email.js";
+import {lessonContext} from "../../server/tutor-context.js";
 
 export async function onRequest({request,env}) {
   if(!["GET","POST"].includes(request.method))return json({error:"Метод недоступний."},405,{Allow:"GET, POST"});
@@ -24,7 +25,7 @@ export async function onRequest({request,env}) {
     if(body.action!=="ask")return json({error:"Невідома дія."},400);
     if(!user)return json({error:"Спершу увійди за особистим кодом учня."},401);
     const configuredLimit=Number(env.TUTOR_DAILY_BUDGET||20);
-    return await ask({body,user,db,ai:env.AI,lessons,now,globalLimit:Number.isInteger(configuredLimit)?configuredLimit:20});
+    return await ask({body,user,db,ai:env.AI,lessons,resolveLesson:body=>lessonContext(env,new URL(request.url).origin,body),now,globalLimit:Number.isInteger(configuredLimit)?configuredLimit:20});
   }catch{
     return json({error:"Помічник тимчасово недоступний. Якщо вже надсилав запитання, перевір його відповідь ще раз."},503);
   }
