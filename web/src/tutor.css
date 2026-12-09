@@ -53,6 +53,12 @@
 .tutor-legacy summary{cursor:pointer;color:#d3b6ff;padding:.6rem 0;min-height:44px}
 .tutor-legacy summary:focus-visible{outline:3px solid #c6acff;outline-offset:3px}
 .tutor-email-setup p{color:#c2cce0}
+.professor-test{margin-top:1.5rem;padding:1.4rem;border:1px dashed #a58dcb;border-radius:1rem;background:#19243a;color:#dfe7f5}
+.professor-test h3{color:#eee4ff}.professor-test p{line-height:1.7}.professor-test a{color:#dcc6ff;text-decoration:underline}
+.professor-test-check{display:flex;align-items:flex-start;gap:.7rem;margin:1rem 0;line-height:1.6}
+.professor-test-check input{width:22px;height:22px;flex:0 0 22px;margin-top:.2rem;accent-color:#b79bdf}
+.professor-test button{white-space:normal;max-width:100%}.professor-test button:disabled{opacity:.6;cursor:not-allowed}
+.professor-test input:focus-visible,.professor-test button:focus-visible{outline:3px solid #c6acff;outline-offset:4px}
 .tutor-intro{padding:clamp(1rem,3vw,2.5rem) 0 .5rem}
 .tutor-intro h1{font-size:clamp(2.2rem,5.5vw,3.8rem);line-height:1.12;letter-spacing:-.035em}
 .tutor-intro h1 em{font-style:normal;color:#cab3ff}

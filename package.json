@@ -13,6 +13,7 @@
     "pages:dev": "wrangler pages dev dist --ip 127.0.0.1"
   },
   "dependencies": {
+    "@noble/hashes": "2.0.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "three": "0.180.0"

@@ -5,5 +5,5 @@
   "pages_build_output_dir": "./dist",
   "ai": { "binding": "AI" },
   "d1_databases": [{ "binding": "TUTOR_DB", "database_name": "rozumnyk-tutor", "database_id": "6f102f93-8bc8-4603-bba3-3ddb21ed7e90" }],
-  "vars": { "TUTOR_ENABLED": "1", "TUTOR_DAILY_BUDGET": "20", "TUTOR_EMAIL_ENABLED": "1" }
+  "vars": { "TUTOR_ENABLED": "1", "TUTOR_DAILY_BUDGET": "20", "TUTOR_EMAIL_ENABLED": "1", "PROFESSOR_TEST_ENABLED": "1" }
 }

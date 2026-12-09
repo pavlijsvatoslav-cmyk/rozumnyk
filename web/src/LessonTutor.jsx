@@ -24,6 +24,7 @@ export default function LessonTutor({grade,slug,lessonId,lessonTitle,initiallyOp
   const [error,setError]=useState(""),[busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(false),[asking,setAsking]=useState(false);
   const hasLesson=grade!==undefined&&slug!==undefined&&lessonId!==undefined;
   const pending=useRef(null),lock=useRef(false),answerRef=useRef(null);
+  useEffect(()=>{window.dispatchEvent(new Event('rozumnyk-tutor-auth'));},[account?.authenticated]);
   useEffect(()=>{
     if(!open)return;
     let active=true;

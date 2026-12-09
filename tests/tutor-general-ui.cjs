@@ -8,6 +8,7 @@ const {chromium}=require(path.join(path.dirname(process.execPath),'..','node_mod
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('https://study.local/**',async route=>{
    const u=new URL(route.request().url());
+   if(u.pathname==='/api/professor')return route.fulfill({json:{canTest:false,selling:false}});
    if(u.pathname==='/api/tutor'){
     const body=route.request().postDataJSON();let data={available:true,emailAvailable:true,authenticated,remaining,limit:6,resetAt:'2026-12-09T22:00:00.000Z'},status=200;
     if(body?.action==='ask'){
