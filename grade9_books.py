@@ -4,12 +4,12 @@
 Підключення: див. кінець curriculum.py (apply_grade9_books перед add_control_works())."""
 
 BOOKS = {
-    "algebra": "Алгебра, 9 клас — Олександр Істер",
-    "geometry": "Геометрія, 9 клас — Олександр Істер",
+    "algebra": "Алгебра, 9 клас — Олександр Істер, Дмитро Істер (2026)",
+    "geometry": "Геометрія, 9 клас — Олександр Істер, Дмитро Істер (2026)",
     "law": "Правознавство, 9 клас — Тетяна Філіпенко, Олександр Дергачов",
     "physics": "Фізика, 9 клас — Святослав Довгий та ін.",
     "biology": "Біологія, 9 клас — Павло Балан, Олександр Козленко",
-    "chemistry": "Хімія, 9 клас — Михайло Мідак",
+    "chemistry": "Хімія, 9 клас — Лілія Мідак та ін. (2026)",
     "history-ukraine": "Історія України, 9 клас — Олена Пометун, Олександр Гупан",
     "world-history": "Всесвітня історія, 9 клас — Олена Пометун, Олена Дудар",
     "informatics": "Інформатика, 9 клас — Йосиф Ривкінд, Тетяна Лисенко та ін.",
@@ -892,3 +892,4 @@ def apply_grade9_books(grades, rich_lesson):
         known = {l["title"] for l in subject["lessons"]}
         subject["lessons"].extend(rich_lesson(*item) for item in items if item[0] not in known)
         subject["reference_book"] = BOOKS[slug]
+
