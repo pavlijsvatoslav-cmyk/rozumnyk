@@ -6,7 +6,7 @@ import {community,validateMaterial} from '../server/community.js';
 import {COOKIE,hash} from '../server/tutor.js';
 const base='https://study.local';
 async function fixture(){
- const sql=new DatabaseSync(':memory:');for(const name of ['0001_tutor','0004_community'])sql.exec(readFileSync('migrations/'+name+'.sql','utf8'));
+ const sql=new DatabaseSync(':memory:');for(const name of ['0001_tutor','0004_community','0005_community_images'])sql.exec(readFileSync('migrations/'+name+'.sql','utf8'));
  const db={prepare(query){return {bind(...params){return {async first(){return sql.prepare(query).get(...params)||null;},async all(){return {results:sql.prepare(query).all(...params)};},async run(){return {meta:{changes:Number(sql.prepare(query).run(...params).changes)}};}};}};},async batch(statements){sql.exec('BEGIN');try{const out=[];for(const s of statements)out.push(await s.run());sql.exec('COMMIT');return out;}catch(e){sql.exec('ROLLBACK');throw e;}}};
  const now=Date.now(),tokens={author:'a'.repeat(64),reader:'b'.repeat(64),other:'c'.repeat(64),mod:'d'.repeat(64),legacy:'e'.repeat(64)};
  for(const [role,token] of Object.entries(tokens)){const id=role==='legacy'?'legacy':'email:'+role;sql.prepare('INSERT INTO tutor_users VALUES(?,?,1,?)').run(id,role,now);sql.prepare('INSERT INTO tutor_sessions VALUES(?,?,?)').run(await hash(token),id,now+86400000);}

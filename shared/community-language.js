@@ -39,7 +39,7 @@ export function materialLanguageIssue(material){
  const fields=[['Назва матеріалу',material.title],['Короткий опис',material.summary],['Предмет',material.subject],['Псевдонім',material.author]];
  if(Array.isArray(material.items))material.items.slice(0,30).forEach((item,i)=>{
   if(!item||typeof item!=='object')return;
-  for(const [key,label] of [['question','Запитання'],['explanation','Пояснення'],['title','Заголовок'],['body','Текст']])fields.push([`${label} ${i+1}`,item[key]]);
+  for(const [key,label] of [['question','Запитання'],['explanation','Пояснення'],['title','Заголовок'],['body','Текст'],['imageAlt','Підпис фото']])fields.push([`${label} ${i+1}`,item[key]]);
   if(Array.isArray(item.options))item.options.slice(0,4).forEach((v,j)=>fields.push([`Запитання ${i+1}, варіант ${j+1}`,v]));
  });
  return fields.find(([,v])=>hasForbiddenLanguage(v))?.[0]||null;

@@ -22,6 +22,11 @@ export function validateMaterial(value,strict=false){
    const title=text(item.title,120,strict?1:0),body=text(item.body,2500,strict?10:0);
    if(title===null||body===null)return null;out.items.push({title,body});
   }
+  if(item.imageId){
+   const imageAlt=text(item.imageAlt,240,strict?3:0);
+   if(!uid(item.imageId)||imageAlt===null)return null;
+   Object.assign(out.items.at(-1),{imageId:item.imageId,imageAlt});
+  }
  }
  if(strict&&out.kind==='quiz'&&out.items.length<3)return null;
  if(new TextEncoder().encode(JSON.stringify(out)).length>40000)return null;
@@ -29,7 +34,7 @@ export function validateMaterial(value,strict=false){
 }
 const select=`SELECT m.*, (SELECT AVG(r.stars) FROM community_ratings r WHERE r.material_id=m.id AND r.revision=m.revision) AS rating, (SELECT COUNT(*) FROM community_ratings r WHERE r.material_id=m.id AND r.revision=m.revision) AS votes FROM community_materials m`;
 function card(row){return {id:row.id,kind:row.kind,title:row.title,summary:row.summary,subject:row.subject,grade:row.grade,author:row.author,status:row.status,revision:row.revision,rating:row.rating===null?null:Math.round(row.rating*10)/10,votes:row.votes||0,updatedAt:row.updated_at};}
-function content(row,privateView){const items=JSON.parse(row.content);return row.kind==='quiz'&&!privateView?items.map(({question,options})=>({question,options})):items;}
+function content(row,privateView){const items=JSON.parse(row.content);return row.kind==='quiz'&&!privateView?items.map(({question,options,imageId,imageAlt})=>({question,options,...(imageId?{imageId,imageAlt}:{})})):items;}
 async function all(db,sql,args=[]){return (await db.prepare(sql).bind(...args).all()).results;}
 async function throttle(db,user,now){
  await db.prepare('DELETE FROM community_limits WHERE expires_at<?').bind(now).run();
@@ -87,6 +92,8 @@ export async function community(request,env,now=Date.now()){
  if(body.action==='save'){
   const value=validateMaterial(body.material);if(!value)return fail('Перевір назву, псевдонім, клас і розмір матеріалу. Максимум 30 запитань або 20 розділів; загальний текст — до 40 КБ.');
   const issue=materialLanguageIssue(value);if(issue)return fail(languageMessage(issue),422);
+  const images=[...new Set(value.items.map(i=>i.imageId).filter(Boolean))];
+  if(images.length){const found=await all(db,'SELECT id FROM community_images WHERE user_id=? AND id IN ('+images.map(()=>'?').join(',')+')',[user.id,...images]);if(found.length!==images.length)return fail('Одне з фото недоступне. Додай його повторно зі свого пристрою.',400);}
   const searchText=(value.title+' '+value.subject).toLocaleLowerCase('uk');
   if(body.id){
    if(!uid(body.id)||!Number.isInteger(body.revision))return fail('Некоректний матеріал.');
@@ -115,7 +122,7 @@ export async function community(request,env,now=Date.now()){
   if(body.action==='submit'){
    const issue=materialLanguageIssue({...row,items:JSON.parse(row.content)});if(issue)return fail(languageMessage(issue),422);
    if(body.consent!==true)return fail('Підтвердь право опублікувати матеріал.');
-   if(!validateMaterial({...row,items:JSON.parse(row.content)},true))return fail('Заповни опис (від 15 символів), усі розділи та пояснення. Для тесту потрібно щонайменше 3 запитання з різними варіантами відповідей.');
+   if(!validateMaterial({...row,items:JSON.parse(row.content)},true))return fail('Заповни опис (від 15 символів), усі розділи, пояснення та підписи фото (від 3 символів). Для тесту потрібно щонайменше 3 запитання з різними варіантами відповідей.');
    if(!['draft','rejected'].includes(row.status))return fail('Матеріал уже на перевірці або опублікований.',409);
   }
   const r=await db.prepare("UPDATE community_materials SET status=?,feedback='',revision=revision+1,updated_at=?,submitted_at=?,published_at=NULL WHERE id=? AND user_id=? AND revision=?")

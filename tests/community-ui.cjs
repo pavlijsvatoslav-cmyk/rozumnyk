@@ -2,8 +2,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {DatabaseSync}=require('node:sqlite');
 const {chromium}=require(path.join(path.dirname(process.execPath),'..','node_modules','playwright'));
 (async()=>{
+ const {communityImage}=await import('../server/community-images.js');
  const {community}=await import('../server/community.js'),{hash,COOKIE}=await import('../server/tutor.js');
- const sql=new DatabaseSync(':memory:');for(const n of ['0001_tutor','0004_community'])sql.exec(fs.readFileSync('migrations/'+n+'.sql','utf8'));
+ const sql=new DatabaseSync(':memory:');for(const n of ['0001_tutor','0004_community','0005_community_images'])sql.exec(fs.readFileSync('migrations/'+n+'.sql','utf8'));
  const db={prepare(query){return{bind(...p){return{async first(){return sql.prepare(query).get(...p)||null;},async all(){return{results:sql.prepare(query).all(...p)};},async run(){return{meta:{changes:Number(sql.prepare(query).run(...p).changes)}};}};}};},async batch(items){sql.exec('BEGIN');try{const a=[];for(const s of items)a.push(await s.run());sql.exec('COMMIT');return a;}catch(e){sql.exec('ROLLBACK');throw e;}}};
  const tokens={author:'a'.repeat(64),reader:'b'.repeat(64),mod:'c'.repeat(64)},now=Date.now();
  for(const [r,t] of Object.entries(tokens)){sql.prepare('INSERT INTO tutor_users VALUES(?,?,1,?)').run('email:'+r,r,now);sql.prepare('INSERT INTO tutor_sessions VALUES(?,?,?)').run(await hash(t),'email:'+r,now+86400000);}
@@ -14,6 +15,10 @@ const {chromium}=require(path.join(path.dirname(process.execPath),'..','node_mod
   page=await browser.newPage({viewport:{width:1440,height:1050}});page.on('pageerror',e=>errors.push(e.message));
   await page.route('https://study.local/**',async route=>{
    const u=new URL(route.request().url());
+   if(u.pathname==='/api/community-image'){
+    const method=route.request().method(),request=new Request(u,{method,headers:{Origin:u.origin,'Content-Type':route.request().headers()['content-type']||'image/jpeg',...(role?{Cookie:COOKIE+'='+tokens[role]}:{})},...(method==='POST'?{body:route.request().postDataBuffer()}:{})});
+    try{const result=await communityImage(request,env);return route.fulfill({status:result.status,headers:Object.fromEntries(result.headers),body:Buffer.from(await result.arrayBuffer())});}catch(e){errors.push(e.message);return route.fulfill({status:500,json:{error:'Image test failure'}});}
+   }
    if(u.pathname==='/api/community'){
     const method=route.request().method(),request=new Request(u,{method,headers:{Origin:u.origin,'Content-Type':'application/json',...(role?{Cookie:COOKIE+'='+tokens[role]}:{})},...(method==='POST'?{body:route.request().postData()}:{})});
     try{const result=await community(request,env);return route.fulfill({status:result.status,contentType:'application/json',body:await result.text()});}catch(e){errors.push(e.message);return route.fulfill({status:500,json:{error:'Unexpected test server failure'}});}
@@ -29,24 +34,27 @@ const {chromium}=require(path.join(path.dirname(process.execPath),'..','node_mod
    for(let j=0;j<4;j++)await el.getByLabel('Варіант '+(j+1),{exact:true}).fill(['H₂O','CO₂','O₂','N₂'][j]);
    await el.getByLabel('Пояснення правильної відповіді',{exact:true}).fill('Молекула води містить два атоми Гідрогену та один Оксигену.');
   }
+  const photo=Buffer.from(await page.evaluate(()=>{const c=document.createElement('canvas');c.width=900;c.height=600;const x=c.getContext('2d');x.fillStyle='#c4dfff';x.fillRect(0,0,900,600);x.fillStyle='#3063bb';x.beginPath();x.arc(450,300,170,0,Math.PI*2);x.fill();x.fillStyle='white';x.font='bold 70px sans-serif';x.fillText('H₂O',370,320);return c.toDataURL('image/png').split(',')[1];}),'base64');
+  await page.locator('input[type=file]').first().setInputFiles({name:'water.png',mimeType:'image/png',buffer:photo});await page.getByLabel('Підпис фото',{exact:true}).fill('Схема молекули води');await page.locator('.cm-photo img').first().evaluate(img=>img.decode());
   await page.getByRole('button',{name:'Зберегти чернетку',exact:true}).click();await page.getByText('Чернетку збережено. Вона доступна у «Моїх матеріалах».',{exact:true}).waitFor();
   const quiz=sql.prepare('SELECT id FROM community_materials').get();
   assert.equal((await (await community(new Request('https://study.local/api/community?view=detail&id='+quiz.id),env)).json()).error,'Матеріал не знайдено.');
   await page.getByRole('checkbox').check();await page.getByRole('button',{name:'Надіслати на перевірку',exact:true}).click();await page.getByText('На перевірці',{exact:true}).waitFor();
   role='mod';await page.goto('https://study.local/community?view=review');await page.getByRole('link',{name:'Перевірити матеріал',exact:true}).click();await page.getByRole('button',{name:'Схвалити публікацію',exact:true}).click();await page.getByText('Опубліковано',{exact:false}).waitFor();
-  role='reader';await page.goto('https://study.local/community?id='+quiz.id);for(let i=0;i<3;i++){await page.getByText('Запитання '+(i+1)+' із 3',{exact:true}).waitFor();await page.locator('.cm-quiz-options button').nth(i===1?1:0).click();}
+  role='reader';await page.goto('https://study.local/community?id='+quiz.id);await page.getByAltText('Схема молекули води',{exact:true}).evaluate(img=>img.decode());for(let i=0;i<3;i++){await page.getByText('Запитання '+(i+1)+' із 3',{exact:true}).waitFor();await page.locator('.cm-quiz-options button').nth(i===1?1:0).click();}
   await page.getByRole('heading',{name:'8 із 12 балів',exact:true}).waitFor();await page.getByText('Правильна відповідь: H₂O',{exact:true}).waitFor();
   await page.getByRole('button',{name:'5 із 5 зірок',exact:true}).click();await page.getByText('Твоя оцінка: 5 із 5. Її можна змінити.',{exact:true}).waitFor();await page.getByRole('button',{name:'3 із 5 зірок',exact:true}).click();await page.getByText('Твоя оцінка: 3 із 5. Її можна змінити.',{exact:true}).waitFor();assert.equal(sql.prepare('SELECT COUNT(*) n FROM community_ratings').get().n,1);
   await page.screenshot({path:'../community-quiz-result.png',fullPage:true});
   role='author';await page.goto('https://study.local/community?mode=new');await page.getByLabel(/^Формат/).selectOption('presentation');await page.getByLabel('Назва матеріалу',{exact:true}).fill('Малі відкриття');await page.getByLabel('Публічний псевдонім',{exact:true}).fill('Мандрівник');await page.getByLabel('Короткий опис',{exact:true}).fill('Два слайди про цікаві явища навколо нас.');
   for(let i=0;i<2;i++){if(i)await page.getByRole('button',{name:'＋ Додати слайд',exact:true}).click();const el=page.locator('.cm-editor-item').nth(i);await el.getByLabel('Заголовок',{exact:true}).fill(i?'Другий слайд':'Перший слайд');await el.getByLabel('Пояснення, приклади та джерела',{exact:true}).fill('Цікавий дослід можна почати з простого спостереження за водою.');}
-  await page.getByRole('button',{name:'Попередній перегляд',exact:true}).click();await page.getByRole('button',{name:'Збільшити',exact:true}).click();await page.getByRole('dialog',{name:'Перегляд презентації'}).waitFor();await page.keyboard.press('Escape');await page.getByRole('dialog').waitFor({state:'detached'});
+  await page.locator('input[type=file]').first().setInputFiles({name:'slide.png',mimeType:'image/png',buffer:photo});await page.getByLabel('Підпис фото',{exact:true}).fill('Модель води на слайді');
+  await page.getByRole('button',{name:'Попередній перегляд',exact:true}).click();await page.getByRole('button',{name:'Збільшити',exact:true}).click();await page.getByRole('dialog',{name:'Перегляд презентації'}).waitFor();await page.getByAltText('Модель води на слайді',{exact:true}).evaluate(img=>img.decode());await page.screenshot({path:'../community-photo-slide.png',fullPage:true});await page.keyboard.press('Escape');await page.getByRole('dialog').waitFor({state:'detached'});
   await page.getByRole('button',{name:'Далі →',exact:true}).click();await page.getByRole('heading',{name:'Другий слайд',exact:true}).waitFor();
   await page.getByRole('checkbox').check();await page.getByRole('button',{name:'Надіслати на перевірку',exact:true}).click();await page.getByText('На перевірці',{exact:true}).waitFor();
   const presentation=sql.prepare("SELECT id FROM community_materials WHERE kind='presentation'").get();role='mod';await page.goto('https://study.local/community?id='+presentation.id);await page.getByRole('button',{name:'Схвалити публікацію',exact:true}).click();await page.getByText('Опубліковано',{exact:false}).waitFor();
   role=null;await page.goto('https://study.local/community');await page.locator('.cm-card').first().waitFor();assert.equal(await page.locator('.cm-card').count(),2);
   for(const width of [320,390,650,1440]){await page.setViewportSize({width,height:1050});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Library overflow '+width);}
-  await page.screenshot({path:'../community-library.png',fullPage:true});await page.goto('https://study.local/community?id='+presentation.id);await page.getByRole('heading',{name:'Перший слайд',exact:true}).waitFor();
+  await page.screenshot({path:'../community-library.png',fullPage:true});await page.goto('https://study.local/community?id='+presentation.id);await page.getByRole('heading',{name:'Перший слайд',exact:true}).waitFor();await page.getByAltText('Модель води на слайді',{exact:true}).evaluate(img=>img.decode());
   for(const width of [320,390,650,1440]){await page.setViewportSize({width,height:1050});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Slides overflow '+width);}
   role='author';await page.goto('https://study.local/community?mode=new');await page.getByLabel(/^Формат/).selectOption('project');await page.getByLabel('Назва матеріалу',{exact:true}).fill('<img src=x onerror=alert(1)>');await page.getByLabel('Публічний псевдонім',{exact:true}).fill('Автор');await page.getByRole('button',{name:'Попередній перегляд',exact:true}).click();assert.equal(await page.locator('.cm-preview img').count(),0);
   for(const width of [320,390,650,1440]){await page.setViewportSize({width,height:1050});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Editor overflow '+width);}
