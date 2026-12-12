@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Calculator from "./Calculator.jsx";
+import Community from "./Community.jsx";
 import { TutorPilotPage } from "./LessonTutor.jsx";
 import { CareersPage, DiscoveryPage, HomePage, LessonPage, NmtPage, ProgressPage, SubjectPage } from "./pages.jsx";
 import { gradeFromUrl, pageUrl } from "./state.js";
@@ -33,6 +34,8 @@ function App() {
   let page;
   if (!catalog) {
     page = <section className="loading-card" role="status"><span className="loading-star">✦</span><h1>{catalogError ? "Не вдалося відкрити матеріали" : "Готуємо сторінку"}</h1><p>{catalogError ? "Онови сторінку трохи пізніше." : "Навчальні матеріали завантажуються."}</p>{catalogError && <button className="button button-primary" onClick={() => location.reload()}>Спробувати ще раз</button>}</section>;
+  } else if (pathname === "/community") {
+    page = <Community />;
   } else if (pathname === "/tutor") {
     page = <TutorPilotPage />;
   } else if (route.lesson) {
@@ -57,14 +60,14 @@ function App() {
 function Header({ grade, catalog }) {
   return <header className="topbar">
     <a className="brand" href={pageUrl("/", grade)} aria-label="Розумник — на головну"><span className="brand-mark">R</span><span>РОЗУМНИК<small>ЗРОЗУМІЛЕ НАВЧАННЯ</small></span></a>
-    <nav className="header-links" aria-label="Головна навігація"><a href={pageUrl("/", grade) + "#subjects"}>Предмети</a><a href={pageUrl("/career-guide", grade)}>Професії</a>{grade === 11 && <a href={pageUrl("/nmt/simulation", grade)}>НМТ</a>}</nav>
+    <nav className="header-links" aria-label="Головна навігація"><a href={pageUrl("/", grade) + "#subjects"}>Предмети</a><a href="/community">Майстерня</a><a href={pageUrl("/career-guide", grade)}>Професії</a>{grade === 11 && <a href={pageUrl("/nmt/simulation", grade)}>НМТ</a>}</nav>
     <div className="header-tools"><Calculator /><a className="tutor-launch" href={pageUrl("/tutor", grade)} aria-label="Відкрити ШІ-помічника" aria-current={location.pathname==="/tutor"?"page":undefined}><span aria-hidden="true">✦</span><b>ШІ</b></a></div>
     <label className="grade-picker"><span className="sr-only">Обрати клас</span><select value={grade} onChange={(event) => { location.href = pageUrl("/", Number(event.target.value)); }}>{Object.keys(catalog || {}).map((value) => <option key={value} value={value}>{value} клас</option>)}</select></label>
   </header>;
 }
 
 function Footer({ grade }) {
-  return <footer className="site-footer"><span>РОЗУМНИК · Навчайся у своєму темпі</span><nav aria-label="Додаткові сторінки"><a href={pageUrl("/progress", grade)}>Мій поступ</a><a href={pageUrl("/career-guide", grade)}>Професії</a><a href={pageUrl("/", grade) + "#subjects"}>Предмети</a></nav></footer>;
+  return <footer className="site-footer"><span>РОЗУМНИК · Навчайся у своєму темпі</span><nav aria-label="Додаткові сторінки"><a href="/community">Майстерня</a><a href={pageUrl("/progress", grade)}>Мій поступ</a><a href={pageUrl("/career-guide", grade)}>Професії</a><a href={pageUrl("/", grade) + "#subjects"}>Предмети</a></nav></footer>;
 }
 
 export default App;
