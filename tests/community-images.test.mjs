@@ -10,7 +10,7 @@ const base='https://study.local';
 // Marker fixture tests sanitation; the browser test uses a real encoded photo.
 const jpeg=new Uint8Array([255,216,255,225,0,8,69,120,105,102,0,0,255,192,0,11,8,0,1,0,1,1,1,17,0,255,218,0,8,1,1,0,0,63,0,42,255,217,60,120,62]);
 async function fixture(){
- const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');for(const n of ['0001_tutor','0004_community','0005_community_images'])sql.exec(readFileSync('migrations/'+n+'.sql','utf8'));
+ const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');for(const n of ['0001_tutor','0004_community','0005_community_images','0006_community_text'])sql.exec(readFileSync('migrations/'+n+'.sql','utf8'));
  const db={prepare(q){return{bind(...p){return{async first(){return sql.prepare(q).get(...p)||null;},async all(){return{results:sql.prepare(q).all(...p)};},async run(){return{meta:{changes:Number(sql.prepare(q).run(...p).changes)}};}};}};},async batch(items){sql.exec('BEGIN');try{const out=[];for(const s of items)out.push(await s.run());sql.exec('COMMIT');return out;}catch(e){sql.exec('ROLLBACK');throw e;}}};
  const now=Date.now(),tokens={author:'a'.repeat(64),other:'b'.repeat(64),mod:'c'.repeat(64)};
  for(const [role,token] of Object.entries(tokens)){sql.prepare('INSERT INTO tutor_users VALUES(?,?,1,?)').run('email:'+role,role,now);sql.prepare('INSERT INTO tutor_sessions VALUES(?,?,?)').run(await hash(token),'email:'+role,now+86400000);}

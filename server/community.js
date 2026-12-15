@@ -1,6 +1,6 @@
 import {json,readBody,session} from './tutor.js';
 import {materialLanguageIssue,hasForbiddenLanguage,languageMessage} from '../shared/community-language.js';
-const kinds=['quiz','project','presentation'];
+const kinds=['quiz','project','presentation','text'];
 const text=(v,max,min=0)=>typeof v==='string'&&v.trim().length>=min&&v.trim().length<=max?v.trim():null;
 const uid=v=>typeof v==='string'&&/^[a-f0-9-]{36}$/.test(v);
 const fail=(message,status=400)=>json({error:message},status);
@@ -33,7 +33,7 @@ export function validateMaterial(value,strict=false){
  return out;
 }
 const select=`SELECT m.*, (SELECT AVG(r.stars) FROM community_ratings r WHERE r.material_id=m.id AND r.revision=m.revision) AS rating, (SELECT COUNT(*) FROM community_ratings r WHERE r.material_id=m.id AND r.revision=m.revision) AS votes FROM community_materials m`;
-function card(row){return {id:row.id,kind:row.kind,title:row.title,summary:row.summary,subject:row.subject,grade:row.grade,author:row.author,status:row.status,revision:row.revision,rating:row.rating===null?null:Math.round(row.rating*10)/10,votes:row.votes||0,updatedAt:row.updated_at};}
+function card(row){return {id:row.id,kind:row.is_text?'text':row.kind,title:row.title,summary:row.summary,subject:row.subject,grade:row.grade,author:row.author,status:row.status,revision:row.revision,rating:row.rating===null?null:Math.round(row.rating*10)/10,votes:row.votes||0,updatedAt:row.updated_at};}
 function content(row,privateView){const items=JSON.parse(row.content);return row.kind==='quiz'&&!privateView?items.map(({question,options,imageId,imageAlt})=>({question,options,...(imageId?{imageId,imageAlt}:{})})):items;}
 async function all(db,sql,args=[]){return (await db.prepare(sql).bind(...args).all()).results;}
 async function throttle(db,user,now){
@@ -66,7 +66,7 @@ export async function community(request,env,now=Date.now()){
   else if(view==='review')clauses.push("(m.status='pending' OR EXISTS(SELECT 1 FROM community_reports p WHERE p.material_id=m.id AND p.resolved=0))");
   else clauses.push("m.status='published'");
   const kind=url.searchParams.get('kind'),grade=Number(url.searchParams.get('grade')),q=(url.searchParams.get('q')||'').trim().slice(0,100);
-  if(kinds.includes(kind)){clauses.push('m.kind=?');args.push(kind);}
+  if(kinds.includes(kind)){clauses.push('m.kind=? AND m.is_text=?');args.push(kind==='text'?'project':kind,kind==='text'?1:0);}
   if(Number.isInteger(grade)&&grade>=5&&grade<=11){clauses.push('m.grade=?');args.push(grade);}
   if(q){clauses.push('instr(m.search_text,?)>0');args.push(q.toLocaleLowerCase('uk'));}
   const rows=await all(db,select+' WHERE '+clauses.join(' AND ')+' ORDER BY m.updated_at DESC,m.id LIMIT 13 OFFSET ?',[...args,page*12]);
@@ -95,16 +95,17 @@ export async function community(request,env,now=Date.now()){
   const images=[...new Set(value.items.map(i=>i.imageId).filter(Boolean))];
   if(images.length){const found=await all(db,'SELECT id FROM community_images WHERE user_id=? AND id IN ('+images.map(()=>'?').join(',')+')',[user.id,...images]);if(found.length!==images.length)return fail('Одне з фото недоступне. Додай його повторно зі свого пристрою.',400);}
   const searchText=(value.title+' '+value.subject).toLocaleLowerCase('uk');
+  const storedKind=value.kind==='text'?'project':value.kind,isText=value.kind==='text'?1:0;
   if(body.id){
    if(!uid(body.id)||!Number.isInteger(body.revision))return fail('Некоректний матеріал.');
-   const changed=await db.prepare("UPDATE community_materials SET kind=?,title=?,summary=?,subject=?,grade=?,author=?,content=?,search_text=?,status='draft',revision=revision+1,feedback='',updated_at=?,published_at=NULL WHERE id=? AND user_id=? AND revision=?")
-    .bind(value.kind,value.title,value.summary,value.subject,value.grade,value.author,JSON.stringify(value.items),searchText,now,body.id,user.id,body.revision).run();
+   const changed=await db.prepare("UPDATE community_materials SET kind=?,is_text=?,title=?,summary=?,subject=?,grade=?,author=?,content=?,search_text=?,status='draft',revision=revision+1,feedback='',updated_at=?,published_at=NULL WHERE id=? AND user_id=? AND revision=?")
+    .bind(storedKind,isText,value.title,value.summary,value.subject,value.grade,value.author,JSON.stringify(value.items),searchText,now,body.id,user.id,body.revision).run();
    if(!changed.meta.changes)return fail('Не вдалося зберегти: матеріал змінено в іншій вкладці або немає доступу. Онови сторінку.',409);
    return json({id:body.id,revision:body.revision+1,status:'draft'});
   }
   const id=crypto.randomUUID();
-  const result=await db.prepare("INSERT INTO community_materials(id,user_id,kind,title,summary,subject,grade,author,content,search_text,created_at,updated_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM community_materials WHERE user_id=?)<50 AND (SELECT COUNT(*) FROM community_materials WHERE user_id=? AND created_at>?)<10")
-   .bind(id,user.id,value.kind,value.title,value.summary,value.subject,value.grade,value.author,JSON.stringify(value.items),searchText,now,now,user.id,user.id,now-86400000).run();
+  const result=await db.prepare("INSERT INTO community_materials(id,user_id,kind,is_text,title,summary,subject,grade,author,content,search_text,created_at,updated_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM community_materials WHERE user_id=?)<50 AND (SELECT COUNT(*) FROM community_materials WHERE user_id=? AND created_at>?)<10")
+   .bind(id,user.id,storedKind,isText,value.title,value.summary,value.subject,value.grade,value.author,JSON.stringify(value.items),searchText,now,now,user.id,user.id,now-86400000).run();
   if(!result.meta.changes)return fail('Можна мати до 50 матеріалів і створювати до 10 на добу.',429);
   return json({id,revision:1,status:'draft'},201);
  }

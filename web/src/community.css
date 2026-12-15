@@ -10,3 +10,9 @@
 .community .cm-photo-editor input[type=file]::file-selector-button{border:0;border-radius:9px;background:#d3bdff;color:#201533;font:inherit;font-weight:700;padding:.6rem;margin-right:.5rem;cursor:pointer}
 .community .cm-photo-hint{color:#b5c5df;font-size:.95rem;line-height:1.6}
 .community .cm-slide .cm-photo img{max-height:45vh}
+.cm-publish-guide,.cm-public-link{padding:24px;margin:24px 0;border:1px solid #766294;border-radius:20px;background:linear-gradient(120deg,#231e3d,#112a32)}
+.cm-publish-guide h2,.cm-public-link h3{margin-top:0}
+.cm-format-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.cm-public-link input{max-width:100%;font-size:15px!important}
+.cm-public-link>.button{margin-top:14px}
+.cm-text .cm-icon{background:#bca5ff26;color:#d9c7ff}

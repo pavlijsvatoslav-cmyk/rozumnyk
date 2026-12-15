@@ -6,7 +6,7 @@ import {community,validateMaterial} from '../server/community.js';
 import {COOKIE,hash} from '../server/tutor.js';
 const base='https://study.local';
 async function fixture(){
- const sql=new DatabaseSync(':memory:');for(const name of ['0001_tutor','0004_community','0005_community_images'])sql.exec(readFileSync('migrations/'+name+'.sql','utf8'));
+ const sql=new DatabaseSync(':memory:');for(const name of ['0001_tutor','0004_community','0005_community_images','0006_community_text'])sql.exec(readFileSync('migrations/'+name+'.sql','utf8'));
  const db={prepare(query){return {bind(...params){return {async first(){return sql.prepare(query).get(...params)||null;},async all(){return {results:sql.prepare(query).all(...params)};},async run(){return {meta:{changes:Number(sql.prepare(query).run(...params).changes)}};}};}};},async batch(statements){sql.exec('BEGIN');try{const out=[];for(const s of statements)out.push(await s.run());sql.exec('COMMIT');return out;}catch(e){sql.exec('ROLLBACK');throw e;}}};
  const now=Date.now(),tokens={author:'a'.repeat(64),reader:'b'.repeat(64),other:'c'.repeat(64),mod:'d'.repeat(64),legacy:'e'.repeat(64)};
  for(const [role,token] of Object.entries(tokens)){const id=role==='legacy'?'legacy':'email:'+role;sql.prepare('INSERT INTO tutor_users VALUES(?,?,1,?)').run(id,role,now);sql.prepare('INSERT INTO tutor_sessions VALUES(?,?,?)').run(await hash(token),id,now+86400000);}
@@ -84,6 +84,25 @@ test('reports appear only to moderator; hide and delete remove public visibility
   await f.call('mod',{}, {action:'moderate',id:p.id,revision:2,decision:'reject',reason:'Потрібно виправити пояснення.'});assert.equal((await f.call(null,{view:'detail',id:p.id})).status,404);
   assert.equal((await f.call('mod',{view:'review'})).body.items.length,0);
   await f.call('author',{}, {action:'delete',id:p.id,revision:2});assert.equal(f.sql.prepare('SELECT COUNT(*) n FROM community_reports').get().n,0);
+ }finally{f.sql.close();}
+});
+test('texts, projects and presentations publish for anonymous readers; filters, edits and privacy remain correct',async()=>{
+ const f=await fixture();try{
+  for(const kind of ['text','project','presentation']){
+   const saved=await f.create(kind);
+   assert.equal((await f.call(null,{view:'detail',id:saved.id})).status,404);
+   assert.equal((await f.call('author',{view:'detail',id:saved.id})).body.item.kind,kind);
+   await f.call('author',{}, {action:'submit',id:saved.id,revision:1,consent:true});
+   assert.equal((await f.call(null,{kind})).body.items.length,0);
+   assert.equal((await f.call('mod',{}, {action:'moderate',id:saved.id,revision:2,decision:'publish'})).status,200);
+   const publicItem=(await f.call(null,{view:'detail',id:saved.id})).body.item;
+   assert.equal(publicItem.kind,kind);assert(publicItem.items[0].body);assert(!JSON.stringify(publicItem).includes('email:'));
+   const feed=(await f.call(null,{kind})).body.items;assert.equal(feed.length,1);assert.equal(feed[0].id,saved.id);
+   assert.equal((await f.call('reader',{}, {action:'rate',id:saved.id,revision:2,stars:5})).status,200);
+   const updated=await f.call('author',{}, {action:'save',id:saved.id,revision:2,material:f.material(kind)});assert.equal(updated.status,200);
+   assert.equal((await f.call('author',{view:'detail',id:saved.id})).body.item.kind,kind);
+   assert.equal((await f.call(null,{view:'detail',id:saved.id})).status,404);
+  }
  }finally{f.sql.close();}
 });
 test('bounded input, text-only content and write limits',async()=>{
