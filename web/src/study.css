@@ -36,6 +36,14 @@
 .rz-calendar button{padding:5px 0;min-width:0;font-size:16px;line-height:1.1;border-radius:9px}
 .rz-calendar button small{display:block;font-size:11px;color:inherit;min-height:13px}
 .rz-box input[type=date]{max-width:205px}
+.rz-path{display:grid;grid-template-columns:repeat(auto-fit,minmax(61px,1fr));gap:7px;max-height:236px;overflow:auto;padding:6px;scrollbar-color:#657797 transparent}
+.rz-path button{font-size:14px;color:#b7c6dd;padding:10px 2px}
+.rz-path button.next{border-color:var(--sea);color:var(--sea)}
+.rz-path button.passed{color:#d9d1ff;background:#433469}
+.rz-path button[aria-pressed=true],.rz-path button:hover{color:#102439;background:var(--sea)}
+.cm-editor-item:has([draggable=true]):focus-within{border-color:#8de4d3}
+.cm-item-heading>div{display:flex;flex-wrap:wrap}
+.cm-item-heading [draggable=true]{cursor:grab}
 .rz-print{display:none}
 @media(max-width:820px){.rz-nav,.rz-extra{width:calc(100% - 32px);gap:12px}.rz-split,.rz-links{grid-template-columns:1fr;gap:12px}.rz-links a{margin:0}.rz-links{margin:18px 0}.rz-nav a,.rz-nav button{font-size:14px}.rz-nav button{padding:9px 10px}}
 @media(max-width:560px){.rz-strip{flex-direction:column;gap:8px}.rz-strip span{transform:rotate(90deg)}.rz-nav{gap:10px}.rz-nav a{font-size:13px}}
