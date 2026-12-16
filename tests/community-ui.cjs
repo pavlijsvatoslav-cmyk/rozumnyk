@@ -58,6 +58,34 @@ const {chromium}=require(path.join(path.dirname(process.execPath),'..','node_mod
   for(const width of [320,390,650,1440]){await page.setViewportSize({width,height:1050});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Slides overflow '+width);}
   role='author';await page.goto('https://study.local/community?mode=new');await page.getByLabel(/^Формат/).selectOption('project');await page.getByLabel('Назва матеріалу',{exact:true}).fill('<img src=x onerror=alert(1)>');await page.getByLabel('Публічний псевдонім',{exact:true}).fill('Автор');await page.getByRole('button',{name:'Попередній перегляд',exact:true}).click();assert.equal(await page.locator('.cm-preview img').count(),0);
   for(const width of [320,390,650,1440]){await page.setViewportSize({width,height:1050});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Editor overflow '+width);}
+  await page.getByRole('button',{name:'Повернутися до редагування'}).click();
+  await page.getByLabel('Назва матеріалу',{exact:true}).fill('Світло та тінь');
+  await page.getByLabel('Короткий опис',{exact:true}).fill('Як змінюється освітлення протягом дня.');
+  await page.getByLabel('Заголовок',{exact:true}).fill('Спостереження');
+  await page.getByLabel('Пояснення, приклади та джерела',{exact:true}).fill('Порівняй два кадри та опиши зміну яскравості.');
+  await page.getByLabel(/^Анімація розділу/).selectOption('turn');
+  await page.locator('input[type=file]').first().setInputFiles({name:'sample.gif',mimeType:'image/gif',buffer:Buffer.from('47494638396101000100800000000000ffffff21fe0358595a0021f90400140000002c000000000100010000020244010021f90400140000002c00000000010001000002024c01003b','hex')});
+  await page.getByLabel('Підпис анімації').fill('Зміна освітлення');
+  await page.getByRole('button',{name:'Попередній перегляд'}).click();
+  await page.locator('.cm-preview .cm-project-part').scrollIntoViewIfNeeded();
+  await page.locator('.cm-motion-turn').waitFor();
+  await page.getByRole('button',{name:'Повторити ефект'}).click();
+  await page.getByRole('button',{name:'Відтворити GIF'}).click();
+  await page.locator('.cm-preview img').evaluate(img=>img.decode());
+  await page.getByRole('button',{name:'Зупинити GIF'}).click();
+  assert.match(await page.locator('.cm-preview img').getAttribute('src'),/still=1/);
+  await page.getByRole('checkbox').check();await page.getByRole('button',{name:'Опублікувати після перевірки'}).click();
+  await page.getByText('Матеріал надіслано на перевірку.',{exact:false}).waitFor();
+  const project=sql.prepare("SELECT id FROM community_materials WHERE kind='project' AND is_text=0").get();
+  role='mod';await page.goto('https://study.local/community?id='+project.id);
+  await page.getByRole('button',{name:'Схвалити публікацію'}).click();await page.getByRole('heading',{name:'Доступно всім'}).waitFor();
+  role=null;await page.emulateMedia({reducedMotion:'reduce'});await page.goto('https://study.local/community?id='+project.id);
+  await page.locator('.cm-project-part').scrollIntoViewIfNeeded();
+  await page.locator('.cm-motion-turn').waitFor();
+  assert.equal(await page.locator('.cm-motion-turn').evaluate(e=>getComputedStyle(e).animationName),'none');
+  assert.match(await page.locator('.cm-project-part img').getAttribute('src'),/still=1/);
+  for(const width of [320,390,1440]){await page.setViewportSize({width,height:950});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Animation overflow '+width);}
+  await page.emulateMedia({reducedMotion:'no-preference'});
   // Public text workflow from the format shortcut, using the real server handlers.
   role='author';await page.goto('https://study.local/community');await page.getByRole('link',{name:'Аа Текст',exact:true}).click();assert.equal(await page.getByLabel(/^Формат/).inputValue(),'text');
   await page.getByLabel('Назва матеріалу',{exact:true}).fill('Чому вода важлива');await page.getByLabel('Публічний псевдонім',{exact:true}).fill('Мандрівник');await page.getByLabel('Короткий опис',{exact:true}).fill('Короткий текст про значення води для життя.');await page.getByLabel('Заголовок',{exact:true}).fill('Вода навколо нас');await page.getByLabel('Пояснення, приклади та джерела',{exact:true}).fill('Вода потрібна рослинам, тваринам і людям. Бережімо її щодня.');

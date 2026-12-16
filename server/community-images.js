@@ -1,7 +1,8 @@
 import {json,session} from './tutor.js';
+import {cleanGif} from './community-gif.js';
 export const MAX_IMAGE_BYTES=250000;
 const fail=(error,status=400)=>json({error},status);
-// Only JPEG reaches storage. Remove all APP/EXIF/XMP/ICC/comment segments
+// For photos, remove all APP/EXIF/XMP/ICC/comment segments
 // and trailing bytes even if a caller bypasses the browser's re-encoding.
 export function cleanJpeg(bytes){
  if(bytes.length<4||bytes.length>MAX_IMAGE_BYTES||bytes[0]!==255||bytes[1]!==216)throw Error('JPEG');
@@ -39,17 +40,20 @@ export async function communityImage(request,env,now=Date.now()){
   const id=url.searchParams.get('id');if(!/^[a-f0-9-]{36}$/.test(id||''))return fail('Фото не знайдено.',404);
   const row=await db.prepare("SELECT data FROM community_images i WHERE i.id=? AND (i.user_id=? OR ?=1 OR EXISTS(SELECT 1 FROM community_image_refs r JOIN community_materials m ON m.id=r.material_id WHERE r.image_id=i.id AND m.status='published'))").bind(id,user?.id||'',moderator?1:0).first();
   if(!row)return fail('Фото не знайдено.',404);
-  return new Response(new Uint8Array(row.data),{headers:{'Content-Type':'image/jpeg','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox",'Cross-Origin-Resource-Policy':'same-origin','Content-Disposition':'inline; filename="photo.jpg"'}});
+  const data=new Uint8Array(row.data),gif=data[0]===71;
+  const content=gif&&url.searchParams.get('still')==='1'?cleanGif(data,true):data;
+  return new Response(content,{headers:{'Content-Type':gif?'image/gif':'image/jpeg','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox",'Cross-Origin-Resource-Policy':'same-origin','Content-Disposition':gif?'inline; filename="animation.gif"':'inline; filename="photo.jpg"'}});
  }
  if(request.method!=='POST')return json({error:'Метод недоступний.'},405,{Allow:'GET, POST'});
  if(!user?.id.startsWith('email:'))return fail('Для додавання фото увійди через пошту.',401);
  if(request.headers.get('Origin')!==url.origin)return fail('Невідоме джерело запиту.',403);
- if(request.headers.get('Content-Type')!=='image/jpeg')return fail('Вибери JPG, PNG або WebP через кнопку додавання фото.',415);
+ const gif=request.headers.get('Content-Type')==='image/gif';
+ if(!gif&&request.headers.get('Content-Type')!=='image/jpeg')return fail('Вибери JPG, PNG або WebP через кнопку додавання фото.',415);
  await db.prepare('DELETE FROM community_limits WHERE expires_at<?').bind(now).run();
  const allowed=await db.prepare('INSERT INTO community_limits(bucket,attempts,expires_at) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET attempts=attempts+1 WHERE attempts<30 RETURNING attempts').bind('images:'+user.id+':'+Math.floor(now/86400000),now+86400000).first();
  if(!allowed)return fail('Сьогодні вже додано багато фото. Спробуй завтра (до 30 завантажень на добу).',429);
  const raw=await boundedBytes(request);if(!raw)return fail('Фото завелике. Спробуй зменшити його.',413);
- let data;try{data=cleanJpeg(raw);}catch{return fail('Не вдалося прочитати фото. Вибери інший JPG, PNG або WebP.',415);}
+ let data;try{data=gif?cleanGif(raw):cleanJpeg(raw);}catch{return fail(gif?'Потрібен анімований GIF до 250 КБ, до 960 × 960 пікселів і до 100 кадрів. Спробуй зменшити файл або скоротити анімацію.':'Не вдалося прочитати фото. Вибери інший JPG, PNG або WebP.',415);}
  // Unattached uploads expire; attached drafts remain private and persistent.
  await db.prepare('DELETE FROM community_images WHERE created_at<? AND NOT EXISTS(SELECT 1 FROM community_image_refs r WHERE r.image_id=community_images.id)').bind(now-7*86400000).run();
  const id=crypto.randomUUID();

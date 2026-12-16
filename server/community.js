@@ -22,6 +22,14 @@ export function validateMaterial(value,strict=false){
    const title=text(item.title,120,strict?1:0),body=text(item.body,2500,strict?10:0);
    if(title===null||body===null)return null;out.items.push({title,body});
   }
+  if(item.motion!==undefined){
+   if(value.kind!=='project'||!['fade','rise','zoom','turn'].includes(item.motion))return null;
+   out.items.at(-1).motion=item.motion;
+  }
+  if(item.gif!==undefined){
+   if(value.kind!=='project'||item.gif!==true||!item.imageId)return null;
+   out.items.at(-1).gif=true;
+  }
   if(item.imageId){
    const imageAlt=text(item.imageAlt,240,strict?3:0);
    if(!uid(item.imageId)||imageAlt===null)return null;
@@ -93,7 +101,7 @@ export async function community(request,env,now=Date.now()){
   const value=validateMaterial(body.material);if(!value)return fail('Перевір назву, псевдонім, клас і розмір матеріалу. Максимум 30 запитань або 20 розділів; загальний текст — до 40 КБ.');
   const issue=materialLanguageIssue(value);if(issue)return fail(languageMessage(issue),422);
   const images=[...new Set(value.items.map(i=>i.imageId).filter(Boolean))];
-  if(images.length){const found=await all(db,'SELECT id FROM community_images WHERE user_id=? AND id IN ('+images.map(()=>'?').join(',')+')',[user.id,...images]);if(found.length!==images.length)return fail('Одне з фото недоступне. Додай його повторно зі свого пристрою.',400);}
+  if(images.length){const found=await all(db,'SELECT id, hex(substr(data,1,3)) AS signature FROM community_images WHERE user_id=? AND id IN ('+images.map(()=>'?').join(',')+')',[user.id,...images]);if(found.length!==images.length||value.items.some(i=>i.imageId&&Boolean(i.gif)!==(found.find(f=>f.id===i.imageId)?.signature==='474946')))return fail('Одне з фото недоступне. Додай його повторно зі свого пристрою.',400);}
   const searchText=(value.title+' '+value.subject).toLocaleLowerCase('uk');
   const storedKind=value.kind==='text'?'project':value.kind,isText=value.kind==='text'?1:0;
   if(body.id){
@@ -123,7 +131,7 @@ export async function community(request,env,now=Date.now()){
   if(body.action==='submit'){
    const issue=materialLanguageIssue({...row,items:JSON.parse(row.content)});if(issue)return fail(languageMessage(issue),422);
    if(body.consent!==true)return fail('Підтвердь право опублікувати матеріал.');
-   if(!validateMaterial({...row,items:JSON.parse(row.content)},true))return fail('Заповни опис (від 15 символів), усі розділи, пояснення та підписи фото (від 3 символів). Для тесту потрібно щонайменше 3 запитання з різними варіантами відповідей.');
+   if(!validateMaterial({...row,kind:row.is_text?'text':row.kind,items:JSON.parse(row.content)},true))return fail('Заповни опис (від 15 символів), усі розділи, пояснення та підписи фото (від 3 символів). Для тесту потрібно щонайменше 3 запитання з різними варіантами відповідей.');
    if(!['draft','rejected'].includes(row.status))return fail('Матеріал уже на перевірці або опублікований.',409);
   }
   const r=await db.prepare("UPDATE community_materials SET status=?,feedback='',revision=revision+1,updated_at=?,submitted_at=?,published_at=NULL WHERE id=? AND user_id=? AND revision=?")

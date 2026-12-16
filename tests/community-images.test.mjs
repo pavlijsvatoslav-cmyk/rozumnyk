@@ -56,3 +56,27 @@ test('photo ownership and publication ACL follow atomic material edits, withdraw
 test('image captions are required for publication and checked for disguised profanity',async()=>{
  const f=await fixture();try{const {id}=await (await f.image('author',null,jpeg)).json(),value=f.material(id);value.items[0].imageAlt='';assert(validateMaterial(value));assert.equal(validateMaterial(value,true),null);value.items[0].imageAlt='f u c k';assert(materialLanguageIssue(value));assert.equal((await f.call('author',{action:'save',material:value})).status,422);value.items[0].imageId='https://evil.example/pixel';assert.equal(validateMaterial(value),null);}finally{f.sql.close();}
 });
+
+test('project GIF has a static poster, verified type, private lifecycle and allowlisted effects',async()=>{
+ const f=await fixture();try{
+  const gif=Buffer.from('47494638396101000100800000000000ffffff21fe0358595a0021f90400140000002c000000000100010000020244010021f90400140000002c00000000010001000002024c01003b','hex');
+  const upload=body=>f.image('author',null,body,{'Content-Type':'image/gif'});
+  const bad=Buffer.from(gif);bad[7]=255;
+  for(const invalid of [jpeg,bad,gif.slice(0,-3)])assert.equal((await upload(invalid)).status,415);
+  const r=await upload(gif);assert.equal(r.status,201);const {id}=await r.json();
+  const value=f.material(id),part=value.items[0];
+  assert.equal((await f.call('author',{action:'save',material:value})).status,400);
+  part.gif=true;part.motion='url(external)';assert.equal(validateMaterial(value),null);
+  part.motion='turn';assert.equal(validateMaterial({...value,kind:'text'}),null);
+  const saved=await f.call('author',{action:'save',material:value});assert.equal(saved.status,201);
+  assert.equal((await f.image(null,id+'&still=1')).status,404);
+  await f.call('author',{action:'submit',id:saved.id,revision:1,consent:true});
+  await f.call('mod',{action:'moderate',id:saved.id,revision:2,decision:'publish'});
+  const live=await f.image(null,id),poster=await f.image(null,id+'&still=1');
+  assert.equal(live.headers.get('Content-Type'),'image/gif');
+  const bytes=Buffer.from(await live.arrayBuffer());assert(!bytes.includes('XYZ'));
+  assert.equal(bytes.filter(n=>n===44).length,2);
+  assert.equal(Buffer.from(await poster.arrayBuffer()).filter(n=>n===44).length,1);
+  await f.call('author',{action:'withdraw',id:saved.id,revision:2});assert.equal((await f.image(null,id)).status,404);
+ }finally{f.sql.close();}
+});

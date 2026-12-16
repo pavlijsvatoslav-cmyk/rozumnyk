@@ -16,3 +16,21 @@
 .cm-public-link input{max-width:100%;font-size:15px!important}
 .cm-public-link>.button{margin-top:14px}
 .cm-text .cm-icon{background:#bca5ff26;color:#d9c7ff}
+
+.cm-motion-editor{border-top:1px solid #435273;padding-top:20px;min-width:0}
+.cm-motion-demo{padding:18px;border-radius:16px;background:#0c1526;overflow-wrap:anywhere}
+.cm-motion-demo h3,.cm-project-part h3{margin:12px 0;overflow-wrap:anywhere}
+.cm-photo .cm-play{margin:12px auto 0}
+.cm-project-part{min-width:0;overflow:hidden}
+@media (prefers-reduced-motion:no-preference){
+ .cm-motion{animation-duration:.8s;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+ .cm-motion-fade{animation-name:cm-fade}
+ .cm-motion-rise{animation-name:cm-rise}
+ .cm-motion-zoom{animation-name:cm-zoom}
+ .cm-motion-turn{animation-name:cm-turn;transform-origin:left center}
+}
+@media (prefers-reduced-motion:reduce){.community .cm-replay{display:none}}
+@keyframes cm-fade{from{opacity:.12}}
+@keyframes cm-rise{from{opacity:.2;transform:translateY(30px)}}
+@keyframes cm-zoom{from{opacity:.3;transform:scale(.92)}}
+@keyframes cm-turn{from{opacity:.25;transform:perspective(1000px) rotateY(24deg)}}
