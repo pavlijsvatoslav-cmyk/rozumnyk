@@ -10,6 +10,7 @@ import ast
 from pathlib import Path
 
 import curriculum
+from learning_revision import revise
 from grade9_books import apply_grade9_books
 from grade9_more import apply_grade9_more
 from nush_topics import additional_lessons
@@ -77,6 +78,7 @@ def main_export():
     curriculum.add_control_works()
 
     catalog = {}
+    search_index = {}
     answer_bank = {}
     tutor_lessons = {}
 
@@ -93,6 +95,10 @@ def main_export():
                 subject = {**subject, "lessons": [*subject["lessons"], *additional_lessons(slug)]}
             elif grade in (6, 7, 8, 9):
                 subject = {**subject, "lessons": [*subject["lessons"], *illustrated_lessons(slug, grade)]}
+            subject = {**subject, "lessons": revise(grade, slug, subject["lessons"])}
+            search_index.setdefault(grade_key, {})[slug] = [
+                [l["title"], bool(l.get("collection_start"))] for l in subject["lessons"]
+            ]
             if grade == 9:
                 for index, lesson in enumerate(subject["lessons"]):
                     if lesson["title"] in TUTOR_TOPICS.get(slug, set()):
@@ -132,6 +138,8 @@ def main_export():
                 for lesson in subject.get("lessons", [])
             ]
 
+    for year, data in search_index.items():
+        write_json(PUBLIC / f"search-{year}.json", data)
     write_json(PUBLIC / "catalog.json", catalog)
     write_json(FUNCTION_DATA / "answers.json", answer_bank)
     if len(tutor_lessons) != 6:

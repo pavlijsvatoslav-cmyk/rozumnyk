@@ -31,6 +31,14 @@ function App() {
     };
   }, []);
 
+  useEffect(()=>{try{localStorage.setItem('rz:grade',String(grade))}catch{}},[grade]);
+  useEffect(()=>{
+    const main=document.querySelector('main');
+    function title(){const text=main?.querySelector('h1')?.textContent;if(text&&pathname!=='/')document.title=text+' · '+grade+' клас · Розумник'}
+    const observer=new MutationObserver(title);title();
+    if(main)observer.observe(main,{childList:true,subtree:true});
+    return()=>observer.disconnect();
+  },[grade,pathname]);
   let page;
   if (!catalog) {
     page = <section className="loading-card" role="status"><span className="loading-star">✦</span><h1>{catalogError ? "Не вдалося відкрити матеріали" : "Готуємо сторінку"}</h1><p>{catalogError ? "Онови сторінку трохи пізніше." : "Навчальні матеріали завантажуються."}</p>{catalogError && <button className="button button-primary" onClick={() => location.reload()}>Спробувати ще раз</button>}</section>;
@@ -51,23 +59,24 @@ function App() {
   } else if (pathname === "/missions" || pathname === "/laboratories" || pathname === "/daily-practice") {
     page = <DiscoveryPage grade={grade} catalog={catalog} kind={pathname.slice(1)} />;
   } else {
-    page = <HomePage grade={grade} catalog={catalog} progressTick={progressTick} />;
+    page = pathname==='/'?<HomePage grade={grade} catalog={catalog} progressTick={progressTick} />:<section className="loading-card"><h1>Сторінку не знайдено</h1><p>Перевір посилання або знайди потрібну тему в каталозі.</p><a className="button" href={pageUrl("/",grade)+"#subjects"}>Знайти тему</a></section>;
   }
 
   return <div className="app-shell"><div className="space-grain" aria-hidden="true" /><Header grade={grade} catalog={catalog} /><main>{page}</main><Footer grade={grade} /></div>;
 }
 
 function Header({ grade, catalog }) {
-  return <header className="topbar">
+  const [show,toggle]=useState(false);
+  return <><header className="topbar">
     <a className="brand" href={pageUrl("/", grade)} aria-label="Розумник — на головну"><span className="brand-mark">R</span><span>РОЗУМНИК<small>ЗРОЗУМІЛЕ НАВЧАННЯ</small></span></a>
-    <nav className="header-links" aria-label="Головна навігація"><a href={pageUrl("/", grade) + "#subjects"}>Предмети</a><a href="/community">Майстерня</a><a href={pageUrl("/career-guide", grade)}>Професії</a>{grade === 11 && <a href={pageUrl("/nmt/simulation", grade)}>НМТ</a>}</nav>
+    <nav className="header-links" aria-label="Головна навігація"><a href={pageUrl("/", grade) + "#subjects"}>Предмети</a><a href={pageUrl("/community",grade)}>Майстерня</a><a href={pageUrl("/career-guide", grade)}>Професії</a>{grade === 11 && <a href={pageUrl("/nmt/simulation", grade)}>НМТ</a>}</nav>
     <div className="header-tools"><Calculator /><a className="tutor-launch" href={pageUrl("/tutor", grade)} aria-label="Відкрити ШІ-помічника" aria-current={location.pathname==="/tutor"?"page":undefined}><span aria-hidden="true">✦</span><b>ШІ</b></a></div>
     <label className="grade-picker"><span className="sr-only">Обрати клас</span><select value={grade} onChange={(event) => { location.href = pageUrl("/", Number(event.target.value)); }}>{Object.keys(catalog || {}).map((value) => <option key={value} value={value}>{value} клас</option>)}</select></label>
-  </header>;
+  </header><div className="rz rz-nav"><button aria-controls="extra-links" aria-expanded={show} onClick={()=>toggle(!show)}>{show?"× Закрити":"☰ Меню"}</button><a href={pageUrl("/progress",grade)}>Мій поступ</a><a href={pageUrl("/daily-practice",grade)}>Завдання дня</a></div><nav id="extra-links" hidden={!show} className="rz rz-extra" aria-label="Усі розділи">{[["/","Предмети"],["/community","Майстерня"],["/career-guide","Професії"],["/missions","Місії"],["/laboratories","Лабораторії"],...(grade===11?[["/nmt/simulation","НМТ"]]:[])].map(([p,n])=><a key={p} href={pageUrl(p,grade)+(p==="/"?"#subjects":"")}>{n}</a>)}</nav></>;
 }
 
 function Footer({ grade }) {
-  return <footer className="site-footer"><span>РОЗУМНИК · Навчайся у своєму темпі</span><nav aria-label="Додаткові сторінки"><a href="/community">Майстерня</a><a href={pageUrl("/progress", grade)}>Мій поступ</a><a href={pageUrl("/career-guide", grade)}>Професії</a><a href={pageUrl("/", grade) + "#subjects"}>Предмети</a></nav></footer>;
+  return <footer className="site-footer"><span>РОЗУМНИК · Навчайся у своєму темпі</span><nav aria-label="Додаткові сторінки"><a href={pageUrl("/community",grade)}>Майстерня</a><a href={pageUrl("/progress", grade)}>Мій поступ</a><a href={pageUrl("/career-guide", grade)}>Професії</a><a href={pageUrl("/", grade) + "#subjects"}>Предмети</a></nav></footer>;
 }
 
 export default App;

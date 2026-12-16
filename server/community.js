@@ -4,6 +4,14 @@ const kinds=['quiz','project','presentation','text'];
 const text=(v,max,min=0)=>typeof v==='string'&&v.trim().length>=min&&v.trim().length<=max?v.trim():null;
 const uid=v=>typeof v==='string'&&/^[a-f0-9-]{36}$/.test(v);
 const fail=(message,status=400)=>json({error:message},status);
+const contactPattern=/(?:[\w.+-]+\s*@\s*[\w.-]+\.[a-zA-Z]{2,}|(?:^|[^\d])(?:\+?38[\s()-]*)?0(?:[\s()-]*\d){9}(?!\d)|(?:[Пп]ідготува(?:в|ла)|[Вв]икона(?:в|ла))\s*(?:роботу)?\s*[:–—-]?\s*[А-ЯІЇЄҐ][а-яіїєґ'’]+\s+[А-ЯІЇЄҐ][а-яіїєґ'’]+)/u;
+export function hasContact(value){
+ const fields=[value.author,value.title,value.summary,value.subject,...value.items.flatMap(x=>[x.title,x.body,x.question,x.explanation,x.imageAlt,...(x.options||[])])];
+ return fields.some(s=>typeof s==='string'&&contactPattern.test(s));
+}
+function screenPublic(data){
+ return JSON.parse(JSON.stringify(data,(field,value)=>field!=='id'&&field!=='imageId'&&typeof value==='string'&&contactPattern.test(value)?value.replace(new RegExp(contactPattern,'gu'),'[приватні дані приховано]'):value));
+}
 export function validateMaterial(value,strict=false){
  if(!value||!kinds.includes(value.kind))return null;
  const out={kind:value.kind,title:text(value.title,120,1),summary:text(value.summary,500,strict?15:0),subject:text(value.subject,60,1),author:text(value.author,40,2),grade:value.grade};
@@ -64,7 +72,7 @@ export async function community(request,env,now=Date.now()){
    if(!row||(row.status!=='published'&&row.user_id!==user?.id&&!moderator))return fail('Матеріал не знайдено.',404);
    const own=row.user_id===user?.id;
    const rating=user?await db.prepare('SELECT stars FROM community_ratings WHERE material_id=? AND user_id=? AND revision=?').bind(id,user.id,row.revision).first():null;
-   return json({item:{...card(row),items:content(row,own||moderator),own,myRating:rating?.stars||0,...(own||moderator?{feedback:row.feedback}:{})},moderator});
+   return json({item:{...(own||moderator?{...card(row),items:content(row,true)}:screenPublic({...card(row),items:content(row,false)})),own,myRating:rating?.stars||0,...(own||moderator?{feedback:row.feedback}:{})},moderator});
   }
   if(!['feed','mine','review'].includes(view))return fail('Невідома сторінка.');
   if(view==='mine'&&!verified)return fail('Увійди через свою пошту.',401);
@@ -77,10 +85,11 @@ export async function community(request,env,now=Date.now()){
   if(kinds.includes(kind)){clauses.push('m.kind=? AND m.is_text=?');args.push(kind==='text'?'project':kind,kind==='text'?1:0);}
   if(Number.isInteger(grade)&&grade>=5&&grade<=11){clauses.push('m.grade=?');args.push(grade);}
   if(q){clauses.push('instr(m.search_text,?)>0');args.push(q.toLocaleLowerCase('uk'));}
-  const rows=await all(db,select+' WHERE '+clauses.join(' AND ')+' ORDER BY m.updated_at DESC,m.id LIMIT 13 OFFSET ?',[...args,page*12]);
+  const sort=url.searchParams.get('sort'),ordering=view!=='feed'?'':sort==='popular'?'votes DESC,rating DESC,':sort==='rating'?'rating DESC,votes DESC,':'';
+  const rows=await all(db,select+' WHERE '+clauses.join(' AND ')+' ORDER BY '+ordering+'m.updated_at DESC,m.id LIMIT 13 OFFSET ?',[...args,page*12]);
   const items=rows.slice(0,12).map(card);
   if(view==='review')for(const item of items)item.reports=await all(db,'SELECT reason FROM community_reports WHERE material_id=? AND resolved=0 LIMIT 20',[item.id]);
-  return json({items,hasMore:rows.length>12,page});
+  return json({items:view==='feed'?screenPublic(items):items,hasMore:rows.length>12,page});
  }
  const parsed=await readBody(request);if(parsed.error)return parsed.error;
  const body=parsed.body;
@@ -99,6 +108,7 @@ export async function community(request,env,now=Date.now()){
  if(!await throttle(db,user,now))return fail('Забагато дій за хвилину. Зачекай трохи.',429);
  if(body.action==='save'){
   const value=validateMaterial(body.material);if(!value)return fail('Перевір назву, псевдонім, клас і розмір матеріалу. Максимум 30 запитань або 20 розділів; загальний текст — до 40 КБ.');
+  if(hasContact(value))return fail('Прибери з роботи номери телефонів, електронні адреси та особисті дані автора. Використай псевдонім.',422);
   const issue=materialLanguageIssue(value);if(issue)return fail(languageMessage(issue),422);
   const images=[...new Set(value.items.map(i=>i.imageId).filter(Boolean))];
   if(images.length){const found=await all(db,'SELECT id, hex(substr(data,1,3)) AS signature FROM community_images WHERE user_id=? AND id IN ('+images.map(()=>'?').join(',')+')',[user.id,...images]);if(found.length!==images.length||value.items.some(i=>i.imageId&&Boolean(i.gif)!==(found.find(f=>f.id===i.imageId)?.signature==='474946')))return fail('Одне з фото недоступне. Додай його повторно зі свого пристрою.',400);}
@@ -129,6 +139,7 @@ export async function community(request,env,now=Date.now()){
    return r.meta.changes?json({deleted:true}):fail('Матеріал уже змінено.',409);
   }
   if(body.action==='submit'){
+   if(hasContact({...row,items:JSON.parse(row.content)}))return fail('Прибери з роботи особисті дані перед публікацією.',422);
    const issue=materialLanguageIssue({...row,items:JSON.parse(row.content)});if(issue)return fail(languageMessage(issue),422);
    if(body.consent!==true)return fail('Підтвердь право опублікувати матеріал.');
    if(!validateMaterial({...row,kind:row.is_text?'text':row.kind,items:JSON.parse(row.content)},true))return fail('Заповни опис (від 15 символів), усі розділи, пояснення та підписи фото (від 3 символів). Для тесту потрібно щонайменше 3 запитання з різними варіантами відповідей.');

@@ -5,7 +5,7 @@ async function checkAnswers(grade, items) {
   const response = await fetch("/api/quiz", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ grade, items }),
+    body: JSON.stringify({ grade, items, version: "review1" }),
   });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "Не вдалося перевірити відповіді.");
@@ -54,16 +54,16 @@ export default function QuizCard({ grade, slug, lessonId, questions }) {
 
   function retry() { setStep(0); setAnswers([]); setResult(null); setError(""); }
 
-  return <aside className="quiz-card" aria-live="polite">
-    <p className="eyebrow">КОНТРОЛЬНА · {questions.length} ЗАПИТАНЬ</p>
+  return <aside id="quiz" className="quiz-card" aria-live="polite">
+    <p className="eyebrow">{questions.length<=3?"КОРОТКА ПЕРЕВІРКА":"КОНТРОЛЬНА"} · {questions.length} {questions.length<5?"ЗАПИТАННЯ":"ЗАПИТАНЬ"}</p>
     <h2>{result ? "Твій результат" : "Перевір, що запам’яталося"}</h2>
     {!result && <>
-      <p className="quiz-intro">Обери відповідь — і перейдемо далі. Наприкінці побачиш результат і розбір помилок.</p>
+      <p className="quiz-intro">Для проходження потрібно {Math.ceil(questions.length*(grade>=8?.75:.8))} з {questions.length}. Після вибору відповіді відкриється наступне запитання.</p>
       <div className="quiz-progress"><span style={{width:((step+1)/questions.length*100)+"%"}}/></div>
       <p className="quiz-count">Запитання {Math.min(step+1,questions.length)} з {questions.length}</p>
       {submitting ? <div className="quiz-wait"><span className="pulse-dot"/>Перевіряємо відповіді…</div> : <fieldset className="quiz-question" disabled={answers[step]!==undefined}><legend>{questions[step]?.question}</legend><div className="quiz-options">{(questions[step]?.options||[]).map((option,index)=><label className={answers[step]===index?"selected":""} key={index}><input type="radio" name={"quiz-"+step} checked={answers[step]===index} onChange={()=>choose(index)}/><span>{option}</span></label>)}</div></fieldset>}
     </>}
     {error && <div className="quiz-error" role="alert"><p>{error}</p><button className="button button-small" onClick={()=>finish(answers)}>Перевірити ще раз</button></div>}
-    {result && <div className="quiz-result"><div className={"score-medallion "+(result.passed?"score-pass":"score-try")}><strong>{result.score}</strong><span>з {result.total}</span></div><p>{result.passed?"Чудово! Наступна тема вже відкрита.":"Потрібно щонайменше "+result.required+" правильних відповідей. Переглянь пояснення й спробуй ще раз."}</p><div className="answer-review">{result.review.map((item,index)=>!item.correct&&<article key={index}><strong>{index+1}. {questions[index]?.question}</strong><span>Правильна відповідь: {questions[index]?.options?.[item.correctOption]}</span>{item.explanation && <p className="answer-explanation">{item.explanation}</p>}</article>)}</div>{result.passed?<a className="button button-primary" href={pageUrl("/subject/"+slug,grade)}>Повернутися до тем →</a>:<button className="button button-primary" onClick={retry}>Пройти тест ще раз ↺</button>}</div>}
+    {result && <div className="quiz-result"><div className={"score-medallion "+(result.passed?"score-pass":"score-try")}><strong>{result.score}</strong><span>з {result.total}</span></div><p>{result.passed?"Чудово! Наступна тема вже відкрита.":"Потрібно щонайменше "+result.required+" правильних відповідей. Переглянь пояснення й спробуй ще раз."}</p><div className="answer-review">{result.review.map((item,index)=>!item.correct&&<article key={index}><strong>{index+1}. {questions[index]?.question}</strong><span>Твоя відповідь — {questions[index]?.options?.[answers[index]]}</span><span>Правильна відповідь: {questions[index]?.options?.[item.correctOption]}</span>{item.explanation && <p className="answer-explanation">{item.explanation}</p>}</article>)}</div>{result.passed?<a className="button button-primary" href={pageUrl("/subject/"+slug,grade)}>Повернутися до тем →</a>:<button className="button button-primary" onClick={retry}>Пройти тест ще раз ↺</button>}</div>}
   </aside>;
 }

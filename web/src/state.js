@@ -3,7 +3,9 @@ export const NOTES_KEY = "rozumnyk-notes-v1";
 export const MISTAKES_KEY = "rozumnyk-mistakes-v1";
 
 export function gradeFromUrl() {
-  const grade = Number(new URLSearchParams(location.search).get("grade") || 5);
+  let last=5;
+  try{last=localStorage.getItem('rz:grade')||5}catch{}
+  const grade = Number(new URLSearchParams(location.search).get("grade") || last);
   return Number.isInteger(grade) && grade >= 5 && grade <= 11 ? grade : 5;
 }
 
