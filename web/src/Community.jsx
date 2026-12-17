@@ -3,6 +3,7 @@ import {gradeFromUrl} from './state.js';
 import TutorEmailLogin from './TutorEmailLogin.jsx';
 import PhotoEditor,{CommunityPhoto} from './CommunityPhoto.jsx';
 import './community.css';
+import Workshop from './Workshop.jsx';
 import SlideImport from './SlideImport.jsx';
 import {materialLanguageIssue,languageMessage} from '../../shared/community-language.js';
 const names={text:'Текст',quiz:'Тест',project:'Проєкт',presentation:'Презентація'};
@@ -22,11 +23,11 @@ export default function Community(){
  useEffect(()=>{refresh().catch(e=>setError(e.message));},[]);
  async function loginApi(body){const r=await fetch('/api/tutor',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(body)});return {...await r.json(),status:r.status};}
  return <div className="community"><header className="cm-hero"><div><p className="eyebrow">СТВОРЮЙ · ДІЛИСЯ · ДОСЛІДЖУЙ</p><h1>Майстерня знань</h1><p>Публікуй навчальні тексти, презентації, проєкти й тести з фото. У проєктах можна додати GIF та анімації розділів. Схвалені матеріали доступні всім — для читання не потрібно входити.</p></div><div className="cm-hero-art" aria-hidden="true"><span>?</span><span>✦</span><span>Аа</span></div></header>
-  <nav className="cm-tabs" aria-label="Майстерня"><a className={!id&&!mode&&view==='feed'?'is-active':''} href="/community">Бібліотека</a><a className={view==='mine'?'is-active':''} href={link({view:'mine'})}>Мої матеріали</a>{account?.moderator&&<a className={view==='review'?'is-active':''} href={link({view:'review'})}>Перевірка матеріалів</a>}<a className="button button-primary" href={link({mode:'new'})}>＋ Створити матеріал</a>{account?.authenticated&&<button className="cm-text-button" onClick={async()=>{try{const r=await loginApi({action:'logout'});if(r.status>=400)throw Error(r.error);location.href='/community';}catch(e){setError(e.message);}}}>Вийти</button>}</nav>
+  <nav className="cm-tabs" aria-label="Майстерня"><a className={!id&&!mode&&view==='feed'?'is-active':''} href="/community">Бібліотека</a><a className={view==='mine'?'is-active':''} href={link({view:'mine'})}>Мої матеріали</a><a className={view==='teams'?'is-active':''} href={link({view:'teams'})}>Спільні проєкти</a><a className={view==='contest'?'is-active':''} href={link({view:'contest'})}>Конкурси</a>{account?.moderator&&<a className={view==='review'?'is-active':''} href={link({view:'review'})}>Перевірка матеріалів</a>}<a className="button button-primary" href={link({mode:'new'})}>＋ Створити матеріал</a>{account?.authenticated&&<button className="cm-text-button" onClick={async()=>{try{const r=await loginApi({action:'logout'});if(r.status>=400)throw Error(r.error);location.href='/community';}catch(e){setError(e.message);}}}>Вийти</button>}</nav>
   {error&&<p className="cm-error" role="alert">{error} <button onClick={()=>{setError('');refresh().catch(e=>setError(e.message));}}>Повторити</button></p>}
   {!account&&!error&&<p role="status">Відкриваємо майстерню…</p>}
-  {account&&!account.canCreate&&<details className="cm-login" open={mode==='new'||mode==='edit'||view==='mine'}><summary>Увійти, щоб створювати матеріали та ставити зірки</summary><TutorEmailLogin available={emailAvailable} api={loginApi} onAuthenticated={()=>refresh().catch(e=>setError(e.message))}/></details>}
-  {account&&((mode==='new'||mode==='edit')?(account.canCreate&&<Editor id={mode==='edit'?id:null} initialKind={params.get('kind')}/>):id?<Material id={id} account={account}/>:view==='mine'&&!account.canCreate?<Empty title="Твої ідеї починаються тут" text="Увійди через пошту, щоб зберігати чернетки й надсилати їх на перевірку."/>:view==='review'&&!account.moderator?<Empty title="Ця сторінка для модератора" text="У бібліотеці можна переглядати опубліковані роботи."/>:<Library view={view} submitted={params.get('submitted')==='1'}/>)}
+  {account&&!account.canCreate&&<details className="cm-login" open={mode==='new'||mode==='edit'||view==='mine'||view==='teams'}><summary>Увійти, щоб створювати матеріали та ставити зірки</summary><TutorEmailLogin available={emailAvailable} api={loginApi} onAuthenticated={()=>refresh().catch(e=>setError(e.message))}/></details>}
+  {account&&((view==='teams'||view==='contest')?(view==='contest'||account.canCreate?<Workshop view={view} id={id} account={account} api={api}/>:<Empty title="Створюй разом з іншими" text="Увійди через пошту, щоб приєднатися за кодом або зібрати свою команду."/>):(mode==='new'||mode==='edit')?(account.canCreate&&<Editor id={mode==='edit'?id:null} initialKind={params.get('kind')}/>):id?<Material id={id} account={account}/>:view==='mine'&&!account.canCreate?<Empty title="Твої ідеї починаються тут" text="Увійди через пошту, щоб зберігати чернетки й надсилати їх на перевірку."/>:view==='review'&&!account.moderator?<Empty title="Ця сторінка для модератора" text="У бібліотеці можна переглядати опубліковані роботи."/>:<Library view={view} submitted={params.get('submitted')==='1'}/>)}
  </div>;
 }
 function Empty({title,text}){return <section className="cm-empty"><span aria-hidden="true">✦</span><h2>{title}</h2><p>{text}</p></section>;}
@@ -61,7 +62,7 @@ function Library({view,submitted}){
   {data&&<div className="cm-pagination"><button className="button button-outline" disabled={page===0} onClick={()=>setPage(p=>p-1)}>← Назад</button><span>Сторінка {page+1}</span><button className="button button-outline" disabled={!data.hasMore} onClick={()=>setPage(p=>p+1)}>Далі →</button></div>}
  </>;
 }
-const motions={fade:'Плавна поява',rise:'Підйом',zoom:'Наближення',turn:'Поворот у 3D'};
+const motions={fade:'Плавна поява',rise:'Підйом',zoom:'Наближення',turn:'Поворот у 3D',slide:'Зліва направо',focus:'У фокусі',tilt:'Нахил у 3D'};
 function ProjectSection({item,index}){
  const root=useRef(null),[replay,setReplay]=useState(0);
  useEffect(()=>{
@@ -76,18 +77,19 @@ function ProjectSection({item,index}){
   <div className="cm-item-heading"><span className="eyebrow">РОЗДІЛ {index+1}</span>
    {item.motion&&<button type="button" className="cm-text-button cm-replay" onClick={()=>setReplay(n=>n+1)}>Повторити ефект</button>}
   </div>
-  <div key={replay} className={replay&&item.motion?'cm-motion cm-motion-'+item.motion:''}>
+  <div key={replay} style={{animationDuration:(item.duration||800)+'ms'}} className={replay&&item.motion?'cm-motion cm-motion-'+item.motion:''}>
    <h3>{item.title||'Без назви'}</h3><CommunityPhoto key={item.imageId} item={item}/><p className="cm-prose">{item.body}</p>
   </div>
  </section>;
 }
 function MotionEditor({item,index,onChange}){
  return <div className="cm-motion-editor"><label>Анімація розділу
-  <select value={item.motion||''} onChange={e=>onChange({motion:e.target.value||undefined})}>
+  <select value={item.motion||''} onChange={e=>onChange({motion:e.target.value||undefined,duration:e.target.value?item.duration:undefined})}>
    <option value="">Без ефекту</option>{Object.entries(motions).map(([key,name])=><option key={key} value={key}>{name}</option>)}
   </select></label>
+  {item.motion&&<label>Швидкість ефекту<select value={item.duration||800} onChange={e=>onChange({duration:Number(e.target.value)})}><option value="450">Швидко · 0,45 с</option><option value="800">Звичайно · 0,8 с</option><option value="1400">Повільно · 1,4 с</option></select></label>}
   <p className="cm-photo-hint">Ефект з’явиться, коли читач дійде до розділу. Власну GIF-анімацію можна завантажити вище.</p>
-  {item.motion&&<div className="cm-motion-demo"><ProjectSection key={item.motion} index={index} item={{title:item.title||'Заголовок розділу',body:item.body.slice(0,140)||'Тут з’явиться твій текст.',motion:item.motion}}/></div>}
+  {item.motion&&<div className="cm-motion-demo"><ProjectSection key={item.motion+'-'+item.duration} index={index} item={{title:item.title||'Заголовок розділу',body:item.body.slice(0,140)||'Тут з’явиться твій текст.',motion:item.motion,duration:item.duration}}/></div>}
  </div>;
 }
 function Editor({id,initialKind}){
@@ -122,10 +124,11 @@ function Editor({id,initialKind}){
  }
  if(!ready)return <p className="cm-error" role="alert">{error||'Відкриваємо чернетку…'}</p>;
  return <section className="cm-editor"><div className="cm-section-title"><h2>{saved?'Редагування матеріалу':'Нова ідея — новий матеріал'}</h2><p>Пиши зрозуміло, додавай приклади та пояснення своїми словами. Не публікуй телефони, адреси, коди входу або чужі особисті дані.</p></div>
-  {saved?.status==='published'&&<p className="cm-notice">Після збереження змін публікація стане чернеткою і потребуватиме нової перевірки. Оцінки попередньої версії не переносяться.</p>}
+  {saved?.status==='published'&&<p className="cm-notice">Після збереження змін публікація стане чернеткою і потребуватиме нової перевірки. Оцінки попередньої версії не переносяться. Проєкт також втратить участь і голоси в конкурсах.</p>}
   {saved?.feedback&&<p className="cm-notice">Відгук перевірки: {saved.feedback}</p>}
   <fieldset disabled={busy||uploading} className="cm-fields"><legend className="sr-only">Дані матеріалу</legend><div className="cm-field-grid"><label>Формат<select value={value.kind} disabled={Boolean(saved)} onChange={e=>{if(value.items.some(i=>i.question||i.title||i.body||i.imageId||i.motion)&&!window.confirm('Зміна формату очистить запитання або розділи. Продовжити?'))return;change({kind:e.target.value,items:[blankItem(e.target.value)]});}}>{Object.entries(names).map(([k,n])=><option key={k} value={k}>{n}</option>)}</select></label><label>Клас<select value={value.grade} onChange={e=>change({grade:Number(e.target.value)})}>{[5,6,7,8,9,10,11].map(g=><option key={g} value={g}>{g} клас</option>)}</select></label><label>Предмет<input value={value.subject} maxLength={60} onChange={e=>change({subject:e.target.value})}/></label><label>Публічний псевдонім<input value={value.author} maxLength={40} placeholder="Наприклад, Дослідник зорь" onChange={e=>change({author:e.target.value})}/></label></div>
   <label>Назва матеріалу<input value={value.title} maxLength={120} placeholder="Про що твоє відкриття?" onChange={e=>change({title:e.target.value})}/></label><label>Короткий опис<textarea rows={3} value={value.summary} maxLength={500} placeholder="Що дізнається читач? Для публікації — щонайменше 15 символів." onChange={e=>change({summary:e.target.value})}/></label>
+  {value.kind==='project'&&<p className="cm-notice">{saved?.status==='draft'&&!dirty?<a href={link({view:'teams',id:saved.id})}>Запросити учасників або переглянути пропозиції →</a>:'Збережи проєкт як чернетку, щоб запросити команду.'}</p>}
   {value.kind==='presentation'&&!preview&&<SlideImport value={value} onApply={items=>{setAuto(false);change({items});}}/>}
   {(!saved||saved.status==='draft')&&<label className="cm-consent"><input type="checkbox" checked={auto} onChange={e=>setAuto(e.target.checked)}/>Зберігати чернетку автоматично через 4 с після змін. Спочатку заповни назву, предмет і псевдонім.</label>}
   {value.kind!=='quiz'&&value.items.length===1&&!value.items[0].title&&!value.items[0].body&&!value.items[0].imageId&&<div className="rz rz-actions">Шаблони {Object.entries({'Дослідження':['Запитання','Моя гіпотеза','Хід роботи','Що вдалося з’ясувати'],'Рецензія':['Про книжку','Герої','Мої враження','Кому раджу'],'Хронологія':['Передумови','Головні події','Наслідки']}).map(([n,t])=><button type="button" key={n} onClick={()=>change({items:t.map(title=>({title,body:''}))})}>{n}</button>)}</div>}
@@ -169,6 +172,7 @@ function Material({id,account}){
  async function act(action,extra={}){if(lock.current)return;lock.current=true;setBusy(true);setError('');setNotice('');try{await api({}, {action,id,revision:item.revision,...extra});if(action==='delete'){location.href=link({view:'mine'});return;}await refresh();setNotice(action==='rate'?'Оцінку збережено.':action==='report'?'Повідомлення передано на перевірку.':'Готово.');}catch(e){setError(e.message);}finally{lock.current=false;setBusy(false);}}
  if(!item)return <p role={error?'alert':'status'}>{error||'Відкриваємо матеріал…'}</p>;
  return <article className="cm-material"><header className="cm-material-title"><p className="eyebrow">{names[item.kind]} · {item.subject} · {item.grade} клас</p><h2>{item.title}</h2><p>{item.summary}</p><p>Автор: <strong>{item.author}</strong> · {statusNames[item.status]}</p><RatingSummary item={item}/></header>
+  {item.own&&item.kind==='project'&&<a className="button button-outline" href={item.status==='published'?link({view:'contest'}):link({view:'teams',id:item.id})}>{item.status==='published'?'Перейти до конкурсу':'Команда й пропозиції'}</a>}
   {item.status==='published'&&<PublicLink id={item.id}/>}
   {item.own&&<div className="cm-owner"><p>{item.feedback||'Це твій матеріал. Редагування публікації поверне її до чернеток.'}</p><div className="cm-actions"><a className="button button-outline" href={link({mode:'edit',id})}>Редагувати</a>{['pending','published'].includes(item.status)&&<button className="button button-outline" disabled={busy} onClick={()=>act('withdraw')}>Повернути в чернетки</button>}<button className="cm-text-button" disabled={busy} onClick={()=>{if(window.confirm('Назавжди видалити матеріал та його оцінки?'))act('delete');}}>Видалити матеріал</button></div></div>}
   {account.moderator&&<section className="cm-moderation"><h3>Перевірка публікації</h3><p>Переглянь усі запитання, відповіді, слайди, фото та написи. Запусти кожен GIF і перевір увесь цикл. Переконайся, що немає приватних даних чи чужих матеріалів без дозволу.</p>{item.kind==='quiz'&&<details><summary>Правильні відповіді для перевірки</summary>{item.items.map((q,i)=><div key={i}><p>{i+1}. {q.question} → {q.options[q.correct]}<br/>{q.explanation}</p><CommunityPhoto item={q}/></div>)}</details>}<label>Відгук автору<textarea rows={3} maxLength={500} value={reason} onChange={e=>setReason(e.target.value)}/></label><div className="cm-actions"><button className="button button-primary" disabled={busy||!['pending','published'].includes(item.status)} onClick={()=>act('moderate',{decision:'publish',reason})}>Схвалити публікацію</button><button className="button button-outline" disabled={busy||reason.trim().length<5} onClick={()=>act('moderate',{decision:'reject',reason})}>Повернути з поясненням</button></div></section>}

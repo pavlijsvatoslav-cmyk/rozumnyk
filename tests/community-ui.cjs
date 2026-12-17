@@ -4,7 +4,7 @@ const {chromium}=require(path.join(path.dirname(process.execPath),'..','node_mod
 (async()=>{
  const {communityImage}=await import('../server/community-images.js');
  const {community}=await import('../server/community.js'),{hash,COOKIE}=await import('../server/tutor.js');
- const sql=new DatabaseSync(':memory:');for(const n of ['0001_tutor','0004_community','0005_community_images','0006_community_text'])sql.exec(fs.readFileSync('migrations/'+n+'.sql','utf8'));
+ const sql=new DatabaseSync(':memory:');for(const n of ['0001_tutor','0004_community','0005_community_images','0006_community_text','0008_workshop'])sql.exec(fs.readFileSync('migrations/'+n+'.sql','utf8'));
  const db={prepare(query){return{bind(...p){return{async first(){return sql.prepare(query).get(...p)||null;},async all(){return{results:sql.prepare(query).all(...p)};},async run(){return{meta:{changes:Number(sql.prepare(query).run(...p).changes)}};}};}};},async batch(items){sql.exec('BEGIN');try{const a=[];for(const s of items)a.push(await s.run());sql.exec('COMMIT');return a;}catch(e){sql.exec('ROLLBACK');throw e;}}};
  const tokens={author:'a'.repeat(64),reader:'b'.repeat(64),mod:'c'.repeat(64)},now=Date.now();
  for(const [r,t] of Object.entries(tokens)){sql.prepare('INSERT INTO tutor_users VALUES(?,?,1,?)').run('email:'+r,r,now);sql.prepare('INSERT INTO tutor_sessions VALUES(?,?,?)').run(await hash(t),'email:'+r,now+86400000);}
@@ -65,6 +65,11 @@ const {chromium}=require(path.join(path.dirname(process.execPath),'..','node_mod
   await page.getByLabel('Пояснення, приклади та джерела',{exact:true}).fill('Порівняй два кадри та опиши зміну яскравості.');
   await page.getByLabel(/^Анімація розділу/).selectOption('turn');
   await page.locator('.cm-editor-item input[type=file]').first().setInputFiles({name:'sample.gif',mimeType:'image/gif',buffer:Buffer.from('47494638396101000100800000000000ffffff21fe0358595a0021f90400140000002c000000000100010000020244010021f90400140000002c00000000010001000002024c01003b','hex')});
+  await page.getByLabel('Розмір GIF').selectOption('128');
+  await page.getByRole('button',{name:'Переглянути рух'}).click();
+  await page.locator('.cm-gif-preview img').evaluate(img=>img.decode());
+  await page.getByRole('button',{name:'Додати цю анімацію'}).click();
+  await page.getByLabel('Швидкість ефекту').selectOption('1400');
   await page.getByLabel('Підпис анімації').fill('Зміна освітлення');
   await page.getByRole('button',{name:'Попередній перегляд'}).click();
   await page.locator('.cm-preview .cm-project-part').scrollIntoViewIfNeeded();
@@ -86,6 +91,39 @@ const {chromium}=require(path.join(path.dirname(process.execPath),'..','node_mod
   assert.match(await page.locator('.cm-project-part img').getAttribute('src'),/still=1/);
   for(const width of [320,390,1440]){await page.setViewportSize({width,height:950});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Animation overflow '+width);}
   await page.emulateMedia({reducedMotion:'no-preference'});
+  role='author';const contestURL='https://study.local/community?view=contest',teamURL='https://study.local/community?view=teams';
+  const click=name=>page.getByRole('button',{name,exact:true}).click();
+  await page.goto(contestURL);
+  await page.getByRole('checkbox',{name:/Проєкт відповідає/}).check();await click('Взяти участь');
+  await page.getByText('Твоя робота',{exact:true}).waitFor();
+  role='reader';await page.goto(contestURL);await click('Віддати голос');
+  await page.getByText('Голосів · 1').waitFor();
+  await page.screenshot({path:'../contest-verified.png',fullPage:true});
+  for(const width of [320,390,1440]){await page.setViewportSize({width,height:920});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Contest overflow '+width)}
+  role='author';await page.goto('https://study.local/community?mode=new&kind=project');
+  await page.getByLabel('Назва матеріалу',{exact:true}).fill('Міські птахи');
+  await page.getByLabel('Публічний псевдонім',{exact:true}).fill('Дослідник');
+  await page.getByLabel('Заголовок',{exact:true}).fill('Парк');
+  await click('Зберегти чернетку');
+  await page.getByRole('link',{name:/Запросити учасників/}).click();
+  await click('Створити запрошення');
+  const invite=await page.getByLabel('Одноразовий код').inputValue();
+  const manage=page.url();
+  role='reader';await page.goto(teamURL);
+  await page.getByLabel('Код запрошення').fill(invite);
+  await page.getByLabel('Псевдонім у команді').fill('Комета');
+  await click('Приєднатися за кодом');
+  await page.getByLabel('Назва розділу').fill('Синиці');
+  await page.getByLabel('Текст розділу').fill('Описуємо спостереження за птахами.');
+  await page.getByRole('checkbox',{name:/Дозволяю автору/}).check();await click('Надіслати автору');
+  await page.getByText('Розділ передано автору.').waitFor();
+  role='author';await page.goto(manage);
+  await click('Додати до чернетки');
+  await page.getByText(/Додано у версії 2/).waitFor();
+  for(const width of [320,390,1440]){await page.setViewportSize({width,height:920});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Team overflow '+width)}
+  await page.getByRole('link',{name:'Відкрити редактор'}).click();
+  assert.equal(await page.getByLabel('Заголовок',{exact:true}).nth(1).inputValue(),'Синиці');
+  console.log('Teams, GIF encoding and contest passed');
   // Public text workflow from the format shortcut, using the real server handlers.
   role='author';await page.goto('https://study.local/community');await page.getByRole('link',{name:'Аа Текст',exact:true}).click();assert.equal(await page.getByLabel(/^Формат/).inputValue(),'text');
   await page.getByLabel('Назва матеріалу',{exact:true}).fill('Чому вода важлива');await page.getByLabel('Публічний псевдонім',{exact:true}).fill('Мандрівник');await page.getByLabel('Короткий опис',{exact:true}).fill('Короткий текст про значення води для життя.');await page.getByLabel('Заголовок',{exact:true}).fill('Вода навколо нас');await page.getByLabel('Пояснення, приклади та джерела',{exact:true}).fill('Вода потрібна рослинам, тваринам і людям. Бережімо її щодня.');

@@ -1,5 +1,6 @@
 import {json,readBody,session} from './tutor.js';
 import {materialLanguageIssue,hasForbiddenLanguage,languageMessage} from '../shared/community-language.js';
+import {workshop} from './workshop.js';
 const kinds=['quiz','project','presentation','text'];
 const text=(v,max,min=0)=>typeof v==='string'&&v.trim().length>=min&&v.trim().length<=max?v.trim():null;
 const uid=v=>typeof v==='string'&&/^[a-f0-9-]{36}$/.test(v);
@@ -31,8 +32,12 @@ export function validateMaterial(value,strict=false){
    if(title===null||body===null)return null;out.items.push({title,body});
   }
   if(item.motion!==undefined){
-   if(value.kind!=='project'||!['fade','rise','zoom','turn'].includes(item.motion))return null;
+   if(value.kind!=='project'||!['fade','rise','zoom','turn','slide','focus','tilt'].includes(item.motion))return null;
    out.items.at(-1).motion=item.motion;
+  }
+  if(item.duration!==undefined){
+   if(!item.motion||![450,800,1400].includes(item.duration))return null;
+   out.items.at(-1).duration=item.duration;
   }
   if(item.gif!==undefined){
    if(value.kind!=='project'||item.gif!==true||!item.imageId)return null;
@@ -65,6 +70,7 @@ export async function community(request,env,now=Date.now()){
  const url=new URL(request.url);
  if(request.method==='GET'){
   const view=url.searchParams.get('view')||'feed';
+  if(view==='teams'||view==='contest')return workshop({db,user,now,url,validateMaterial,hasContact,screenPublic});
   if(view==='session')return json({authenticated:Boolean(user),canCreate:verified,moderator});
   if(view==='detail'){
    const id=url.searchParams.get('id');if(!uid(id))return fail('Матеріал не знайдено.',404);
@@ -106,6 +112,7 @@ export async function community(request,env,now=Date.now()){
  }
  if(!verified)return fail('Для цієї дії увійди через свою пошту.',401);
  if(!await throttle(db,user,now))return fail('Забагато дій за хвилину. Зачекай трохи.',429);
+ if(typeof body.action==='string'&&/^(team|contest)-/.test(body.action))return workshop({db,user,now,url,body,validateMaterial,hasContact,screenPublic});
  if(body.action==='save'){
   const value=validateMaterial(body.material);if(!value)return fail('Перевір назву, псевдонім, клас і розмір матеріалу. Максимум 30 запитань або 20 розділів; загальний текст — до 40 КБ.');
   if(hasContact(value))return fail('Прибери з роботи номери телефонів, електронні адреси та особисті дані автора. Використай псевдонім.',422);

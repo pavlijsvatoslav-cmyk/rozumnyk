@@ -1,0 +1,32 @@
+.wk{max-width:1080px;margin:0 auto;overflow-wrap:anywhere}
+.wk .cm-fields,.wk-columns{grid-template-columns:minmax(0,1fr)}
+.wk-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.wk-pane,.wk-row{background:#131d31;border:1px solid #394a69;border-radius:20px;padding:clamp(18px,3vw,30px);min-width:0}
+.wk h2,.wk h3,.wk p{margin:0}
+.wk-pane,.wk-pane form,.wk-pane>div:first-child,.wk-code{display:grid;align-content:start;justify-items:start;gap:16px;grid-template-columns:minmax(0,1fr)}
+.wk-pane form,.wk-pane label,.wk-code{width:100%;min-width:0}
+.wk small{color:#90e9d0;letter-spacing:.05em;font-weight:800}
+.wk p{color:#d2ddef}
+.wk a:not(.button),.wk summary{color:#d5c3ff;cursor:pointer}
+.wk .wk-status:not(:empty){color:#95efd8;margin-bottom:12px}
+.wk .wk-contest{grid-template-columns:minmax(0,1fr) 24%;align-items:center;background:radial-gradient(ellipse at top right,#47347a,transparent 68%),#181e36;border-color:#66568a}
+.wk-medal{width:100%;max-width:225px;justify-self:center}
+.wk-row{display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;width:100%;flex-wrap:wrap;padding:16px 20px}
+.wk-row>span{display:grid;gap:8px}
+.wk-row strong{font-size:1.1rem;color:#fff}
+.wk-row:hover{border-color:#baa2ff}
+.wk-code{background:#0a1223;padding:16px;border-radius:12px}
+.wk button,.wk .button{white-space:normal;max-width:100%}
+.wk .cm-error{color:#ffc7c5}
+.wk select option{color:#f9faff;background:#10182a}
+@media(max-width:700px){.wk-columns,.wk .wk-contest{grid-template-columns:minmax(0,1fr)}.wk-medal{display:none}.wk .cm-card{min-width:0}}
+@media(prefers-reduced-motion:no-preference){
+.cm-motion-slide{animation-name:wk-slide}
+.cm-motion-focus{animation-name:wk-focus}
+.cm-motion-tilt{animation-name:wk-tilt}
+}
+@keyframes wk-slide{from{opacity:.15;transform:translateX(-42px)}}
+@keyframes wk-focus{from{opacity:.4;filter:blur(5px)}}
+@keyframes wk-tilt{from{opacity:.3;transform:perspective(920px) rotateX(-23deg) translateY(28px)}}
+.cm-gif-preview{display:grid;gap:12px;padding:14px;background:#10172a;border-radius:14px;min-width:0}
+.cm-gif-preview img{max-width:100%;max-height:260px;justify-self:center}

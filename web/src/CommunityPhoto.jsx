@@ -1,4 +1,5 @@
 import React,{useId,useState} from 'react';
+import GifPreview from './GifPreview.jsx';
 export function CommunityPhoto({item}){
  const [failed,setFailed]=useState(false),[playing,setPlaying]=useState(false);
  if(!item?.imageId)return null;
@@ -19,9 +20,15 @@ async function preparePhoto(file){
 }
 export default function PhotoEditor({item,onChange,onBusy,project}){
  const id=useId(),[busy,setBusy]=useState(false),[error,setError]=useState('');
- async function upload(event){
+ const [pending,preview]=useState(null);
+ function pick(event){
   const file=event.target.files?.[0];event.target.value='';if(!file||busy)return;
-  setBusy(true);onBusy(true);setError('');
+  setError('');preview(null);
+  if(project&&file.type==='image/gif'){preview(file);return}
+  upload(file);
+ }
+ async function upload(file){
+  preview(null);setBusy(true);onBusy(true);setError('');
   try{
    const gif=project&&file.type==='image/gif';
    if(gif&&file.size>250000)throw Error('GIF завеликий. Вибери анімацію до 250 КБ.');
@@ -30,5 +37,5 @@ export default function PhotoEditor({item,onChange,onBusy,project}){
    onChange({imageId:data.id,imageAlt:'',gif:gif||undefined});
   }catch(e){setError(e.message||'Не вдалося прочитати фото.');}finally{setBusy(false);onBusy(false);}
  }
- return <div className="cm-photo-editor"><label htmlFor={id}>{project?(item.imageId?'Замінити фото або GIF':'Додати фото або GIF'):(item.imageId?'Замінити фото':'Додати фото')}<input id={id} type="file" accept={project?'image/jpeg,image/png,image/webp,image/gif':'image/jpeg,image/png,image/webp'} disabled={busy} onChange={upload}/></label><p className="cm-photo-hint">JPG, PNG або WebP, до 10 МБ. Фото автоматично зменшується.{project&&' Анімований GIF — до 250 КБ, 960 × 960 пікселів, 100 кадрів та 24 млн пікселів сумарно. Один файл на розділ.'}</p>{busy&&<p role="status">Завантажуємо зображення…</p>}{error&&<p className="cm-error" role="alert">{error}</p>}{item.imageId&&<><CommunityPhoto key={item.imageId} item={item}/><label>{item.gif?'Підпис анімації':'Підпис фото'}<input maxLength={240} value={item.imageAlt||''} placeholder="Коротко опиши, що зображено (від 3 символів)" onChange={e=>onChange({imageAlt:e.target.value})}/></label><button type="button" className="cm-text-button" onClick={()=>onChange({imageId:undefined,imageAlt:undefined,gif:undefined})}>{item.gif?'Прибрати GIF':'Прибрати фото'}</button></>}<p className="cm-photo-hint">Додавай власні фото або зображення з дозволом на поширення. Зображення та написи на них перевіряються перед публікацією.</p></div>;
+ return <div className="cm-photo-editor"><label htmlFor={id}>{project?(item.imageId?'Замінити фото або GIF':'Додати фото або GIF'):(item.imageId?'Замінити фото':'Додати фото')}<input id={id} type="file" accept={project?'image/jpeg,image/png,image/webp,image/gif':'image/jpeg,image/png,image/webp'} disabled={busy} onChange={pick}/></label><p className="cm-photo-hint">JPG, PNG або WebP, до 10 МБ. Фото автоматично зменшується.{project&&' GIF до 5 МБ можна зменшити на пристрої до 250 КБ. Для готового GIF діє межа 960 × 960 пікселів, 100 кадрів і 24 млн пікселів сумарно. Один файл на розділ.'}</p>{pending&&<GifPreview key={id+pending.lastModified} file={pending} upload={upload} cancel={()=>preview(null)}/>}{busy&&<p role="status">Завантажуємо зображення…</p>}{error&&<p className="cm-error" role="alert">{error}</p>}{item.imageId&&<><CommunityPhoto key={item.imageId} item={item}/><label>{item.gif?'Підпис анімації':'Підпис фото'}<input maxLength={240} value={item.imageAlt||''} placeholder="Коротко опиши, що зображено (від 3 символів)" onChange={e=>onChange({imageAlt:e.target.value})}/></label><button type="button" className="cm-text-button" onClick={()=>onChange({imageId:undefined,imageAlt:undefined,gif:undefined})}>{item.gif?'Прибрати GIF':'Прибрати фото'}</button></>}<p className="cm-photo-hint">Додавай власні фото або зображення з дозволом на поширення. Зображення та написи на них перевіряються перед публікацією.</p></div>;
 }
