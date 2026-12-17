@@ -1,5 +1,6 @@
 import React,{useState,useEffect} from 'react';
 import {pageUrl,topicKey,readProgress} from './state.js';
+import ProgressSync from './ProgressSync.jsx';
 import Planner,{Backup,offlineLesson} from './Planner.jsx';
 import './study.css';
 
@@ -79,6 +80,6 @@ export function Dashboard({grade,catalog}){
  <p>{n>=profile.goal?'🏅 Ціль дня виконано! ':''}{done.length?'🏆 Перший урок пройдено. ':''}{active>=3?'🌍 Дослідник трьох предметів.':''}</p>
  <label>Що хочу вивчити?<input maxLength={140} placeholder="Наприклад, повторити дроби" value={profile.plan} onChange={e=>edit({plan:e.target.value})}/></label>
  {err&&<p role="alert">Браузер не зберіг зміни.</p>}</section>
- <Backup catalog={catalog}/><Planner grade={grade} subjects={catalog[grade]}/><Resume grade={grade} subjects={catalog[grade]}/><StudyMenu grade={grade}/>
+ <ProgressSync key={grade} grade={grade}/><Backup catalog={catalog}/><Planner grade={grade} subjects={catalog[grade]}/><Resume grade={grade} subjects={catalog[grade]}/><StudyMenu grade={grade}/>
  <section className="rz-results"><h3>Мої закладки · {stars.length}</h3>{stars.length?stars.map(x=><a key={x.href} href={x.href}>{x.title}</a>):<p>Натисни «Зберегти урок» на сторінці теми.</p>}</section></div>
 }

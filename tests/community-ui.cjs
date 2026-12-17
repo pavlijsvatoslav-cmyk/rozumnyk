@@ -35,7 +35,7 @@ const {chromium}=require(path.join(path.dirname(process.execPath),'..','node_mod
    await el.getByLabel('Пояснення правильної відповіді',{exact:true}).fill('Молекула води містить два атоми Гідрогену та один Оксигену.');
   }
   const photo=Buffer.from(await page.evaluate(()=>{const c=document.createElement('canvas');c.width=900;c.height=600;const x=c.getContext('2d');x.fillStyle='#c4dfff';x.fillRect(0,0,900,600);x.fillStyle='#3063bb';x.beginPath();x.arc(450,300,170,0,Math.PI*2);x.fill();x.fillStyle='white';x.font='bold 70px sans-serif';x.fillText('H₂O',370,320);return c.toDataURL('image/png').split(',')[1];}),'base64');
-  await page.locator('input[type=file]').first().setInputFiles({name:'water.png',mimeType:'image/png',buffer:photo});await page.getByLabel('Підпис фото',{exact:true}).fill('Схема молекули води');await page.locator('.cm-photo img').first().evaluate(img=>img.decode());
+  await page.locator('.cm-editor-item input[type=file]').first().setInputFiles({name:'water.png',mimeType:'image/png',buffer:photo});await page.getByLabel('Підпис фото',{exact:true}).fill('Схема молекули води');await page.locator('.cm-photo img').first().evaluate(img=>img.decode());
   await page.getByRole('button',{name:'Зберегти чернетку',exact:true}).click();await page.getByText('Чернетку збережено. Вона доступна у «Моїх матеріалах».',{exact:true}).waitFor();
   const quiz=sql.prepare('SELECT id FROM community_materials').get();
   assert.equal((await (await community(new Request('https://study.local/api/community?view=detail&id='+quiz.id),env)).json()).error,'Матеріал не знайдено.');
@@ -47,7 +47,7 @@ const {chromium}=require(path.join(path.dirname(process.execPath),'..','node_mod
   await page.screenshot({path:'../community-quiz-result.png',fullPage:true});
   role='author';await page.goto('https://study.local/community?mode=new');await page.getByLabel(/^Формат/).selectOption('presentation');await page.getByLabel('Назва матеріалу',{exact:true}).fill('Малі відкриття');await page.getByLabel('Публічний псевдонім',{exact:true}).fill('Мандрівник');await page.getByLabel('Короткий опис',{exact:true}).fill('Два слайди про цікаві явища навколо нас.');
   for(let i=0;i<2;i++){if(i)await page.getByRole('button',{name:'＋ Додати слайд',exact:true}).click();const el=page.locator('.cm-editor-item').nth(i);await el.getByLabel('Заголовок',{exact:true}).fill(i?'Другий слайд':'Перший слайд');await el.getByLabel('Пояснення, приклади та джерела',{exact:true}).fill('Цікавий дослід можна почати з простого спостереження за водою.');}
-  await page.locator('input[type=file]').first().setInputFiles({name:'slide.png',mimeType:'image/png',buffer:photo});await page.getByLabel('Підпис фото',{exact:true}).fill('Модель води на слайді');
+  await page.locator('.cm-editor-item input[type=file]').first().setInputFiles({name:'slide.png',mimeType:'image/png',buffer:photo});await page.getByLabel('Підпис фото',{exact:true}).fill('Модель води на слайді');
   await page.getByRole('button',{name:'Попередній перегляд',exact:true}).click();await page.getByRole('button',{name:'Збільшити',exact:true}).click();await page.getByRole('dialog',{name:'Перегляд презентації'}).waitFor();await page.getByAltText('Модель води на слайді',{exact:true}).evaluate(img=>img.decode());await page.screenshot({path:'../community-photo-slide.png',fullPage:true});await page.keyboard.press('Escape');await page.getByRole('dialog').waitFor({state:'detached'});
   await page.getByRole('button',{name:'Далі →',exact:true}).click();await page.getByRole('heading',{name:'Другий слайд',exact:true}).waitFor();
   await page.getByRole('checkbox',{name:/Це моя робота/}).check();await page.getByRole('button',{name:'Опублікувати після перевірки',exact:true}).click();await page.getByText('На перевірці',{exact:true}).waitFor();
@@ -64,7 +64,7 @@ const {chromium}=require(path.join(path.dirname(process.execPath),'..','node_mod
   await page.getByLabel('Заголовок',{exact:true}).fill('Спостереження');
   await page.getByLabel('Пояснення, приклади та джерела',{exact:true}).fill('Порівняй два кадри та опиши зміну яскравості.');
   await page.getByLabel(/^Анімація розділу/).selectOption('turn');
-  await page.locator('input[type=file]').first().setInputFiles({name:'sample.gif',mimeType:'image/gif',buffer:Buffer.from('47494638396101000100800000000000ffffff21fe0358595a0021f90400140000002c000000000100010000020244010021f90400140000002c00000000010001000002024c01003b','hex')});
+  await page.locator('.cm-editor-item input[type=file]').first().setInputFiles({name:'sample.gif',mimeType:'image/gif',buffer:Buffer.from('47494638396101000100800000000000ffffff21fe0358595a0021f90400140000002c000000000100010000020244010021f90400140000002c00000000010001000002024c01003b','hex')});
   await page.getByLabel('Підпис анімації').fill('Зміна освітлення');
   await page.getByRole('button',{name:'Попередній перегляд'}).click();
   await page.locator('.cm-preview .cm-project-part').scrollIntoViewIfNeeded();

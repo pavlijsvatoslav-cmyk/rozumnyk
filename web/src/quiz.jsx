@@ -32,7 +32,10 @@ export default function QuizCard({ grade, slug, lessonId, questions }) {
       recordMistakes(grade, questions.map((questionData, questionIndex) => ({ subjectSlug: slug, lessonId, questionIndex, questionData })), data);
       if (data.passed) {
         const progress = readProgress();
-        progress[topicKey(grade, slug, lessonId)] = { passed: true, score: data.score, total: data.total, at: Date.now() };
+        const key = topicKey(grade, slug, lessonId), previous = progress[key];
+        if (!previous?.passed || previous.score * data.total <= data.score * previous.total) {
+          progress[key] = { passed: true, score: data.score, total: data.total, at: Date.now() };
+        }
         localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
         window.dispatchEvent(new Event("rozumnyk-progress"));
       }
