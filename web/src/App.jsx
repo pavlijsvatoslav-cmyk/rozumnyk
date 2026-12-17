@@ -5,6 +5,7 @@ import { TutorPilotPage } from "./LessonTutor.jsx";
 import { CareersPage, DiscoveryPage, HomePage, LessonPage, NmtPage, ProgressPage, SubjectPage } from "./pages.jsx";
 import { gradeFromUrl, pageUrl } from "./state.js";
 
+const Atlas=React.lazy(()=>import('./Atlas.jsx'));
 function App() {
   const grade = gradeFromUrl();
   const [catalog, setCatalog] = useState(null);
@@ -40,7 +41,9 @@ function App() {
     return()=>observer.disconnect();
   },[grade,pathname]);
   let page;
-  if (!catalog) {
+  if (['/museum','/space','/globe'].includes(pathname)) {
+    page=<React.Suspense fallback={<p role="status">Відкриваємо 3D-дослідження…</p>}><Atlas grade={grade} kind={pathname.slice(1)}/></React.Suspense>;
+  } else if (!catalog) {
     page = <section className="loading-card" role="status"><span className="loading-star">✦</span><h1>{catalogError ? "Не вдалося відкрити матеріали" : "Готуємо сторінку"}</h1><p>{catalogError ? "Онови сторінку трохи пізніше." : "Навчальні матеріали завантажуються."}</p>{catalogError && <button className="button button-primary" onClick={() => location.reload()}>Спробувати ще раз</button>}</section>;
   } else if (pathname === "/community") {
     page = <Community />;
@@ -71,8 +74,8 @@ function Header({ grade, catalog }) {
     <a className="brand" href={pageUrl("/", grade)} aria-label="Розумник — на головну"><span className="brand-mark">R</span><span>РОЗУМНИК<small>ЗРОЗУМІЛЕ НАВЧАННЯ</small></span></a>
     <nav className="header-links" aria-label="Головна навігація"><a href={pageUrl("/", grade) + "#subjects"}>Предмети</a><a href={pageUrl("/community",grade)}>Майстерня</a><a href={pageUrl("/career-guide", grade)}>Професії</a>{grade === 11 && <a href={pageUrl("/nmt/simulation", grade)}>НМТ</a>}</nav>
     <div className="header-tools"><Calculator /><a className="tutor-launch" href={pageUrl("/tutor", grade)} aria-label="Відкрити ШІ-помічника" aria-current={location.pathname==="/tutor"?"page":undefined}><span aria-hidden="true">✦</span><b>ШІ</b></a></div>
-    <label className="grade-picker"><span className="sr-only">Обрати клас</span><select value={grade} onChange={(event) => { location.href = pageUrl("/", Number(event.target.value)); }}>{Object.keys(catalog || {}).map((value) => <option key={value} value={value}>{value} клас</option>)}</select></label>
-  </header><div className="rz rz-nav"><button aria-controls="extra-links" aria-expanded={show} onClick={()=>toggle(!show)}>{show?"× Закрити":"☰ Меню"}</button><a href={pageUrl("/progress",grade)}>Мій поступ</a><a href={pageUrl("/daily-practice",grade)}>Завдання дня</a></div><nav id="extra-links" hidden={!show} className="rz rz-extra" aria-label="Усі розділи">{[["/","Предмети"],["/community","Майстерня"],["/career-guide","Професії"],["/missions","Місії"],["/laboratories","Лабораторії"],...(grade===11?[["/nmt/simulation","НМТ"]]:[])].map(([p,n])=><a key={p} href={pageUrl(p,grade)+(p==="/"?"#subjects":"")}>{n}</a>)}</nav></>;
+    <label className="grade-picker"><span className="sr-only">Обрати клас</span><select value={grade} onChange={(event) => { location.href = ['/museum','/globe','/space'].includes(location.pathname)?pageUrl(location.pathname,Number(event.target.value))+location.hash:pageUrl("/", Number(event.target.value)); }}>{Object.keys(catalog || {}).map((value) => <option key={value} value={value}>{value} клас</option>)}</select></label>
+  </header><div className="rz rz-nav"><button aria-controls="extra-links" aria-expanded={show} onClick={()=>toggle(!show)}>{show?"× Закрити":"☰ Меню"}</button><a href={pageUrl("/progress",grade)}>Мій поступ</a><a href={pageUrl("/daily-practice",grade)}>Завдання дня</a><a href={pageUrl("/museum",grade)}>3D-дослідження</a></div><nav id="extra-links" hidden={!show} className="rz rz-extra" aria-label="Усі розділи">{[["/","Предмети"],["/community","Майстерня"],["/career-guide","Професії"],["/museum","Музей історії України"],["/globe","Глобус"],["/space","Віртуальний космос"],["/missions","Місії"],["/laboratories","Лабораторії"],...(grade===11?[["/nmt/simulation","НМТ"]]:[])].map(([p,n])=><a key={p} href={pageUrl(p,grade)+(p==="/"?"#subjects":"")}>{n}</a>)}</nav></>;
 }
 
 function Footer({ grade }) {
