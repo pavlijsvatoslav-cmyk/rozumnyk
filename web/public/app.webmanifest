@@ -1,0 +1,40 @@
+{
+  "id": "/",
+  "name": "Розумник · Навчання",
+  "short_name": "Розумник",
+  "description": "Уроки, практикуми та навчальні ігри для 5–11 класів.",
+  "lang": "uk",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#080d19",
+  "background_color": "#080d19",
+  "icons": [
+    {
+      "src": "/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Мій поступ",
+      "url": "/progress"
+    },
+    {
+      "name": "Змагання",
+      "url": "/arena"
+    },
+    {
+      "name": "Збережені предмети",
+      "url": "/offline"
+    }
+  ]
+}

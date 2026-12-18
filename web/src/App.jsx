@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
+import {Offline,OfflineBanner} from "./Offline.jsx";
+import {Language,useEnglish} from './Language.jsx';
 import Calculator from "./Calculator.jsx";
 import Community from "./Community.jsx";
 import { TutorPilotPage } from "./LessonTutor.jsx";
@@ -15,6 +17,7 @@ const studios={
 };
 function App() {
   const grade = gradeFromUrl();
+  const [english,change]=useEnglish();
   const [catalog, setCatalog] = useState(null);
   const [catalogError, setCatalogError] = useState(false);
   const [progressTick, setProgressTick] = useState(0);
@@ -42,11 +45,11 @@ function App() {
   useEffect(()=>{try{localStorage.setItem('rz:grade',String(grade))}catch{}},[grade]);
   useEffect(()=>{
     const main=document.querySelector('main');
-    function title(){const text=main?.querySelector('h1')?.textContent;if(text&&pathname!=='/')document.title=text+' · '+grade+' клас · Розумник'}
+    function title(){const text=main?.querySelector('h1')?.textContent;if(pathname==='/')document.title=english?'Rozumnyk · Learn at your own pace':'Розумник — навчайся у своєму темпі';else if(text)document.title=text+(english?' · Grade '+grade+' · Rozumnyk':' · '+grade+' клас · Розумник')}
     const observer=new MutationObserver(title);title();
-    if(main)observer.observe(main,{childList:true,subtree:true});
+    if(main)observer.observe(main,{childList:true,subtree:true,characterData:true});
     return()=>observer.disconnect();
-  },[grade,pathname]);
+  },[grade,pathname,english]);
   let page;
   if (Object.hasOwn(studios,pathname)) {
     const Studio=studios[pathname];
@@ -55,6 +58,8 @@ function App() {
     page=<React.Suspense fallback={<p role="status">Відкриваємо 3D-дослідження…</p>}><Atlas grade={grade} kind={pathname.slice(1)}/></React.Suspense>;
   } else if (!catalog) {
     page = <section className="loading-card" role="status"><span className="loading-star">✦</span><h1>{catalogError ? "Не вдалося відкрити матеріали" : "Готуємо сторінку"}</h1><p>{catalogError ? "Онови сторінку трохи пізніше." : "Навчальні матеріали завантажуються."}</p>{catalogError && <button className="button button-primary" onClick={() => location.reload()}>Спробувати ще раз</button>}</section>;
+  } else if (pathname === "/offline") {
+    page=<Offline grade={grade} catalog={catalog}/>;
   } else if (pathname === "/community") {
     page = <Community />;
   } else if (pathname === "/tutor") {
@@ -75,21 +80,21 @@ function App() {
     page = pathname==='/'?<HomePage grade={grade} catalog={catalog} progressTick={progressTick} />:<section className="loading-card"><h1>Сторінку не знайдено</h1><p>Перевір посилання або знайди потрібну тему в каталозі.</p><a className="button" href={pageUrl("/",grade)+"#subjects"}>Знайти тему</a></section>;
   }
 
-  return <div className="app-shell"><div className="space-grain" aria-hidden="true" /><Header grade={grade} catalog={catalog} /><main>{page}</main><Footer grade={grade} /></div>;
+  return <div className="app-shell"><div className="space-grain" aria-hidden="true" /><Header grade={grade} catalog={catalog} english={english} change={change} /><main><OfflineBanner grade={grade}/>{page}</main><Footer grade={grade} /></div>;
 }
 
-function Header({ grade, catalog }) {
+function Header({ grade, catalog, english,change }) {
   const [show,toggle]=useState(false);
   return <><header className="topbar">
     <a className="brand" href={pageUrl("/", grade)} aria-label="Розумник — на головну"><span className="brand-mark">R</span><span>РОЗУМНИК<small>ЗРОЗУМІЛЕ НАВЧАННЯ</small></span></a>
     <nav className="header-links" aria-label="Головна навігація"><a href={pageUrl("/", grade) + "#subjects"}>Предмети</a><a href={pageUrl("/community",grade)}>Майстерня</a><a href={pageUrl("/career-guide", grade)}>Професії</a>{grade === 11 && <a href={pageUrl("/nmt/simulation", grade)}>НМТ</a>}</nav>
     <div className="header-tools"><Calculator /><a className="tutor-launch" href={pageUrl("/tutor", grade)} aria-label="Відкрити ШІ-помічника" aria-current={location.pathname==="/tutor"?"page":undefined}><span aria-hidden="true">✦</span><b>ШІ</b></a></div>
-    <label className="grade-picker"><span className="sr-only">Обрати клас</span><select value={grade} onChange={(event) => { location.href = [...Object.keys(studios),'/museum','/globe','/space','/laboratories'].includes(location.pathname)?(()=>{const url=new URL(location.href);url.searchParams.set('grade',event.target.value);return url.href})():pageUrl("/", Number(event.target.value)); }}>{Object.keys(catalog || {}).map((value) => <option key={value} value={value}>{value} клас</option>)}</select></label>
-  </header><div className="rz rz-nav"><button aria-controls="extra-links" aria-expanded={show} onClick={()=>toggle(!show)}>{show?"× Закрити":"☰ Меню"}</button><a href={pageUrl("/progress",grade)}>Мій поступ</a><a href={pageUrl("/daily-practice",grade)}>Завдання дня</a><a href={pageUrl("/museum",grade)}>3D-дослідження</a><a href={pageUrl("/arena",grade)}>Змагання</a></div><nav id="extra-links" hidden={!show} className="rz rz-extra" aria-label="Усі розділи">{[["/","Предмети"],["/community","Майстерня"],["/career-guide","Професії"],["/simulators","Симулятори професій"],["/arena","Змагання"],["/museum","Музей історії України"],["/globe","Глобус"],["/space","Віртуальний космос"],["/tours","Екскурсії"],["/graphs","Графіки функцій"],["/videos","Анімовані уроки"],["/missions","Місії"],["/laboratories","Лабораторії"],...(grade===11?[["/nmt/simulation","НМТ"]]:[])].map(([p,n])=><a key={p} href={pageUrl(p,grade)+(p==="/"?"#subjects":"")}>{n}</a>)}</nav></>;
+    <label className="grade-picker"><span className="sr-only">Обрати клас</span><select value={grade} onChange={(event) => { location.href = [...Object.keys(studios),'/museum','/globe','/space','/laboratories'].includes(location.pathname)?(()=>{const url=new URL(location.href);url.searchParams.set('grade',event.target.value);return url.href})():pageUrl("/", Number(event.target.value)); }}>{Object.keys(catalog || {}).map((value) => <option key={value} value={value}>{english?'Grade '+value:value+' клас'}</option>)}</select></label>
+  </header><div className="rz rz-nav"><button aria-controls="extra-links" aria-expanded={show} onClick={()=>toggle(!show)}>{show?"× Закрити":"☰ Меню"}</button><a href={pageUrl("/progress",grade)}>Мій поступ</a><a href={pageUrl("/daily-practice",grade)}>Завдання дня</a><a href={pageUrl("/museum",grade)}>3D-дослідження</a><a href={pageUrl("/arena",grade)}>Змагання</a><Language english={english} change={change}/></div><nav id="extra-links" hidden={!show} className="rz rz-extra" aria-label="Усі розділи">{[["/","Предмети"],["/offline","Застосунок і офлайн"],["/community","Майстерня"],["/career-guide","Професії"],["/simulators","Симулятори професій"],["/arena","Змагання"],["/museum","Музей історії України"],["/globe","Глобус"],["/space","Віртуальний космос"],["/tours","Екскурсії"],["/graphs","Графіки функцій"],["/videos","Анімовані уроки"],["/missions","Місії"],["/laboratories","Лабораторії"],...(grade===11?[["/nmt/simulation","НМТ"]]:[])].map(([p,n])=><a key={p} href={pageUrl(p,grade)+(p==="/"?"#subjects":"")}>{n}</a>)}</nav></>;
 }
 
 function Footer({ grade }) {
-  return <footer className="site-footer"><span>РОЗУМНИК · Навчайся у своєму темпі</span><nav aria-label="Додаткові сторінки"><a href={pageUrl("/community",grade)}>Майстерня</a><a href={pageUrl("/progress", grade)}>Мій поступ</a><a href={pageUrl("/career-guide", grade)}>Професії</a><a href={pageUrl("/", grade) + "#subjects"}>Предмети</a></nav></footer>;
+  return <footer className="site-footer"><span>РОЗУМНИК · Навчайся у своєму темпі</span><nav aria-label="Додаткові сторінки"><a href={pageUrl("/offline",grade)}>Застосунок і офлайн</a><a href={pageUrl("/community",grade)}>Майстерня</a><a href={pageUrl("/progress", grade)}>Мій поступ</a><a href={pageUrl("/career-guide", grade)}>Професії</a><a href={pageUrl("/", grade) + "#subjects"}>Предмети</a></nav></footer>;
 }
 
 export default App;

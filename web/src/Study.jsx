@@ -1,5 +1,6 @@
 import React,{useState,useEffect} from 'react';
 import {pageUrl,topicKey,readProgress} from './state.js';
+import NextLessons from './NextLessons.jsx';
 import ProgressSync from './ProgressSync.jsx';
 import Planner,{Backup,offlineLesson} from './Planner.jsx';
 import './study.css';
@@ -34,21 +35,13 @@ export function LessonTools({grade,slug,lessonId,lesson,subject}){
  </div>
 }
 
-function useIndex(grade){
+export function useIndex(grade){
  const [index,set]=useState(null);
  useEffect(()=>{let live=true;fetch('/data/search-'+grade+'.json').then(r=>r.json()).then(v=>{if(live)set(v)}).catch(()=>{if(live)set(false)});return()=>{live=false}},[grade]);
  return index
 }
-function accessible(progress,grade,s,i,row){return i===1||row[1]||progress[topicKey(grade,s,i)]?.passed||progress[topicKey(grade,s,i-1)]?.passed}
-export function Resume({grade,subjects}){
- const idx=useIndex(grade),last=read('last:'+grade,null),p=readProgress();
- const slug=last?.slug,rows=idx?.[slug];let id=last?.id;
- if(rows?.[id-1]&&accessible(p,grade,slug,id,rows[id-1])){
-   while(id<rows.length&&p[topicKey(grade,slug,id)]?.passed)id++;
-   return <section className="continue-card"><div><p className="eyebrow">{subjects.find(s=>s.slug===slug)?.name} · {grade} клас</p><h2>{rows[id-1][0]}</h2></div><a className="button button-primary" href={url(grade,slug,id)}>Продовжити →</a></section>
- }
- return <div className="rz rz-actions"><a href={pageUrl('/daily-practice',grade)}>Завдання дня</a><a href={pageUrl('/progress',grade)}>Мій поступ і закладки →</a></div>
-}
+export function accessible(progress,grade,s,i,row){return i===1||row[1]||progress[topicKey(grade,s,i)]?.passed||progress[topicKey(grade,s,i-1)]?.passed}
+
 const norm=s=>s.toLocaleLowerCase('uk').replace(/[’'ʼ]/g,'').trim();
 export function FindLessons({grade,subjects,query}){
  const index=useIndex(grade),[count,show]=useState(8);
@@ -80,6 +73,6 @@ export function Dashboard({grade,catalog}){
  <p>{n>=profile.goal?'🏅 Ціль дня виконано! ':''}{done.length?'🏆 Перший урок пройдено. ':''}{active>=3?'🌍 Дослідник трьох предметів.':''}</p>
  <label>Що хочу вивчити?<input maxLength={140} placeholder="Наприклад, повторити дроби" value={profile.plan} onChange={e=>edit({plan:e.target.value})}/></label>
  {err&&<p role="alert">Браузер не зберіг зміни.</p>}</section>
- <ProgressSync key={grade} grade={grade}/><Backup catalog={catalog}/><Planner grade={grade} subjects={catalog[grade]}/><Resume grade={grade} subjects={catalog[grade]}/><StudyMenu grade={grade}/>
+ <ProgressSync key={grade} grade={grade}/><Backup catalog={catalog}/><Planner grade={grade} subjects={catalog[grade]}/><NextLessons grade={grade} subjects={catalog[grade]}/><StudyMenu grade={grade}/>
  <section className="rz-results"><h3>Мої закладки · {stars.length}</h3>{stars.length?stars.map(x=><a key={x.href} href={x.href}>{x.title}</a>):<p>Натисни «Зберегти урок» на сторінці теми.</p>}</section></div>
 }
