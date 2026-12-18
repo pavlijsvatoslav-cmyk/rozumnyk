@@ -104,6 +104,20 @@ test("Kyiv timezone includes 23/25-hour days; redaction preserves quota rows",as
  const row=f.sql.prepare("SELECT state,answer FROM tutor_requests").get();
  assert.equal(row.state,"done");assert.equal(row.answer,null);f.sql.close();
 });
+test("explanation mode is allowlisted, applies to the model and belongs to request identity",async()=>{
+ const f=await fixture();
+ try{
+  const cookie=await f.login(),body={action:'ask',message:'Як працює важіль?',requestId:crypto.randomUUID()};
+  for(const style of ['__proto__','constructor','other',[]])assert.equal((await f.request({...body,style},cookie)).status,400);
+  assert.equal(f.calls.length,0);
+  const first=await f.request({...body,style:'hint'},cookie);
+  assert.equal(first.status,200);
+  assert.match(f.calls[0].input.messages[0].content,/лише першу корисну підказку/);
+  assert.equal((await f.request({...body,style:'steps'},cookie)).status,409);
+  assert.equal((await f.request({...body,style:'hint'},cookie)).data.remaining,5);
+  assert.equal(f.calls.length,1);
+ }finally{f.sql.close()}
+});
 test("general questions and follow-ups use validated history without forcing a lesson",async()=>{
  const realNow=Date.now;let clock=Date.parse("2026-12-08T12:00:00Z");Date.now=()=>clock;const f=await fixture();
  try{

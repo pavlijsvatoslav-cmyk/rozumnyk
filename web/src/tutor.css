@@ -1,3 +1,13 @@
+.coach-launch,.coach-styles button{background:#29264c;color:#dfd5ff;border:1px solid #72699e;border-radius:12px;padding:10px 13px;cursor:pointer;font:inherit;font-size:16px;font-weight:650;max-width:100%;margin:4px 6px 4px 0}
+.coach-launch:hover,.coach-styles button[aria-pressed=true]{background:#cfc0ff;color:#1a1641}
+.coach-styles{border:0;margin:14px 0;padding:0;min-width:0}
+.coach-styles legend{font-weight:700;margin-bottom:7px}
+.coach-window{width:min(740px,96vw);max-width:96vw;max-height:90dvh;overscroll-behavior:contain;overflow:auto;color:#eff2ff;background:#0f182b;border:1px solid #625981;border-radius:22px;padding:0 clamp(12px,3vw,25px) 14px;line-height:1.5}
+.coach-window::backdrop{background:#030914cf}
+.coach-window>header{position:sticky;top:0;z-index:2;background:#0f182b;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:12px 0;border-bottom:1px solid #344561}
+.coach-window .tutor-panel{margin:10px 0}
+.coach-window .tutor-heading>button{display:none}
+body:has(.coach-window[open]){overflow:hidden}
 .tutor-panel{margin:2rem 0;padding:clamp(1rem,3vw,1.8rem);border:1px solid #716591;border-radius:1.25rem;background:#151b30;color:#edf2ff}
 .tutor-panel h2,.tutor-panel h3{color:#f3efff;margin:.4rem 0 .65rem}
 .tutor-panel p{line-height:1.65}

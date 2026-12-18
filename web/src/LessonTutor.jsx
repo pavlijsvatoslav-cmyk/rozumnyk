@@ -18,9 +18,9 @@ function resetText(value) {
 function Thinking(){
   return <div className="tutor-thinking" role="status" aria-live="polite"><div className="tutor-thinking-orb" aria-hidden="true"><span>✦</span><i/><i/><i/></div><div><strong>Готую відповідь<span className="tutor-thinking-dots" aria-hidden="true"><i/><i/><i/></span></strong><p>Це може зайняти кілька десятків секунд.</p></div></div>;
 }
-export default function LessonTutor({grade,slug,lessonId,lessonTitle,initiallyOpen=false}) {
+export default function LessonTutor({grade,slug,lessonId,lessonTitle,initiallyOpen=false,initialMessage="",review=false}) {
   const uid=useId(),[open,setOpen]=useState(initiallyOpen),[account,setAccount]=useState(null);
-  const [code,setCode]=useState(""),[message,setMessage]=useState(""),[conversation,setConversation]=useState([]);
+  const [code,setCode]=useState(""),[message,setMessage]=useState(initialMessage),[style,setStyle]=useState(review?"steps":"auto"),[conversation,setConversation]=useState([]);
   const [error,setError]=useState(""),[busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(false),[asking,setAsking]=useState(false);
   const hasLesson=grade!==undefined&&slug!==undefined&&lessonId!==undefined;
   const pending=useRef(null),lock=useRef(false),answerRef=useRef(null);
@@ -38,6 +38,12 @@ export default function LessonTutor({grade,slug,lessonId,lessonTitle,initiallyOp
     catch{setError("З’єднання перервалося. Урок і тест залишаються доступними.");}
     finally{lock.current=false;setBusy(false);}
   }
+  useEffect(()=>{
+    if(!open||review)return;
+    const sync=()=>refresh();
+    window.addEventListener('rz-review-closed',sync);
+    return()=>window.removeEventListener('rz-review-closed',sync);
+  },[open,review]);
   async function signIn(event) {
     event.preventDefault();if(lock.current)return;
     lock.current=true;setBusy(true);setError("");
@@ -55,7 +61,7 @@ export default function LessonTutor({grade,slug,lessonId,lessonTitle,initiallyOp
     event?.preventDefault();
     if(lock.current||(!pending.current&&!message.trim()))return;
     lock.current=true;setBusy(true);setAsking(true);setError("");
-    if(!pending.current)pending.current={action:"ask",...(hasLesson?{grade,subjectSlug:slug,lessonId}:{}),history:conversation.slice(-6).map(item=>({role:item.role,content:item.content.slice(0,2000)})),message:message.trim(),requestId:crypto.randomUUID()};
+    if(!pending.current)pending.current={action:"ask",...(style==="auto"?{}:{style}),...(hasLesson?{grade,subjectSlug:slug,lessonId}:{}),history:conversation.slice(-6).map(item=>({role:item.role,content:item.content.slice(0,2000)})),message:message.trim(),requestId:crypto.randomUUID()};
     try{
       const r=await api(pending.current);
       if(Number.isInteger(r.remaining))setAccount(a=>({...a,remaining:r.remaining,limit:r.limit,resetAt:r.resetAt}));
@@ -75,7 +81,7 @@ export default function LessonTutor({grade,slug,lessonId,lessonTitle,initiallyOp
   }
   const exhausted=account?.remaining===0;
   return <section className="tutor-panel" aria-labelledby={uid+"-title"}>
-    <div className="tutor-heading"><div><p className="eyebrow">РОЗУМНИК · ШІ-ПОМІЧНИК</p><h2 id={uid+"-title"}>{hasLesson?"Розберімося разом":"Про що хочеш запитати?"}</h2><p>{hasLesson?"Можеш запитати про цей урок або перейти до іншого питання.":"Навчання, ідеї, програмування та все, що тобі цікаво."}</p></div><button className="button button-outline" type="button" aria-expanded={open} aria-controls={uid+"-body"} onClick={()=>setOpen(v=>!v)}>{open?"Згорнути":"Запитати ШІ"}</button></div>
+    <div className="tutor-heading"><div><p className="eyebrow">РОЗУМНИК · ШІ-ПОМІЧНИК</p><h2 id={uid+"-title"}>{review?"Перевірмо відповідь":hasLesson?"Розберімося разом":"Про що хочеш запитати?"}</h2><p>{review?"Запитання та варіанти відповідей уже в чернетці.":hasLesson?"Можеш запитати про цей урок або перейти до іншого питання.":"Навчання, ідеї, програмування та все, що тобі цікаво."}</p></div><button className="button button-outline" type="button" aria-expanded={open} aria-controls={uid+"-body"} onClick={()=>setOpen(v=>!v)}>{open?"Згорнути":"Запитати ШІ"}</button></div>
     <p className="tutor-disclaimer">ШІ може помилятися, перевіряйте важливу інформацію</p>
     {open&&<div id={uid+"-body"} className="tutor-body">
       {hasLesson&&<p className="tutor-context-label">Контекст уроку: {lessonTitle||"поточна тема"}. Запитання може стосуватися й іншої теми.</p>}
@@ -97,8 +103,12 @@ export default function LessonTutor({grade,slug,lessonId,lessonTitle,initiallyOp
         {asking&&<Thinking/>}
         {exhausted&&!uncertain?<div className="tutor-notice"><h3>На сьогодні запити використано</h3><p>Нові будуть доступні після відновлення ліміту. Уроки й тести працюють далі.</p><a className="tutor-text-button" href="/tutor#professor">Про майбутній план «ПРОФЕСОР» →</a></div>:<form onSubmit={submit} aria-busy={asking}>
           <label htmlFor={uid+"-question"}>{conversation.length?"Уточни відповідь або постав нове запитання":"Твоє запитання"}</label>
-          {!conversation.length&&<div className="tutor-suggestions">{(hasLesson?["Поясни головну ідею цього уроку простими словами.","Наведи приклад із життя за цією темою."]:["Чому небо блакитне?","Чим атом відрізняється від молекули?","Запропонуй сюжет оповідання про подорож у часі."]).map(text=><button type="button" key={text} disabled={busy||uncertain} onClick={()=>setMessage(text)}>{text}</button>)}</div>}
-          <textarea id={uid+"-question"} rows={4} maxLength={2000} required disabled={busy||uncertain} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Напиши своє запитання. Наприклад: як працює інтернет?" aria-describedby={uid+"-privacy"}/>
+          {!review&&!conversation.length&&<div className="tutor-suggestions">{(hasLesson?["Поясни головну ідею цього уроку простими словами.","Наведи приклад із життя за цією темою.","Дай підказку до вправи без готової відповіді.","Перевір мій розв’язок і допоможи знайти першу помилку. Ось мої кроки — "]:["Поясни простіше на прикладі з життя — ","Допоможи розібрати мою помилку — ","Чому небо блакитне?","Чим атом відрізняється від молекули?","Запропонуй сюжет оповідання про подорож у часі."]).map(text=><button type="button" key={text} disabled={busy||uncertain} onClick={()=>setMessage(text)}>{text}</button>)}</div>}
+          <textarea id={uid+"-question"} rows={review?8:4} maxLength={2000} required disabled={busy||uncertain} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Напиши своє запитання. Наприклад: як працює інтернет?" aria-describedby={uid+"-privacy"}/>
+          <fieldset className="coach-styles" disabled={busy||uncertain}>
+            <legend>Як пояснити?</legend>
+            {Object.entries({auto:"На розсуд ШІ",simple:"Простими словами",steps:"За кроками",example:"На прикладі",hint:"Лише підказка"}).map(([key,title])=><button key={key} type="button" aria-pressed={style===key} onClick={()=>setStyle(key)}>{title}</button>)}
+          </fieldset>
           <div className="tutor-form-bottom"><small>{message.length}/2000</small><button className="button button-primary" disabled={busy||(!message.trim()&&!uncertain)} type={uncertain?"button":"submit"} onClick={uncertain?()=>submit():undefined}>{asking?"Готую відповідь…":uncertain?"Перевірити відповідь":"Надіслати запитання"}</button></div>
           <p id={uid+"-privacy"} className="tutor-privacy">Для відповіді Cloudflare отримує запитання, до трьох попередніх пар запитань і відповідей та, за наявності, матеріал уроку. Не вводь приватних даних. Розмова зникне після оновлення сторінки або виходу. Запитання не записуємо в базу; відповіді зберігаємо до 24 годин для відновлення після збою. Пошук в інтернеті та завантаження файлів поки недоступні.</p>
         </form>}
