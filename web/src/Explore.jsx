@@ -17,21 +17,3 @@ export function TopicMap({lessons,grade,slug,passed}){
  <div className="rz-actions"><button disabled={id<=1} onClick={()=>select(id-1)}>← Назад</button><button disabled={id>=lessons.length} onClick={()=>select(id+1)}>Далі →</button></div>
  </div></div></section>
 }
-
-export function Graph(){
- const [a,setA]=useState(1),[b,setB]=useState(0),[quadratic,type]=useState(false),[x,point]=useState(2);
- const f=t=>a*(quadratic?t*t:t)+b;
- const X=t=>180+20*t,Y=t=>160-20*t;
- const points=Array.from({length:321},(_,n)=>{let t=(n-160)/20;return X(t)+','+Y(f(t))}).join(' ');
- const controls=[['Коефіцієнт a',a,setA,-4,4],['Зсув b',b,setB,-5,5],['Точка x',x,point,-8,8]];
- return <section className="rz-box"><small>МАТЕМАТИКА · КООРДИНАТНА ПЛОЩИНА</small><h2>Графіки функцій</h2>
- <div className="rz-actions"><button aria-pressed={!quadratic} onClick={()=>type(false)}>y = ax + b</button><button aria-pressed={quadratic} onClick={()=>type(true)}>y = ax² + b</button></div>
- <div className="rz-split"><div>{controls.map(([name,v,set,min,max])=><label key={name}>{name} = {v}<input type="range" value={v} min={min} max={max} onChange={e=>set(+e.target.value)}/></label>)}
- <output>f({x}) = {f(x)}</output><p>{Math.abs(f(x))>7?'Точка за межами графіка. Наблизь x до нуля. ':''}{a===0?'За нульового коефіцієнта весь графік горизонтальний.':quadratic?'Знак a визначає напрям гілок параболи. Вершина — (0, '+b+').':'Зміна x на одиницю змінює y на '+a+'.'} Перетин з віссю y завжди в точці (0, {b}).</p>
- <button onClick={()=>{setA(1);setB(0);point(2);type(false)}}>Початкові значення</button></div>
- <svg viewBox="0 0 360 320" role="img" aria-label={'Графік функції. При x = '+x+' значення y = '+f(x)}>
- {Array.from({length:17},(_,n)=>n-8).map(k=><g key={k}><path stroke={k===0?'#dcf1ff':'#223955'} d={'M'+X(k)+' 10V310 M10 '+Y(k)+'H350'}/>{k%2===0&&<text x={X(k)-5} y="177" fontSize="12">{k}</text>}{k!==0&&k%2===0&&Math.abs(k)<8&&<text x="185" y={Y(k)+4} fontSize="12">{k}</text>}</g>)}
- <text x="343" y="153">x</text><text x="165" y="18">y</text><polyline stroke="#79ecd2" fill="none" strokeWidth="3" points={points}/>
- {Math.abs(f(x))<=7&&<><path d={'M180 '+Y(f(x))+'H'+X(x)+'V160'} stroke="#ffc883" strokeDasharray="4 3" fill="none"/><circle cx={X(x)} cy={Y(f(x))} r="6" fill="#ffc883"/></>}
- </svg></div></section>
-}

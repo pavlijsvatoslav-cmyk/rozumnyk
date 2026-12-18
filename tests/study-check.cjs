@@ -37,7 +37,7 @@ console.log({lessons,questions});
  await button('☆ Зберегти урок').click();await page.locator('.rz details summary').click();await button('Перевернути картку').click();
  await go('/progress?grade=11');await page.locator('.rz-results a').first().waitFor();await page.locator('a[href*="/lesson/ukr-mova/1?grade=11"]').first().waitFor();
  await go('/laboratories?grade=7');assert.equal(await page.locator('.rz-box output').first().innerText(),'24 км');await button('Площа').click();assert.equal(await page.locator('.rz-box output').first().innerText(),'24 м²');await button('Розчин').click();assert.equal(await page.locator('.rz-box output').first().innerText(),'10 %');await page.locator('input[type=range]').first().press('ArrowRight');assert.notEqual(await page.locator('.rz-box output').first().innerText(),'10 %');
- await button('y = ax² + b').click();assert.equal(await page.locator('.rz-box output').last().innerText(),'f(2) = 4');
+ await page.locator('.gx-choose').selectOption('square');assert.equal(await page.locator('.gx output').innerText(),'f(2) = 4');
  await go('/subject/ukr-mova?grade=5');await page.locator('.rz-path button').nth(1).click();await page.getByText(/Спершу заверши тему 1/).waitFor();
  await go('/missions?grade=7');for(let i=0;i<3;i++)await page.locator('input[type=checkbox]').nth(i).check();await page.reload();await page.locator('.rz-box a[href*="kind=project"]').waitFor();
  await go('/daily-practice?grade=7');for(let i=0;i<3;i++){await page.locator('[type=number]').fill('1');await button('Перевірити').click();await button(i===2?'Завершити':'Далі →').click()}

@@ -11,6 +11,8 @@
 .ax button:hover:not(:disabled),.ax-header a:hover{border-color:var(--accent);color:#fff}
 .ax button:disabled{opacity:.6;cursor:default}
 .ax :focus-visible{outline:3px solid #ffdb8f;outline-offset:2px}
+.ax-header nav{flex-wrap:wrap}
+@media(max-width:520px){.ax .ax-header nav a{min-width:40%}}
 .ax-header nav,.ax-layers{display:flex;gap:4px;background:#121b2d;border:1px solid #303c54;border-radius:15px;padding:4px}
 .ax-header a,.ax-layers button{background:transparent;border-color:transparent;color:#c4cde2;flex:1}
 .ax-header [aria-current],.ax-header a[aria-current]:hover,.ax-layers [aria-pressed=true],.ax-layers button[aria-pressed=true]:hover{color:#0d1324;background:var(--accent)}

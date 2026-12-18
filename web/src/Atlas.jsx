@@ -17,7 +17,7 @@ function Quiz({item,completed,pass}){
   <p role="status">{selected===null?'':selected===item.right?'Правильно! '+item.note:'Спробуй ще раз. Підказку знайдеш у поясненні до моделі.'}</p>
  </section>
 }
-function Drawing({item,kind,places,onPick,layer,grid}){
+export function Drawing({item,kind,places,onPick,layer,grid}){
  const canvas=useRef(),viewer=useRef(),stage=useRef(),current=useRef(),pick=useRef();
  pick.current=onPick;
  const [error,fail]=useState(false),[loading,load]=useState(true),[full,expand]=useState(false);
@@ -116,7 +116,7 @@ export default function Atlas({kind,grade}){
  }
  return <article className={'ax ax-'+kind}>
   <header className="ax-header"><h1>{sections[kind]}</h1>
-   <nav aria-label="3D-дослідження">{Object.keys(sections).map(k=><a key={k} aria-current={k===kind?'page':undefined} href={pageUrl('/'+k,grade)}>{short[k]}</a>)}</nav>
+   <nav aria-label="3D-дослідження">{Object.keys(sections).map(k=><a key={k} aria-current={k===kind?'page':undefined} href={pageUrl('/'+k,grade)}>{short[k]}</a>)}<a href={pageUrl('/tours?route='+kind,grade)}>Екскурсії</a></nav>
   </header>
   <div className="ax-layout">
    <div className="ax-left">

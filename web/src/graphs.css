@@ -1,0 +1,53 @@
+.gx{--sea:#7cebd1;--lilac:#d1bdff;background:#101e34;color:#f1f5ff;border-radius:24px;border:1px solid #324662;padding:clamp(12px,2vw,30px);margin:20px auto;max-width:1360px;font-size:17px;line-height:1.5}
+.gx :is(h1,h2,h3,p){margin:0;letter-spacing:-.025em}
+.gx h1,.gx h2{font-size:clamp(27px,3vw,40px);line-height:1.18}
+.gx small{font-size:14px;letter-spacing:.08em}
+.gx header,.gx-bar,.gx-read,.gx-goal>div,.gx-edit>div,.gx-player{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.gx header a,.gx-goal button:first-child,.gx-player button:first-child{background:var(--sea);color:#092337;border-radius:13px;padding:11px 16px;font-weight:750}
+.gx-choose{display:none}
+.gx .gx-types{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:22px 0 16px}
+.gx .gx-types button{font-size:16px;padding:12px 4px;display:grid;gap:3px}
+.gx-types span{font-size:15px;font-weight:500}
+.gx .gx-types button[aria-pressed=true]{background:#224a47;color:#9affdf;border-color:var(--sea)}
+.gx-body{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:22px}
+.gx-plot{border-radius:19px;background:#09182a;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.gx-bar,.gx-read{padding:14px 18px}
+.gx-bar>div{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.gx-bar strong,.gx-lesson strong{font-size:clamp(20px,2.1vw,27px);color:var(--sea)}
+.gx-bar span{color:var(--lilac);font-weight:650}
+.gx .gx-bar button{font-size:24px;line-height:1;padding:8px;width:44px}
+.gx button:disabled{opacity:.42;cursor:default}
+.gx-plane{display:block;width:100%;touch-action:pan-y;user-select:none;cursor:crosshair}
+.gx-plane text{fill:#c1d5ec;font:19px 'Segoe UI',sans-serif;stroke:#09182a;stroke-width:4;paint-order:stroke}
+.gx-read output{font-size:22px;color:#ffd294;font-weight:750}
+.gx-read span,.gx p{color:#bdcee4;font-size:16px}
+.gx-edit{padding:10px 8px}
+.gx-edit h3{font-size:24px}
+.gx-edit label{display:block;color:#d7e3f6;font-weight:600;margin:12px 0}
+.gx-edit b{float:right;color:var(--sea);font-variant-numeric:tabular-nums}
+.gx input[type=range]{display:block;width:100%;margin:5px 0;min-height:28px;accent-color:var(--sea);cursor:pointer}
+.gx-edit>div,.gx-goal>div{justify-content:flex-start;margin:16px 0 0}
+.gx-edit p,.gx-goal p{margin-top:14px}
+.gx summary{margin:8px 0}
+.gx-table{overflow:auto}
+.gx table{width:100%;text-align:center;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.gx :is(th,td){padding:6px;border-bottom:1px solid #3d5270}
+.gx tr.selected{background:#1d3c4b;color:var(--sea)}
+.gx td button{min-width:68px;padding:7px 12px}
+.gx-goal{padding:clamp(16px,2vw,26px);border-radius:17px;background:linear-gradient(115deg,#2a2951,#1d2946)}
+.gx-goal small{color:var(--lilac)}
+.gx-goal h3{font-size:clamp(19px,2vw,24px);margin-top:6px}
+.gx-goal div:empty{display:none}
+@media(max-width:1080px){.gx .gx-types{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:840px){.gx-body{grid-template-columns:minmax(0,1fr);gap:4px}.gx-edit{padding:10px 0}.gx-edit label{margin:8px 0}}
+@media(max-width:560px){.gx .gx-types{display:none}.gx .gx-choose{display:block;width:100%;margin:15px 0;font-size:16px;padding:11px 7px}.gx-bar,.gx-read{padding:10px;gap:6px}.gx-plane text{font-size:24px}.gx-read span{font-size:14px}.gx .gx-edit button,.gx .gx-goal button{font-size:15px;padding:10px}.gx .gx-bar button{width:38px;font-size:20px}.gx-bar>div{gap:5px}.gx-bar strong{font-size:18px}}
+.gx-clips h2{font-size:clamp(22px,2.1vw,29px);margin-bottom:20px}
+.gx-player{padding:6px clamp(8px,1.4vw,20px) 18px;font-variant-numeric:tabular-nums}
+.gx-player span{font-size:15px}
+.gx-lesson svg{cursor:default}
+.gx .gx-chapters h3{margin:8px 0}
+.gx .gx-chapters p{font-size:18px;min-height:110px}
+.gx-chapters>div{display:grid;gap:6px;margin:18px 0}
+.gx .gx-chapters button{font-size:16px;display:flex;text-align:left;gap:12px}
+.gx-chapters button span{font-variant-numeric:tabular-nums}
+@media(max-width:560px){.gx-player{gap:4px}.gx .gx-player :is(button,select){padding:10px 6px;font-size:14px}.gx-player span{font-size:13px}.gx-clips .rz-actions{gap:5px}.gx-clips .rz-actions button{font-size:14px;padding:8px}}

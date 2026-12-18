@@ -1,0 +1,25 @@
+.tr .ax-header>a{flex:none;padding:6px 0}
+.tr-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tr .tr-list button{display:flex;justify-content:flex-start;gap:16px;border-radius:18px;padding:12px;text-align:left;font-size:clamp(17px,1.5vw,22px);line-height:1.25;background:linear-gradient(115deg,#1b2a41,#0f1729);overflow-wrap:anywhere}
+.tr .tr-list [aria-pressed=true]{border-color:var(--accent);background:linear-gradient(115deg,var(--sky),#121f35)}
+.tr-list img{width:clamp(65px,7vw,99px);border-radius:13px}
+.tr small{font-weight:750;font-size:13px;letter-spacing:.07em;color:var(--accent)}
+.tr-list small{display:block;margin-bottom:6px}
+.tr-title,.tr-title>div{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.tr-title{justify-content:space-between;padding:22px 0;gap:12px}
+.tr .tr-title h2{font-size:clamp(23px,2.3vw,32px)}
+.tr-title button{min-width:40px;padding:8px}
+.tr button[aria-current=step],.tr button.tr-next{color:#0f182a;background:var(--accent);border-color:transparent}
+.tr button.tr-next:hover,.tr button[aria-current=step]:hover{color:#111b2f;filter:brightness(1.08)}
+.tr .ax-layout aside{padding:clamp(18px,2vw,30px);gap:14px}
+.tr p{line-height:1.55;color:#d3deed;font-size:17px}
+.tr-answers,.tr-finish{display:grid;gap:9px}
+.tr-answers button{text-align:left;justify-content:flex-start}
+.tr-answers button:disabled{opacity:.76}
+.tr button.tr-yes,.tr button.tr-no{opacity:1;color:#a4f4dd;background:#123933;border-color:#75e9bc}
+.tr button.tr-no{color:#ffd4c4;background:#452531;border-color:#f99e95}
+.tr-finish{padding:22px;border-radius:18px;background:#162136;gap:16px}
+.tr-finish p{margin-top:8px}
+.tr :focus-visible{outline:3px solid #ffda8c;outline-offset:3px}
+@media(max-width:880px){.tr-list{gap:6px}.tr .tr-list button{display:grid;align-content:start;padding:9px;gap:9px;font-size:15px}.tr-list img{width:62px}.tr-list small{letter-spacing:0;font-size:11px}.tr .ax-stage{height:clamp(315px,55vw,450px)}}
+@media(max-width:480px){.tr .ax-header{display:grid;gap:0}.tr .ax-header>a{justify-self:start;min-height:34px}.tr-list{grid-template-columns:1fr}.tr .tr-list button{display:flex;gap:12px;padding:6px 10px}.tr-list img{width:44px}.tr-list small{margin:0}.tr-title{padding:16px 0}.tr-title button{padding:7px;min-width:38px}}

@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-import {Graph} from './Explore.jsx';
+const Graph=React.lazy(()=>import('./Graph.jsx'));
 import {read,write} from './Study.jsx';
 import {pageUrl} from './state.js';
 
@@ -55,5 +55,5 @@ function Daily({grade}){
  {error&&<p role="alert">Браузер не зберіг результат.</p>}</section>
 }
 export default function Practice({grade,kind}){
- return <div className="rz">{kind==='missions'?<Missions grade={grade}/>:kind==='laboratories'?<><Lab/><Graph/></>:<Daily grade={grade}/>}</div>
+ return <div className="rz">{kind==='missions'?<Missions grade={grade}/>:kind==='laboratories'?<><div className="rz-actions"><a href={pageUrl('/graphs',grade)}>Графіки функцій →</a><a href={pageUrl('/videos',grade)}>Анімовані уроки →</a></div><Lab/><React.Suspense fallback={<p>Завантажуємо графіки…</p>}><Graph grade={grade}/></React.Suspense></>:<Daily grade={grade}/>}</div>
 }
