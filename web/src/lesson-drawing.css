@@ -1,0 +1,10 @@
+.lesson-drawing {margin:1rem 0 1.5rem;padding:clamp(.85rem,3vw,1.7rem);background:#f4f6ed;color:#20324a;border:1px solid #b4c8be;border-radius:1.3rem}
+.lesson-drawing figcaption {font-weight:750;font-size:clamp(1.2rem,3vw,1.65rem);margin-bottom:1rem}
+.lesson-drawing ol {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;padding:0;margin:0;list-style:none}
+.lesson-drawing li {min-width:0;display:flex;align-items:center;gap:.5rem;flex-direction:column;text-align:center;background:#fff;border:1px solid #c5d3ce;border-radius:.8rem;padding:.75rem;font-size:1rem;line-height:1.45;overflow-wrap:anywhere}
+.lesson-symbol {display:grid;place-items:center;min-height:76px;font-size:2.6rem;line-height:1.15}
+.lesson-mark {width:min(100%,140px);height:76px;object-fit:contain}
+.diagram-main {display:flex;align-items:center;justify-content:center;gap:1rem;margin:0 0 1rem}
+.lesson-diagram {display:block;width:min(100%,320px);height:auto}
+.diagram-main p {max-width:28ch;color:#263e51;line-height:1.5;margin:0}
+@media(max-width:650px){.lesson-drawing ol {grid-template-columns:1fr}.lesson-drawing li{flex-direction:row;text-align:left;gap:.8rem}.lesson-symbol,.lesson-mark{flex:0 0 70px;min-height:48px;width:70px;height:48px}.lesson-symbol{font-size:2rem}.diagram-main{flex-direction:column}.diagram-main p{max-width:none}}

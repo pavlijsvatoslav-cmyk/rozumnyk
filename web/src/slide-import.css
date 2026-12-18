@@ -1,0 +1,12 @@
+.cm-import{min-width:0;border:1px solid #605986;background:#1a2039;border-radius:16px;padding:16px 20px;color:#f0f2ff;overflow-wrap:anywhere}
+.cm-import summary{cursor:pointer;font-weight:700;color:#dbcaff}
+.cm-import label{min-width:0}
+.cm-import input[type=file]{max-width:100%;overflow:hidden}
+.cm-import input::file-selector-button{background:#d3bdff;color:#211737;font:inherit;border:none;border-radius:8px;padding:8px 12px;cursor:pointer}
+.cm-import [role=status]:not(:empty),.cm-import .cm-editor-heading{margin-top:14px;color:#9cf1df}
+.cm-import-list{margin:12px 0;max-height:48vh;overflow:auto;border-radius:10px;background:#0d1426}
+.cm-import-list .cm-consent{padding:16px;line-height:1.5;cursor:pointer;border-bottom:1px solid #34405e}
+.cm-import-list span span{display:block;white-space:pre-wrap;margin-top:6px;color:#ccd5ed}
+.cm-import-list strong{font-size:17px;color:white}
+.cm-import-list em,.cm-import [role=alert]{display:block;color:#ffcf88}
+.cm-import .button{margin-right:10px;white-space:normal}
