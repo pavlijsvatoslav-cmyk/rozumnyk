@@ -30,7 +30,113 @@ const courses=`Українська мова|Ukrainian|Learn how words, sentence
 Підприємництво та фінансова грамотність|Entrepreneurship and financial literacy|Explore budgeting, planning and economic decisions.
 Правознавство|Law|Discover legal concepts, rights and responsibilities.
 Захист України|Defence of Ukraine|Explore civic responsibility, resilience and safety.`.split('\n').map(s=>s.split('|'));
-const phrases=new Map(`Пошук тем|Topic search
+const phrases=new Map(`Ще три досліди ↓|Three more experiments ↓
+Предмет досліду|Science subject
+Вибір досліду|Choose an experiment
+Маятник|Pendulum
+Заломлення світла|Refraction
+Газ під поршнем|Gas and piston
+Атом та йон|Atoms and ions
+Фотосинтез|Photosynthesis
+Ланцюг живлення|Food chain
+Як змінити ритм маятника?|What changes a pendulum’s rhythm?
+Чому олівець у воді здається зігнутим?|Why does a pencil in water look bent?
+Чому стислий газ сильніше тисне на стінки?|Why does gas pressure rise during compression?
+Що змінюється, коли атом стає йоном?|What changes when an atom becomes an ion?
+Чи завжди більше світла означає швидший фотосинтез?|Does more light always speed up photosynthesis?
+Скільки енергії дістанеться жабі?|How much energy reaches the frog?
+Запам’ятати результат|Record result
+Оновити зразок|Update reference
+Спочатку|Reset
+Що відбувається?|What’s happening?
+Спробуй самостійно|Try it yourself
+Перевірити умови|Check settings
+Докладніше англійською ↗|Further reading ↗
+✓ Вийшло! Умови виконано.|✓ You did it! Both settings are correct.
+Було|Before
+Стало|After
+Зміна|Change
+Повернути умови|Restore settings
+Довжина нитки|String length
+Прискорення вільного падіння|Gravitational acceleration
+Земля · 9,81 м/с²|Earth · 9.81 m/s²
+Місяць · 1,62 м/с²|Moon · 1.62 m/s²
+Марс · 3,71 м/с²|Mars · 3.71 m/s²
+Час повного коливання|Period
+за цикл|per cycle
+На Землі добери довжину для періоду близько 1 с.|On Earth, find the length for a period of about 1 second.
+Почни з 1 м і скороти нитку вчетверо.|Start at 1 m and divide the length by four.
+Невеликий кут відхилення, без тертя. У формулу підставляємо довжину в метрах.|A small swing without friction. Use metres for the length in this formula.
+Кут падіння|Angle of incidence
+Кут заломлення|Angle of refraction
+Друге середовище|Second medium
+Повітря|Air
+Вода|Water
+Скло|Glass
+Алмаз|Diamond
+Вода · 1,33|Water · 1.33
+Скло · 1,50|Glass · 1.50
+Алмаз · 2,42|Diamond · 2.42
+Вибери скло й отримай кут заломлення 30° з точністю до 0,5°.|Choose glass and obtain a refraction angle within 0.5° of 30°.
+Вибери скло та спробуй кут падіння між 47° і 50°.|Choose glass and try an angle of incidence between 47° and 50°.
+Перше середовище — повітря з n ≈ 1. Кути відлічуємо від пунктирного перпендикуляра. Відбитий промінь не показано.|Light starts in air with n ≈ 1. Measure the angles from the dashed normal. The diagram omits the reflected ray.
+Об’єм|Volume
+Температура|Temperature
+Тиск|Pressure
+За температури 300 К отримай тиск близько 250 кПа.|At 300 K, reach a pressure of about 250 kPa.
+Залиш температуру 300 К і зменш початковий об’єм удвічі.|Keep the temperature at 300 K and halve the initial volume.
+1 моль ідеального газу. Рух умовних частинок показано схематично. Кельвін — одиниця абсолютної температури.|One mole of ideal gas. The dots illustrate particle motion. The kelvin is a unit of absolute temperature.
+Хімічний елемент|Chemical element
+Стан частинки|Particle type
+Нейтральний атом|Neutral atom
+Йон|Ion
+Кількість електронів|Number of electrons
+Заряд в одиницях e = Nₚ − Nₑ|Charge in units of e = Nₚ − Nₑ
+Утвори від’ємний йон із 10 електронами та зарядом −1.|Make a negative ion with 10 electrons and a charge of −1.
+Потрібне ядро з 9 протонами. Спробуй Флуор.|You need a nucleus with 9 protons. Try fluorine.
+Кола позначають електронні оболонки. Крапки показують розподіл електронів, а не їхні справжні траєкторії.|Circles represent electron shells. The dots show how electrons are distributed. Their motion is schematic.
+Доступність світла|Light availability
+Доступність CO₂|CO₂ availability
+Умовний темп фотосинтезу|Modelled photosynthesis rate
+Модель мінімуму двох ресурсів|Two limiting resources
+Встанови 90 % світла й отримай темп 60 %.|Set the light to 90% and reach a rate of 60%.
+Зроби вуглекислий газ обмежувальним ресурсом.|Make carbon dioxide the limiting factor.
+Навчальна аналогія за достатньої кількості води й сталої температури. Відсотки показують доступність ресурсів у моделі, а не склад повітря чи вимірювання живої рослини.|This analogy assumes enough water and a constant temperature. Percentages describe resource availability in the model. They do not represent air composition or plant measurements.
+Енергія в біомасі трави|Energy in grass biomass
+Передача на кожному кроці|Transfer at each step
+Енергія третього рівня|Energy at level three
+E₃ = E₁ × (частка передачі)²|E₃ = E₁ × (transfer fraction)²
+Трава|Grass
+Коник|Grasshopper
+Жаба|Frog
+кДж|kJ
+Залиш 10 000 кДж у трави й збільш енергію жаб до 400 кДж.|Keep the grass at 10,000 kJ and increase energy at the frog level to 400 kJ.
+Частка діє двічі. Збільш її з 10 % удвічі.|The fraction applies twice. Double it from 10%.
+Модель трьох трофічних рівнів за той самий час на тій самій ділянці. У природі частки передачі на різних етапах відрізняються.|Three trophic levels in one area over the same period. In nature, transfer efficiency varies from step to step.
+Рух, площа й розчини|Motion, area and solutions
+Анімація розділу|Section animation
+Анімація слайда|Slide animation
+Анімація запитання|Question animation
+Повторити ефект|Replay effect
+Швидкість ефекту|Effect speed
+Швидко · 0,45 с|Fast · 0.45 s
+Звичайно · 0,8 с|Normal · 0.8 s
+Повільно · 1,4 с|Slow · 1.4 s
+Без ефекту|No effect
+Плавна поява|Fade in
+Підйом|Rise
+Наближення|Zoom
+Поворот у 3D|3D turn
+Зліва направо|Slide in
+У фокусі|Focus
+Нахил у 3D|3D tilt
+Розкриття|Reveal
+Гортання|Page turn
+З глибини|Depth
+Пружний крок|Bounce
+Застосувати ефект до всіх|Apply effect to all
+Прибрати ефекти з усіх|Remove all effects
+Пошук тем|Topic search
 Очистити пошук|Clear search
 Де шукати|Search scope
 Усі класи (5–11)|Grades 5–11

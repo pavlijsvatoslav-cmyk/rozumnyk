@@ -34,3 +34,25 @@
 @keyframes cm-rise{from{opacity:.2;transform:translateY(30px)}}
 @keyframes cm-zoom{from{opacity:.3;transform:scale(.92)}}
 @keyframes cm-turn{from{opacity:.25;transform:perspective(1000px) rotateY(24deg)}}
+
+.cm-entrance{min-width:0;overflow-wrap:anywhere}
+.cm-entrance .cm-replay{margin:6px 0 10px}
+.cm-motion-editor>.cm-text-button{margin-top:10px}
+.cm-motion-demo strong{display:block;color:#b3f6dc}
+.cm-motion-editor .cm-field-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+@media(prefers-reduced-motion:no-preference){
+ .cm-motion-curtain{animation-name:cm-curtain}
+ .cm-motion-leaf{animation-name:cm-leaf;transform-origin:left center}
+ .cm-motion-float{animation-name:cm-float}
+ .cm-motion-spring{animation-name:cm-spring}
+ .cm-quiz-options button,.quiz-options label{transition:background .18s,border-color .18s,box-shadow .18s}
+ .cm-quiz-options button:hover,.quiz-options label:hover{box-shadow:inset 4px 0 0 #83efd1}
+ .quiz-question legend,.cm-quiz-result>h2,.quiz-result .score-medallion{animation:cm-rise .32s ease-out}
+ .quiz-options .selected{animation:cm-select .27s ease-out}
+ .cm-quiz progress::-webkit-progress-value{transition:width .25s ease}
+}
+@keyframes cm-curtain{from{clip-path:inset(0 48% round 16px);opacity:.4}to{clip-path:inset(0 round 0)}}
+@keyframes cm-leaf{from{transform:perspective(1250px) rotateY(-63deg);opacity:.25}}
+@keyframes cm-float{from{transform:perspective(950px) translateZ(-175px) rotateX(16deg);opacity:.18}}
+@keyframes cm-spring{0%{transform:translateY(16px) scale(.96);opacity:.3}60%{transform:translateY(-4px)}85%{transform:translateY(2px)}}
+@keyframes cm-select{from{box-shadow:0 0 0 1px #95efd4}to{box-shadow:0 0 0 8px transparent}}

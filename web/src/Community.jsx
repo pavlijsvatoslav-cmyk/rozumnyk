@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
+import {motions,speeds} from '../../shared/motions.js';
 import {gradeFromUrl} from './state.js';
 import TutorEmailLogin from './TutorEmailLogin.jsx';
 import PhotoEditor,{CommunityPhoto} from './CommunityPhoto.jsx';
@@ -62,7 +63,6 @@ function Library({view,submitted}){
   {data&&<div className="cm-pagination"><button className="button button-outline" disabled={page===0} onClick={()=>setPage(p=>p-1)}>← Назад</button><span>Сторінка {page+1}</span><button className="button button-outline" disabled={!data.hasMore} onClick={()=>setPage(p=>p+1)}>Далі →</button></div>}
  </>;
 }
-const motions={fade:'Плавна поява',rise:'Підйом',zoom:'Наближення',turn:'Поворот у 3D',slide:'Зліва направо',focus:'У фокусі',tilt:'Нахил у 3D'};
 function ProjectSection({item,index}){
  const root=useRef(null),[replay,setReplay]=useState(0);
  useEffect(()=>{
@@ -82,15 +82,33 @@ function ProjectSection({item,index}){
   </div>
  </section>;
 }
-function MotionEditor({item,index,onChange}){
- return <div className="cm-motion-editor"><label>Анімація розділу
-  <select value={item.motion||''} onChange={e=>onChange({motion:e.target.value||undefined,duration:e.target.value?item.duration:undefined})}>
-   <option value="">Без ефекту</option>{Object.entries(motions).map(([key,name])=><option key={key} value={key}>{name}</option>)}
-  </select></label>
-  {item.motion&&<label>Швидкість ефекту<select value={item.duration||800} onChange={e=>onChange({duration:Number(e.target.value)})}><option value="450">Швидко · 0,45 с</option><option value="800">Звичайно · 0,8 с</option><option value="1400">Повільно · 1,4 с</option></select></label>}
-  <p className="cm-photo-hint">Ефект з’явиться, коли читач дійде до розділу. Власну GIF-анімацію можна завантажити вище.</p>
-  {item.motion&&<div className="cm-motion-demo"><ProjectSection key={item.motion+'-'+item.duration} index={index} item={{title:item.title||'Заголовок розділу',body:item.body.slice(0,140)||'Тут з’явиться твій текст.',motion:item.motion,duration:item.duration}}/></div>}
- </div>;
+function Entrance({item,children}){
+ const [tick,replay]=useState(0);
+ if(!item.motion)return children;
+ return <div className="cm-entrance">
+  <div key={tick} className={'cm-motion cm-motion-'+item.motion} style={{animationDuration:(item.duration||800)+'ms'}}>{children}</div>
+  <button className="cm-text-button cm-replay" type="button" onClick={()=>replay(n=>n+1)}>Повторити ефект</button>
+ </div>
+}
+function MotionEditor({item,kind,onChange,applyAll}){
+ const label={quiz:'Анімація запитання',presentation:'Анімація слайда',project:'Анімація розділу'}[kind];
+ const title=item.question||item.title||label;
+ const hint=kind==='quiz'?'Ефект з’явиться разом із запитанням. Кнопки відповідей залишаться на місці.':kind==='presentation'?'Ефект відтвориться, коли відкриють цей слайд.':'Ефект з’явиться, коли читач дійде до розділу. Власну GIF-анімацію можна завантажити вище.';
+ return <div className="cm-motion-editor">
+  <div className="cm-field-grid"><label>{label}
+   <select value={item.motion||''} onChange={e=>onChange({motion:e.target.value||undefined,duration:e.target.value?item.duration:undefined})}>
+    <option value="">Без ефекту</option>{Object.entries(motions).map(([key,name])=><option key={key} value={key}>{name}</option>)}
+   </select></label>
+   {item.motion&&<label>Швидкість ефекту<select value={item.duration||800} onChange={e=>onChange({duration:Number(e.target.value)})}>
+    {speeds.map((t,i)=><option key={t} value={t}>{['Швидко · 0,45 с','Звичайно · 0,8 с','Повільно · 1,4 с'][i]}</option>)}
+   </select></label>}
+  </div>
+  {item.motion&&<><p className="cm-photo-hint">{hint}</p>
+   <div className="cm-motion-demo"><Entrance key={item.motion+'-'+item.duration} item={item}>
+    <strong>{title.slice(0,120)}</strong><p>{(item.body||item.options?.filter(Boolean).join(' · ')||'Тут з’явиться твій текст.').slice(0,140)}</p>
+   </Entrance></div></>}
+  {applyAll&&<button type="button" className="cm-text-button" onClick={applyAll}>{item.motion?'Застосувати ефект до всіх':'Прибрати ефекти з усіх'}</button>}
+ </div>
 }
 function Editor({id,initialKind}){
  const startingKind=Object.hasOwn(names,initialKind)?initialKind:'quiz';
@@ -111,6 +129,11 @@ function Editor({id,initialKind}){
  useEffect(()=>{if(id)api({view:'detail',id}).then(d=>{if(!d.item.own)throw Error('Редагувати можна лише свою роботу.');setValue(d.item);setSaved(d.item);setReady(true);}).catch(e=>setError(e.message));},[id]);
  useEffect(()=>{const warn=e=>{if(dirty){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
  function change(next){setValue(v=>({...v,...next}));setDirty(true);setNotice('');setConsent(false);}
+ function applyEffect({motion,duration}){
+  if(value.items.some(x=>x.motion&&x.motion!==motion)&&!window.confirm('Замінити наявні ефекти в усій роботі?'))return;
+  change({items:value.items.map(x=>({...x,motion,duration}))});
+  setNotice(motion?'Ефект застосовано до всіх наявних елементів.':'Ефекти прибрано.');
+ }
  function itemChange(index,patch){change({items:value.items.map((x,i)=>i===index?{...x,...patch}:x)});}
  async function save(submit=false){
   if(languageIssue){setError(languageMessage(languageIssue));return;}
@@ -133,10 +156,10 @@ function Editor({id,initialKind}){
   {(!saved||saved.status==='draft')&&<label className="cm-consent"><input type="checkbox" checked={auto} onChange={e=>setAuto(e.target.checked)}/>Зберігати чернетку автоматично через 4 с після змін. Спочатку заповни назву, предмет і псевдонім.</label>}
   {value.kind!=='quiz'&&value.items.length===1&&!value.items[0].title&&!value.items[0].body&&!value.items[0].imageId&&<div className="rz rz-actions">Шаблони {Object.entries({'Дослідження':['Запитання','Моя гіпотеза','Хід роботи','Що вдалося з’ясувати'],'Рецензія':['Про книжку','Герої','Мої враження','Кому раджу'],'Хронологія':['Передумови','Головні події','Наслідки']}).map(([n,t])=><button type="button" key={n} onClick={()=>change({items:t.map(title=>({title,body:''}))})}>{n}</button>)}</div>}
   <div className="cm-editor-heading"><h3>{value.kind==='quiz'?'Запитання':value.kind==='presentation'?'Слайди':value.kind==='text'?'Розділи тексту':'Розділи проєкту'}</h3><button type="button" className="button button-outline" onClick={()=>setPreview(p=>!p)}>{preview?'Повернутися до редагування':'Попередній перегляд'}</button></div>
-  {preview?<div className="cm-preview"><h2>{value.title||'Назва матеріалу'}</h2>{value.kind==='presentation'?<Slides items={value.items}/>:value.kind==='project'?<div className="cm-project">{value.items.map((item,i)=><ProjectSection key={i} item={item} index={i}/>)}</div>:value.items.map((item,i)=><article key={i}><h3>{i+1}. {item.question||item.title||'Без назви'}</h3><CommunityPhoto key={item.imageId} item={item}/>{item.options?<><ol>{item.options.map((o,j)=><li key={j}>{o||'Варіант відповіді'}{item.correct===j?' ✓':''}</li>)}</ol><p>{item.explanation}</p></>:<p className="cm-prose">{item.body}</p>}</article>)}</div>:value.items.map((item,i)=><section className="cm-editor-item" key={i} onDragOver={e=>{if(dragSource.current!==null){e.preventDefault();e.dataTransfer.dropEffect='move'}}} onDrop={e=>{const from=dragSource.current;if(from===null)return;e.preventDefault();dragSource.current=null;if(from!==i&&!busy&&!uploading)move(from,i)}}><div className="cm-item-heading"><h3>{value.kind==='quiz'?'Запитання':value.kind==='presentation'?'Слайд':'Розділ'} {i+1}</h3><div><span title="Перетягни розділ" aria-hidden="true" className="cm-text-button" draggable={!busy&&!uploading} onDragStart={e=>{dragSource.current=i;e.dataTransfer.setData('text/plain',String(i+1));e.dataTransfer.effectAllowed='move'}} onDragEnd={()=>dragSource.current=null}>⠿</span><button type="button" className="cm-text-button" disabled={i===0} aria-label={'Перемістити елемент '+(i+1)+' вище'} onClick={()=>{const a=[...value.items];[a[i-1],a[i]]=[a[i],a[i-1]];change({items:a});}}>↑ Вище</button><button className="cm-text-button" type="button" disabled={i===value.items.length-1} onClick={()=>move(i,i+1)}>↓ Нижче</button><button className="cm-text-button" type="button" disabled={value.items.length>=(value.kind==='quiz'?30:20)} onClick={()=>{const items=[...value.items];items.splice(i+1,0,structuredClone(item));change({items})}}>Дублювати</button><button type="button" className="cm-text-button" disabled={value.items.length===1} onClick={()=>{if(window.confirm('Видалити цей елемент?'))change({items:value.items.filter((_,j)=>j!==i)});}}>Видалити</button></div></div>
+  {preview?<div className="cm-preview"><h2>{value.title||'Назва матеріалу'}</h2>{value.kind==='presentation'?<Slides items={value.items}/>:value.kind==='project'?<div className="cm-project">{value.items.map((item,i)=><ProjectSection key={i} item={item} index={i}/>)}</div>:value.items.map((item,i)=><article key={i}><Entrance item={item}><h3>{i+1}. {item.question||item.title||'Без назви'}</h3><CommunityPhoto key={item.imageId} item={item}/>{item.options?<><ol>{item.options.map((o,j)=><li key={j}>{o||'Варіант відповіді'}{item.correct===j?' ✓':''}</li>)}</ol><p>{item.explanation}</p></>:<p className="cm-prose">{item.body}</p>}</Entrance></article>)}</div>:value.items.map((item,i)=><section className="cm-editor-item" key={i} onDragOver={e=>{if(dragSource.current!==null){e.preventDefault();e.dataTransfer.dropEffect='move'}}} onDrop={e=>{const from=dragSource.current;if(from===null)return;e.preventDefault();dragSource.current=null;if(from!==i&&!busy&&!uploading)move(from,i)}}><div className="cm-item-heading"><h3>{value.kind==='quiz'?'Запитання':value.kind==='presentation'?'Слайд':'Розділ'} {i+1}</h3><div><span title="Перетягни розділ" aria-hidden="true" className="cm-text-button" draggable={!busy&&!uploading} onDragStart={e=>{dragSource.current=i;e.dataTransfer.setData('text/plain',String(i+1));e.dataTransfer.effectAllowed='move'}} onDragEnd={()=>dragSource.current=null}>⠿</span><button type="button" className="cm-text-button" disabled={i===0} aria-label={'Перемістити елемент '+(i+1)+' вище'} onClick={()=>{const a=[...value.items];[a[i-1],a[i]]=[a[i],a[i-1]];change({items:a});}}>↑ Вище</button><button className="cm-text-button" type="button" disabled={i===value.items.length-1} onClick={()=>move(i,i+1)}>↓ Нижче</button><button className="cm-text-button" type="button" disabled={value.items.length>=(value.kind==='quiz'?30:20)} onClick={()=>{const items=[...value.items];items.splice(i+1,0,structuredClone(item));change({items})}}>Дублювати</button><button type="button" className="cm-text-button" disabled={value.items.length===1} onClick={()=>{if(window.confirm('Видалити цей елемент?'))change({items:value.items.filter((_,j)=>j!==i)});}}>Видалити</button></div></div>
     {value.kind==='quiz'?<><label>Текст запитання<textarea rows={2} maxLength={600} value={item.question} onChange={e=>itemChange(i,{question:e.target.value})}/></label><div className="cm-options-edit">{item.options.map((option,j)=><label key={j}>Варіант {j+1}<input maxLength={250} value={option} onChange={e=>itemChange(i,{options:item.options.map((v,k)=>k===j?e.target.value:v)})}/></label>)}</div><label>Правильна відповідь<select value={item.correct} onChange={e=>itemChange(i,{correct:Number(e.target.value)})}>{item.options.map((_,j)=><option key={j} value={j}>Варіант {j+1}</option>)}</select></label><label>Пояснення правильної відповіді<textarea rows={3} maxLength={1200} value={item.explanation} onChange={e=>itemChange(i,{explanation:e.target.value})}/></label></>:<><label>Заголовок<input maxLength={120} value={item.title} onChange={e=>itemChange(i,{title:e.target.value})}/></label><label>Пояснення, приклади та джерела<textarea rows={7} maxLength={2500} value={item.body} onChange={e=>itemChange(i,{body:e.target.value})}/></label></>}
     <PhotoEditor project={value.kind==='project'} item={item} onChange={patch=>itemChange(i,patch)} onBusy={setUploading}/>
-    {value.kind==='project'&&<MotionEditor item={item} index={i} onChange={patch=>itemChange(i,patch)}/> }
+    {value.kind!=='text'&&<MotionEditor item={item} kind={value.kind} applyAll={value.items.length>1?()=>applyEffect(item):null} onChange={patch=>itemChange(i,patch)}/> }
    </section>)}
    <button type="button" className="button button-outline" disabled={value.items.length>=(value.kind==='quiz'?30:20)} onClick={()=>change({items:[...value.items,blankItem(value.kind)]})}>＋ Додати {value.kind==='quiz'?'запитання':value.kind==='presentation'?'слайд':'розділ'}</button>
   </fieldset><div className="cm-save"><p><strong>Перед публікацією</strong> перевір текст, усі слайди, фото й кадри GIF. Прибери справжні імена, контакти й адресу школи. Для підпису вибери псевдонім.</p><p>{value.kind==='quiz'?'Для публікації: від 3 до 30 запитань, відповіді й пояснення.':'До 20 слайдів або розділів із текстом і фото. Презентація створюється прямо на сайті.'} Збережену чернетку можна відкрити в «Моїх матеріалах».</p><p>Без лайки — також іншими мовами, латиницею або з символами між літерами. Якщо перевірка помилилася, перефразуй позначене поле.</p>{languageIssue&&<p className="cm-error" role="status">{languageMessage(languageIssue)}</p>}<label className="cm-consent"><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/>Це моя робота або я маю дозвіл її поширювати. Погоджуюся на публікацію під псевдонімом після перевірки.</label><div className="cm-actions"><button className="button button-outline" disabled={busy||uploading||Boolean(languageIssue)} onClick={()=>save(false)}>{busy?'Зберігаємо…':'Зберегти чернетку'}</button><button className="button button-primary" disabled={busy||uploading||!consent||Boolean(languageIssue)} onClick={()=>save(true)}>Опублікувати після перевірки</button></div><p className="cm-notice" role="status">{notice}</p>{error&&<p className="cm-error" role="alert">{error}</p>}</div>
@@ -146,10 +169,10 @@ function Slides({items}){
  const [index,setIndex]=useState(0),[large,setLarge]=useState(false),root=useRef(null);const active=Math.min(index,items.length-1);
  useEffect(()=>{
   if(!large)return;const previous=document.activeElement,overflow=document.body.style.overflow;document.body.style.overflow='hidden';root.current?.querySelector('button:not(:disabled)')?.focus();
-  const onKey=e=>{if(e.key==='Escape')setLarge(false);if(e.key==='Tab'){const buttons=[...root.current.querySelectorAll('button:not(:disabled)')],first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};window.addEventListener('keydown',onKey);
+  const onKey=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setIndex(n=>Math.max(0,Math.min(items.length-1,n+(e.key==='ArrowRight'?1:-1))))}if(e.key==='Escape')setLarge(false);if(e.key==='Tab'){const buttons=[...root.current.querySelectorAll('button:not(:disabled)')],first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};window.addEventListener('keydown',onKey);
   return()=>{document.body.style.overflow=overflow;window.removeEventListener('keydown',onKey);previous?.focus();};
- },[large]);
- return <div ref={root} role={large?'dialog':undefined} aria-modal={large?true:undefined} aria-label={large?'Перегляд презентації':undefined} className={'cm-slides '+(large?'cm-slides-large':'')}><div className="cm-slide"><span className="cm-slide-number">{String(active+1).padStart(2,'0')} / {String(items.length).padStart(2,'0')}</span><h2>{items[active]?.title||'Заголовок слайда'}</h2><CommunityPhoto key={items[active]?.imageId} item={items[active]}/><p className="cm-prose">{items[active]?.body||'Тут з’явиться пояснення.'}</p></div><div className="cm-slide-controls"><button className="button button-outline" disabled={active===0} onClick={()=>setIndex(active-1)}>← Назад</button><span aria-live="polite">Слайд {active+1} із {items.length}</span><button className="button button-outline" onClick={()=>setLarge(v=>!v)}>{large?'Зменшити':'Збільшити'}</button><button className="button button-primary" disabled={active===items.length-1} onClick={()=>setIndex(active+1)}>Далі →</button></div></div>;
+ },[large,items.length]);
+ return <div ref={root} role={large?'dialog':undefined} aria-modal={large?true:undefined} aria-label={large?'Перегляд презентації':undefined} className={'cm-slides '+(large?'cm-slides-large':'')}><div className="cm-slide"><span className="cm-slide-number">{String(active+1).padStart(2,'0')} / {String(items.length).padStart(2,'0')}</span><Entrance key={active} item={items[active]}><h2>{items[active]?.title||'Заголовок слайда'}</h2><CommunityPhoto key={items[active]?.imageId} item={items[active]}/><p className="cm-prose">{items[active]?.body||'Тут з’явиться пояснення.'}</p></Entrance></div><div className="cm-slide-controls"><button className="button button-outline" disabled={active===0} onClick={()=>setIndex(active-1)}>← Назад</button><span aria-live="polite">Слайд {active+1} із {items.length}</span><button className="button button-outline" onClick={()=>setLarge(v=>!v)}>{large?'Зменшити':'Збільшити'}</button><button className="button button-primary" disabled={active===items.length-1} onClick={()=>setIndex(active+1)}>Далі →</button></div></div>;
 }
 function Quiz({item}){
  const [answers,setAnswers]=useState([]),[result,setResult]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');const locked=useRef(false);
@@ -158,7 +181,7 @@ function Quiz({item}){
  if(result)return <section className="cm-quiz-result"><p className="eyebrow">ТЕСТ ЗАВЕРШЕНО</p><h2>{result.score} із 12 балів</h2><p>Правильних відповідей: {result.correct} із {result.total}. Це результат тренування, а не шкільна оцінка.</p>{result.results.map((r,i)=><article className={r.ok?'cm-answer-ok':'cm-answer-wrong'} key={i}><h3>{i+1}. {r.question}</h3><p>{r.ok?'✓ Правильно':'↺ Варто повторити'} · Твоя відповідь: {r.chosen}</p>{!r.ok&&<p><strong>Правильна відповідь: {r.correct}</strong></p>}<p>{r.explanation}</p></article>)}<button className="button button-primary" onClick={()=>{setAnswers([]);setResult(null);}}>Пройти ще раз</button></section>;
  if(answers.length===item.items.length)return <section className="cm-quiz"><p role="status">{busy?'Перевіряємо відповіді…':'Відповіді збережено в цій вкладці.'}</p>{error&&<><p role="alert" className="cm-error">{error}</p><button className="button button-primary" disabled={busy} onClick={()=>finish(answers)}>Повторити перевірку</button></>}</section>;
  const q=item.items[answers.length];
- return <section className="cm-quiz"><p aria-live="polite">Запитання {answers.length+1} із {item.items.length}</p><progress aria-label="Проходження тесту" value={answers.length} max={item.items.length}/><h2>{q.question}</h2><CommunityPhoto key={q.imageId} item={q}/><p>Обери одну відповідь — відкриється наступне запитання.</p><div className="cm-quiz-options">{q.options.map((o,j)=><button key={answers.length+':'+j} disabled={busy} onClick={()=>choose(j)}><b>{String.fromCharCode(1040+j)}</b><span>{o}</span></button>)}</div>{answers.length>0&&<button className="cm-text-button" onClick={()=>setAnswers(a=>a.slice(0,-1))}>← Попереднє запитання</button>}</section>;
+ return <section className="cm-quiz"><p aria-live="polite">Запитання {answers.length+1} із {item.items.length}</p><progress aria-label="Проходження тесту" value={answers.length} max={item.items.length}/><Entrance key={answers.length} item={q}><h2>{q.question}</h2><CommunityPhoto key={q.imageId} item={q}/></Entrance><p>Обери одну відповідь — відкриється наступне запитання.</p><div className="cm-quiz-options">{q.options.map((o,j)=><button key={answers.length+':'+j} disabled={busy} onClick={()=>choose(j)}><b>{String.fromCharCode(1040+j)}</b><span>{o}</span></button>)}</div>{answers.length>0&&<button className="cm-text-button" onClick={()=>setAnswers(a=>a.slice(0,-1))}>← Попереднє запитання</button>}</section>;
 }
 function PublicLink({id}){
  const url=new URL(link({id}),location.origin).href,[message,setMessage]=useState('');

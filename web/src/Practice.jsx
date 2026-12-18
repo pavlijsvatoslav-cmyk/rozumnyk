@@ -1,4 +1,5 @@
 import React,{useState} from 'react';
+const Science=React.lazy(()=>import('./Science.jsx'));
 const Graph=React.lazy(()=>import('./Graph.jsx'));
 import {read,write} from './Study.jsx';
 import {pageUrl} from './state.js';
@@ -12,7 +13,7 @@ function Lab(){
  const [i,set]=useState(0),e=experiments[i],[[x,y],change]=useState(e.start),[sample,save]=useState(null);
  const fmt=n=>n.toLocaleString('uk',{maximumFractionDigits:2})+' '+e.unit;
  const now=e.value(x,y),px=40+300*x/e.max,py=190-160*now/(e.max*e.limit);
- return <section className="rz-box"><div className="rz-actions">{experiments.map((z,j)=><button aria-pressed={i===j} key={j} onClick={()=>{set(j);change(z.start);save(null)}}>{z.name}</button>)}</div><h2>{e.question}</h2>
+ return <section className="rz-box basic-lab"><div className="rz-actions">{experiments.map((z,j)=><button aria-pressed={i===j} key={j} onClick={()=>{set(j);change(z.start);save(null)}}>{z.name}</button>)}</div><h2>{e.question}</h2>
  <div className="rz-split"><div>
  <label>{e.x} · {x}<input type="range" min={e.min||1} max={e.max} value={x} onChange={v=>change([+v.target.value,y])}/></label>
  <label>{e.y} · {y}<input type="range" min="1" max={e.limit} value={y} onChange={v=>change([x,+v.target.value])}/></label>
@@ -55,5 +56,5 @@ function Daily({grade}){
  {error&&<p role="alert">Браузер не зберіг результат.</p>}</section>
 }
 export default function Practice({grade,kind}){
- return <div className="rz">{kind==='missions'?<Missions grade={grade}/>:kind==='laboratories'?<><div className="rz-actions"><a href={pageUrl('/graphs',grade)}>Графіки функцій →</a><a href={pageUrl('/videos',grade)}>Анімовані уроки →</a></div><Lab/><React.Suspense fallback={<p>Завантажуємо графіки…</p>}><Graph grade={grade}/></React.Suspense></>:<><Daily grade={grade}/><div className="rz-actions"><a href={pageUrl('/arena',grade)}>Спробувати навчальні змагання →</a></div></>}</div>
+ return <div className="rz">{kind==='missions'?<Missions grade={grade}/>:kind==='laboratories'?<><React.Suspense fallback={<p role="status">Завантажуємо досліди…</p>}><Science/></React.Suspense><h2 id="basic-labs">Рух, площа й розчини</h2><div className="rz-actions"><a href={pageUrl('/graphs',grade)}>Графіки функцій →</a><a href={pageUrl('/videos',grade)}>Анімовані уроки →</a></div><Lab/><React.Suspense fallback={<p>Завантажуємо графіки…</p>}><Graph grade={grade}/></React.Suspense></>:<><Daily grade={grade}/><div className="rz-actions"><a href={pageUrl('/arena',grade)}>Спробувати навчальні змагання →</a></div></>}</div>
 }

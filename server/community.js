@@ -1,6 +1,7 @@
 import {json,readBody,session} from './tutor.js';
 import {materialLanguageIssue,hasForbiddenLanguage,languageMessage} from '../shared/community-language.js';
 import {workshop} from './workshop.js';
+import {motions,speeds} from '../shared/motions.js';
 const kinds=['quiz','project','presentation','text'];
 const text=(v,max,min=0)=>typeof v==='string'&&v.trim().length>=min&&v.trim().length<=max?v.trim():null;
 const uid=v=>typeof v==='string'&&/^[a-f0-9-]{36}$/.test(v);
@@ -32,11 +33,11 @@ export function validateMaterial(value,strict=false){
    if(title===null||body===null)return null;out.items.push({title,body});
   }
   if(item.motion!==undefined){
-   if(value.kind!=='project'||!['fade','rise','zoom','turn','slide','focus','tilt'].includes(item.motion))return null;
+   if(value.kind==='text'||typeof item.motion!=='string'||!Object.hasOwn(motions,item.motion))return null;
    out.items.at(-1).motion=item.motion;
   }
   if(item.duration!==undefined){
-   if(!item.motion||![450,800,1400].includes(item.duration))return null;
+   if(!item.motion||!speeds.includes(item.duration))return null;
    out.items.at(-1).duration=item.duration;
   }
   if(item.gif!==undefined){
@@ -55,7 +56,7 @@ export function validateMaterial(value,strict=false){
 }
 const select=`SELECT m.*, (SELECT AVG(r.stars) FROM community_ratings r WHERE r.material_id=m.id AND r.revision=m.revision) AS rating, (SELECT COUNT(*) FROM community_ratings r WHERE r.material_id=m.id AND r.revision=m.revision) AS votes FROM community_materials m`;
 function card(row){return {id:row.id,kind:row.is_text?'text':row.kind,title:row.title,summary:row.summary,subject:row.subject,grade:row.grade,author:row.author,status:row.status,revision:row.revision,rating:row.rating===null?null:Math.round(row.rating*10)/10,votes:row.votes||0,updatedAt:row.updated_at};}
-function content(row,privateView){const items=JSON.parse(row.content);return row.kind==='quiz'&&!privateView?items.map(({question,options,imageId,imageAlt})=>({question,options,...(imageId?{imageId,imageAlt}:{})})):items;}
+function content(row,privateView){const items=JSON.parse(row.content);return row.kind==='quiz'&&!privateView?items.map(({question,options,imageId,imageAlt,motion,duration})=>({question,options,...(imageId?{imageId,imageAlt}:{}),...(motion?{motion,duration}:{})})):items;}
 async function all(db,sql,args=[]){return (await db.prepare(sql).bind(...args).all()).results;}
 async function throttle(db,user,now){
  await db.prepare('DELETE FROM community_limits WHERE expires_at<?').bind(now).run();

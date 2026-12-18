@@ -218,3 +218,24 @@ test('exhibitions contain ordered public cards only, even for authors and modera
    assert.equal((await f.call(null,{view:'exhibition',ids})).status,400);
  }finally{f.sql.close()}
 });
+
+test('motion metadata survives review without sharing answer keys',async()=>{
+ const f=await fixture();
+ try{
+  for(const kind of ['quiz','presentation','project']){
+   const m=f.material(kind);
+   Object.assign(m.items[0],{motion:'leaf',duration:450});
+   const draft=(await f.call('author',{}, {action:'save',material:m})).body;
+   assert.ok(draft.id);
+   assert.equal((await f.call('author',{}, {action:'submit',id:draft.id,revision:draft.revision,consent:true})).status,200);
+   assert.equal((await f.call('mod',{}, {action:'moderate',id:draft.id,revision:2,decision:'publish'})).status,200);
+   const first=(await f.call(null,{view:'detail',id:draft.id})).body.item.items[0];
+   assert.equal(first.motion,'leaf');assert.equal(first.duration,450);
+   assert(!('correct' in first));assert(!('explanation' in first));
+   for(const motion of ['unknown','constructor',null,['leaf']]){
+    m.items[0].motion=motion;assert.equal(validateMaterial(m),null)
+   }
+   Object.assign(m.items[0],{motion:'spring',duration:50});assert.equal(validateMaterial(m),null);
+  }
+ }finally{f.sql.close()}
+});

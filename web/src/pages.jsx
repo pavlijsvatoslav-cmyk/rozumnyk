@@ -110,7 +110,7 @@ function MistakeReview({grade,items}) {
 export function DiscoveryPage({grade,catalog,kind}) {
   const map={missions:["Навчальні місії","Застосуй знання, щоб розв’язувати задачі з життя."],laboratories:["Віртуальні лабораторії","Спостерігай, змінюй умови й пов’язуй результат із темою."],"daily-practice":["Завдання дня","Коротка практика допоможе пригадати матеріал і зробити ще один крок."]};
   const title=(map[kind]||map.missions)[0];const description=(map[kind]||map.missions)[1];const subjects=catalog[String(grade)]||[];
-  return <section className="page-wrap discovery-page"><Crumb grade={grade} label={title}/><header className="discovery-hero"><p className="eyebrow">ВЧИСЯ ЧЕРЕЗ ДОСЛІДЖЕННЯ</p><h1>{title}</h1><p>{description}</p></header><Practice grade={grade} kind={kind}/><StudyMenu grade={grade}/></section>;
+  return <section className="page-wrap discovery-page"><Crumb grade={grade} label={title}/>{kind!=='laboratories'&&<header className="discovery-hero"><p className="eyebrow">ВЧИСЯ ЧЕРЕЗ ДОСЛІДЖЕННЯ</p><h1>{title}</h1><p>{description}</p></header>}<Practice grade={grade} kind={kind}/><StudyMenu grade={grade}/></section>;
 }
 
 export { CareersPage, NmtPage };
