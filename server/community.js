@@ -72,6 +72,19 @@ export async function community(request,env,now=Date.now()){
   const view=url.searchParams.get('view')||'feed';
   if(view==='teams'||view==='contest')return workshop({db,user,now,url,validateMaterial,hasContact,screenPublic});
   if(view==='session')return json({authenticated:Boolean(user),canCreate:verified,moderator});
+  if(view==='portfolio'){
+   if(!verified)return fail('Увійди через свою пошту.',401);
+   const rows=await all(db,select+" WHERE m.status='published' AND m.user_id=? ORDER BY m.updated_at DESC,m.id LIMIT 50",[user.id]);
+   return json({items:screenPublic(rows.map(card))});
+  }
+  if(view==='exhibition'){
+   const ids=(url.searchParams.get('ids')||'').split(',');
+   if(ids.length>8||!ids.every(uid)||new Set(ids).size!==ids.length)return fail('Перевір посилання на виставку.');
+   // The public view must never inherit the owner's or moderator's detail permissions.
+   const rows=await all(db,select+" WHERE m.status='published' AND m.id IN ("+ids.map(()=>'?').join(',')+")",ids);
+   const cards=new Map(rows.map(row=>[row.id,card(row)]));
+   return json({items:screenPublic(ids.map(id=>cards.get(id)).filter(Boolean))});
+  }
   if(view==='detail'){
    const id=url.searchParams.get('id');if(!uid(id))return fail('Матеріал не знайдено.',404);
    const row=await db.prepare(select+' WHERE m.id=?').bind(id).first();

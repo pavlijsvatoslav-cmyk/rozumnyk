@@ -197,3 +197,24 @@ test('contests require verified accounts, reviewed projects and one transferable
  assert.equal((await feed(null)).entries.length,0);
  f.sql.close();
 });
+
+test('exhibitions contain ordered public cards only, even for authors and moderators',async()=>{
+ const f=await fixture();
+ try{
+  const a=await f.publish(),b=await f.publish('project'),d=await f.create();
+  const pick={view:'exhibition',ids:[b.id,d.id,a.id].join(',')};
+  for(const role of [null,'author','reader','mod']){
+   const r=await f.call(role,pick);
+   assert.equal(r.status,200);
+   assert.deepEqual(r.body.items.map(m=>m.id),[b.id,a.id]);
+   for(const m of r.body.items)for(const field of ['items','user_id','feedback','correct','reports'])assert(!(field in m));
+  }
+  assert.equal((await f.call(null,{view:'portfolio'})).status,401);
+  assert.equal((await f.call('reader',{view:'portfolio'})).body.items.length,0);
+  assert.equal((await f.call('author',{view:'portfolio'})).body.items.length,2);
+  f.sql.prepare("UPDATE community_materials SET status='draft' WHERE id=?").run(b.id);
+  assert.deepEqual((await f.call(null,pick)).body.items.map(m=>m.id),[a.id]);
+  for(const ids of ['',a.id+','+a.id,'invalid',Array.from({length:9},()=>crypto.randomUUID()).join(',')])
+   assert.equal((await f.call(null,{view:'exhibition',ids})).status,400);
+ }finally{f.sql.close()}
+});

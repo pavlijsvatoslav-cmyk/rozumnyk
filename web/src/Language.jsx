@@ -30,7 +30,80 @@ const courses=`Українська мова|Ukrainian|Learn how words, sentence
 Підприємництво та фінансова грамотність|Entrepreneurship and financial literacy|Explore budgeting, planning and economic decisions.
 Правознавство|Law|Discover legal concepts, rights and responsibilities.
 Захист України|Defence of Ukraine|Explore civic responsibility, resilience and safety.`.split('\n').map(s=>s.split('|'));
-const phrases=new Map(`Теми й приклади →|Topics and examples →
+const phrases=new Map(`Пройди першу тему|Complete your first topic
+Дай всі правильні відповіді в одному тесті|Get every answer right on one quiz
+Пройди теми з трьох предметів|Complete topics in three subjects
+Пройди 10 тем|Complete 10 topics
+Пройди 25 тем|Complete 25 topics
+Пройди 50 тем|Complete 50 topics
+Моє портфоліо|My portfolio
+Моє портфоліо й сертифікати →|My portfolio and certificates →
+Виставка робіт|Exhibition
+Вибір спільноти|Community picks
+Вибір спільноти →|Community picks →
+МАЙСТЕРНЯ ЗНАНЬ|KNOWLEDGE WORKSHOP
+Завантажуємо роботи…|Loading projects…
+Щоб обрати свої опубліковані роботи,|To select your published work,
+увійди в Майстерню →|sign in to the workshop →
+Виставка потребує з’єднання. Не вдалося завантажити роботи.|An internet connection is required to load the exhibition.
+Повторити|Try again
+Без оцінок|No ratings
+Текст|Text
+Тест|Quiz
+Презентація|Presentation
+Проєкт|Project
+Добірка опублікованих матеріалів. Відкрий назву роботи, щоб переглянути її повністю.|A selection of published work. Choose a title to see the full project.
+До 12 робіт із найвищою середньою оцінкою читачів. За однакових оцінок вище буде робота з більшою кількістю голосів.|Up to 12 top-rated projects. Ties are ranked by number of votes.
+Бібліотека →|Library →
+Створити свою виставку →|Create an exhibition →
+У цій добірці вже немає доступних робіт.|These projects are no longer available.
+Тут з’являться опубліковані роботи, які отримають перші оцінки.|Published projects will appear here after their first ratings.
+Деякі роботи вже недоступні.|Some projects are no longer available.
+Роботи на виставці|Exhibits
+Формат роботи|Project format
+Усі формати|All formats
+Посилання скопійовано.|Link copied.
+Виділи й скопіюй посилання вручну.|Select the link and copy it manually.
+Моя виставка|My exhibition
+Моя виставка ↓|My exhibition ↓
+Тут з’являться твої роботи після публікації в Майстерні.|Your projects will appear here after publication in the workshop.
+Створити матеріал →|Create a project →
+Обери до 8 опублікованих робіт з усіх класів. Збережи посилання, щоб відкрити цю добірку знову.|Select up to eight published projects across all grades. Save the link to revisit your collection.
+Порядок показу ·|Exhibition order ·
+За посиланням видно лише відкриті роботи та їхніх авторів. Поступ, сертифікати й нотатки залишаються приватними.|Only published projects and their authors appear in the shared exhibition. Your progress, certificates and notes stay private.
+Посилання на виставку|Exhibition link
+Копіювати посилання|Copy link
+Переглянути ↗|Preview ↗
+Перший крок|First step
+Пройдено першу тему|Complete your first topic
+Точно в ціль|Right on target
+Усі відповіді в одному тесті правильні|Get every answer right on one quiz
+Широкий кругозір|Broad horizons
+Пройдено теми з трьох предметів|Complete topics in three subjects
+Нові вершини|New heights
+Пройдено 10 тем|Complete 10 topics
+Сила практики|Practice pays off
+Пройдено 25 тем|Complete 25 topics
+Зірка знань|Learning star
+Пройдено 50 тем|Complete 50 topics
+Неповне посилання на виставку|Incomplete exhibition link
+КЛАС · НА ЦЬОМУ ПРИСТРОЇ|· ON THIS DEVICE
+Пройдено тем|Topics completed
+Предметів|Subjects
+Відзнак|Awards
+Мій сертифікат|My certificate
+Обрати предмет|Choose a subject
+Мої відзнаки|My awards
+Мій поступ →|My progress →
+Відкрити сертифікат →|View certificate →
+Пройди тест наприкінці першої теми, щоб отримати свій перший сертифікат.|Pass a lesson quiz to earn your first certificate.
+Пам’ятна відзнака за поступ у цьому браузері. Вона не є офіційним документом.|A Ukrainian keepsake based on progress in this browser. It is not an official qualification.
+Ім’я або псевдонім (необов’язково)|Name or nickname (optional)
+Тільки для цієї копії|For this copy only
+Завантажити PNG|Download PNG
+Друк або PDF|Print or save PDF
+Не вдалося завантажити зображення. Спробуй зберегти PDF через друк.|Download failed. Try saving as PDF using Print.
+Теми й приклади →|Topics and examples →
 Мова, мовлення і спілкування|Language, speech and communication
 Художній твір і його автор|A literary work and its author
 Книжка і читацька пригода|Books and reading adventures
