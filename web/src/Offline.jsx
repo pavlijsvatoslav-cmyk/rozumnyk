@@ -18,6 +18,7 @@ export function useOnline(){
  return online;
 }
 const address=(g,s)=>'/data/subjects/'+g+'/'+s+'.json';
+export {keys as savedPaths};
 async function keys(){
  const cache=await caches.open(bookCache);
  return (await cache.keys()).map(r=>new URL(r.url).pathname);

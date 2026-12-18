@@ -30,7 +30,37 @@ const courses=`Українська мова|Ukrainian|Learn how words, sentence
 Підприємництво та фінансова грамотність|Entrepreneurship and financial literacy|Explore budgeting, planning and economic decisions.
 Правознавство|Law|Discover legal concepts, rights and responsibilities.
 Захист України|Defence of Ukraine|Explore civic responsibility, resilience and safety.`.split('\n').map(s=>s.split('|'));
-const phrases=new Map(`Пройди першу тему|Complete your first topic
+const phrases=new Map(`Пошук тем|Topic search
+Очистити пошук|Clear search
+Де шукати|Search scope
+Усі класи (5–11)|Grades 5–11
+Для пошуку тем введи щонайменше дві літери.|Type at least two letters to search topics.
+Введи назву теми чи предмета. Пошук охопить усі класи.|Enter a topic or subject to search all grades.
+Без інтернету пошук охоплює лише збережені предмети.|Offline search only covers saved subjects.
+Не вдалося завантажити теми для класів|Could not load topics for grades
+Спробувати ще раз|Retry
+Знайдено тем ·|Matching topics ·
+Фільтр за предметом|Filter by subject
+Фільтр за класом|Filter by grade
+Доступність тем|Topic availability
+Усі теми|All topics
+Можна почати|Ready to start
+Пройдені|Completed
+Закриті|Locked
+Скинути фільтри|Reset filters
+Усі класи|All grades
+За цими фільтрами тем немає.|No topics match these filters.
+Збігів не знайдено.|No matches found.
+Спробуй коротший запит.|Try a shorter search.
+Шукати в усіх класах →|Search all grades →
+Закрито · до карти тем →|Locked · View map →
+Дроби|Fractions
+Складне речення|Complex sentences
+Енергія|Energy
+Клітина|Cells
+✓ Повторити →|✓ Review →
+Відкрити урок →|Open lesson →
+Пройди першу тему|Complete your first topic
 Дай всі правильні відповіді в одному тесті|Get every answer right on one quiz
 Пройди теми з трьох предметів|Complete topics in three subjects
 Пройди 10 тем|Complete 10 topics

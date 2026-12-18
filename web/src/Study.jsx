@@ -35,25 +35,24 @@ export function LessonTools({grade,slug,lessonId,lesson,subject}){
  </div>
 }
 
+const indexes=new Map();
+export function lessonIndex(grade){
+ if(!indexes.has(grade)){
+  const loading=fetch('/data/search-'+grade+'.json')
+   .then(r=>{if(!r.ok)throw Error();return r.json()})
+   .then(index=>{if(!index||!Array.isArray(index['ukr-mova']))throw Error();return index})
+   .catch(error=>{indexes.delete(grade);throw error});
+  indexes.set(grade,loading);
+ }
+ return indexes.get(grade);
+}
 export function useIndex(grade){
  const [index,set]=useState(null);
- useEffect(()=>{let live=true;fetch('/data/search-'+grade+'.json').then(r=>r.json()).then(v=>{if(live)set(v)}).catch(()=>{if(live)set(false)});return()=>{live=false}},[grade]);
+ useEffect(()=>{let live=true;lessonIndex(grade).then(v=>{if(live)set(v)}).catch(()=>{if(live)set(false)});return()=>{live=false}},[grade]);
  return index
 }
 export function accessible(progress,grade,s,i,row){return i===1||row[1]||progress[topicKey(grade,s,i)]?.passed||progress[topicKey(grade,s,i-1)]?.passed}
 
-const norm=s=>s.toLocaleLowerCase('uk').replace(/[’'ʼ]/g,'').trim();
-export function FindLessons({grade,subjects,query}){
- const index=useIndex(grade),[count,show]=useState(8);
- useEffect(()=>show(8),[query]);
- if(norm(query).length<2)return null;
- if(!index)return <p role="status">{index===false?'Пошук тем недоступний. Онови сторінку.':'Шукаю теми…'}</p>;
- const progress=readProgress(),rows=[];
- for(const s of subjects)index[s.slug]?.forEach((row,i)=>{
- if(norm(row[0]).includes(norm(query)))rows.push({s,i:i+1,row,open:accessible(progress,grade,s.slug,i+1,row)})
- });
- return <div className="rz rz-results"><h3>Теми · {rows.length}</h3>{rows.slice(0,count).map(({s,i,row,open})=><a key={s.slug+i} href={open?url(grade,s.slug,i):pageUrl('/subject/'+s.slug,grade)}><small>{s.name} · {open?'Відкрити':'Спершу пройди тему '+(i-1)}</small><br/>{row[0]}</a>)}{rows.length>count&&<button onClick={()=>show(count+12)}>Показати ще</button>}</div>
-}
 export function StudyMenu({grade}){
  return <div className="rz rz-links">{[['/daily-practice','01','Завдання дня','Три короткі вправи'],['/laboratories','02','Лабораторія','Досліди зі зміною умов'],['/missions','03','Місії','Від задуму до проєкту']].map(([p,n,name,tip])=><a key={p} href={pageUrl(p,grade)}><small>{n} / {grade} КЛАС</small><h3>{name} ↗</h3>{tip}</a>)}</div>
 }

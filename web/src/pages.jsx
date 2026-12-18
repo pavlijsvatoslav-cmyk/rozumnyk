@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { CareersPage } from "./careers.jsx";
 import { NmtPage } from "./nmt.jsx";
-import {englishTitle} from './Language.jsx';
+import Finder from './Finder.jsx';
 import NextLessons from './NextLessons.jsx';
 import {SaveSubject} from './Offline.jsx';
-import {StudyMenu,FindLessons,LessonTools,Dashboard} from './Study.jsx';
+import {StudyMenu,LessonTools,Dashboard} from './Study.jsx';
 import {TopicMap} from './Explore.jsx';
 import Practice from './Practice.jsx';
 import QuizCard from "./quiz.jsx";
@@ -16,13 +16,11 @@ import Seasons from "./Seasons.jsx";
 import { MISTAKES_KEY, pageUrl, PROGRESS_KEY, readMistakes, readNotes, readProgress, topicKey } from "./state.js";
 
 
-export function HomePage({ grade, catalog, progressTick }) {
+export function HomePage({ grade, catalog, progressTick, english }) {
   const subjects = catalog[String(grade)] || [];
-  const [query, setQuery] = useState("");
   const progress = readProgress();
   const completed = Object.entries(progress).filter(([key, item]) => key.startsWith(grade + ":") && item && item.passed).length;
   const total = subjects.reduce((sum, subject) => sum + subject.lesson_count, 0);
-  const visibleSubjects = subjects.filter((item) => [item.name,englishTitle(item.name)].some(name=>name.toLocaleLowerCase("uk").includes(query.trim().toLocaleLowerCase("uk"))));
   return <>
     <Seasons>
       <div className="hero-copy"><p className="eyebrow">ТВОЄ НАВЧАННЯ · ТВОЄ ВІДКРИТТЯ</p><h1>Зрозуміло.<br/><em>Крок за кроком.</em></h1><p className="hero-intro">Предмети, теми, приклади й тести для учнів 5–11 класів. Обирай напрям і вчися у своєму темпі.</p><div className="hero-actions"><a className="button button-primary" href="#subjects">Почати навчання <span>↓</span></a>{grade === 11 && <a className="button button-outline" href={pageUrl("/nmt/simulation", grade)}>Тренувальний НМТ ↗</a>}</div><div className="hero-stats"><div><strong>{subjects.length}</strong><span>предметів у {grade} класі</span></div><div><strong>{total.toLocaleString("uk")}</strong><span>тем для відкриття</span></div><div><strong>{completed}</strong><span>вже пройдено</span></div></div></div>
@@ -30,7 +28,7 @@ export function HomePage({ grade, catalog, progressTick }) {
     {grade === 11 && <NmtBanner grade={grade} subjects={subjects}/>}
     <NextLessons grade={grade} subjects={subjects}/><StudyMenu grade={grade}/>
     <section className="facts-section"><div className="section-heading"><div><p className="eyebrow">НЕОЧІКУВАНО, АЛЕ ПРАВДА</p><h2>Світ цікавіший, ніж здається</h2></div><p>Факти, після яких хочеться запитати: «А чому так?»</p></div><div className="facts-grid"><Fact icon="☀️" tag="КОСМОС" title="Світло теж має час у дорозі" text="Промінь від Сонця летить до Землі приблизно 8 хвилин. Ми бачимо Сонце таким, яким воно було кілька хвилин тому."/><Fact icon="🌊" tag="ОКЕАН" title="Морська сіль — величезний запас" text="Якби сіль з океанів рівномірно розсипати по суші, утворився б шар завтовшки з десятки поверхів."/><Fact icon="📜" tag="ІСТОРІЯ" title="Документ Пилипа Орлика мав дві версії" text="У 1710 році уклали документ із 16 статей. Він мав українську й латинську версії та з’явився в еміграції."/></div></section>
-    <section id="subjects" className="subjects-section"><div className="section-heading"><div><p className="eyebrow">ОБИРАЙ, ЩО ЦІКАВО</p><h2>Предмети · {grade} клас</h2></div><p>{subjects.length} напрямів навчання</p></div><label className="search-box"><span aria-hidden="true">⌕</span><input value={query} onChange={(event)=>setQuery(event.target.value)} placeholder="Знайти предмет або тему…" aria-label="Пошук предмета або теми"/></label><FindLessons grade={grade} subjects={subjects} query={query}/><div className="subject-grid">{visibleSubjects.map((subject,index)=>{const count=Object.entries(progress).filter(([key,item])=>key.startsWith(grade+":"+subject.slug+":")&&item&&item.passed).length;return <a className="subject-card" style={{"--card-index":index}} key={subject.slug} href={pageUrl("/subject/"+subject.slug,grade)}><div className="subject-card-top"><span className="subject-icon">{subject.icon}</span><span className="card-arrow">↗</span></div><p className="subject-area">{subject.area||"НАВЧАЛЬНИЙ ПРЕДМЕТ"}</p><h3>{subject.name}</h3><p className="subject-description">{subject.description}</p>{grade===11&&subject.nmt_role&&<span className="nmt-tag">НМТ · {subject.nmt_role}</span>}<div className="subject-meta"><span>{subject.lesson_count.toLocaleString("uk")} тем</span><span>{count} / {subject.lesson_count.toLocaleString("uk")}</span></div></a>;})}{!visibleSubjects.length&&query.trim().length<2&&<p className="empty-state">Не знайшли предмета з такою назвою.</p>}</div></section>
+    <section id="subjects" className="subjects-section"><Finder {...{grade,catalog,progress,english}}>{visibleSubjects=><div className="subject-grid">{visibleSubjects.map((subject,index)=>{const count=Object.entries(progress).filter(([key,item])=>key.startsWith(grade+":"+subject.slug+":")&&item&&item.passed).length;return <a className="subject-card" style={{"--card-index":index}} key={subject.slug} href={pageUrl("/subject/"+subject.slug,grade)}><div className="subject-card-top"><span className="subject-icon">{subject.icon}</span><span className="card-arrow">↗</span></div><p className="subject-area">{subject.area||"НАВЧАЛЬНИЙ ПРЕДМЕТ"}</p><h3>{subject.name}</h3><p className="subject-description">{subject.description}</p>{grade===11&&subject.nmt_role&&<span className="nmt-tag">НМТ · {subject.nmt_role}</span>}<div className="subject-meta"><span>{subject.lesson_count.toLocaleString("uk")} тем</span><span>{count} / {subject.lesson_count.toLocaleString("uk")}</span></div></a>;})}</div>}</Finder></section>
     <section className="discover-row"><a href={pageUrl("/career-guide",grade)}><span>✦</span><div><small>ПРОФОРІЄНТАЦІЯ</small><strong>Знайди напрям, який відгукується</strong></div><b>→</b></a><a href={pageUrl("/progress",grade)}><span>↗</span><div><small>ТВОЇ ДОСЯГНЕННЯ</small><strong>Подивись, скільки вже пройдено</strong></div><b>→</b></a></section>
   </>;
 }
