@@ -4,6 +4,7 @@ const {chromium}=require(require.resolve('playwright',{paths:[process.cwd(),path
 const http=require('node:http'),root=path.resolve('dist');
 const server=http.createServer((req,res)=>{
  const url=new URL(req.url,'http://127.0.0.1');
+ if(url.pathname==='/index.html'){res.writeHead(308,{Location:'/'});return res.end()}
  if(url.pathname.startsWith('/api/')){res.setHeader('Content-Type','application/json');return res.end('{"authenticated":false,"available":false}')}
  const f=path.join(root,path.extname(url.pathname)?url.pathname:'index.html');
  if(!f.startsWith(root+path.sep)||!fs.existsSync(f)){res.writeHead(404);return res.end()}
@@ -32,6 +33,7 @@ const server=http.createServer((req,res)=>{
  await first.waitFor();
  assert.equal(await cards.count(),3);
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+ assert.equal(await page.evaluate(async()=> (await caches.match('/index.html')).redirected),false);
  await capture('spring');
  await page.locator('.next-lessons').screenshot({path:process.argv.includes('--screens')?'../road.png':undefined});
  await fit();

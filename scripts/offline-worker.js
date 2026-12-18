@@ -4,7 +4,8 @@ const core=new Set([...base,...ASSETS]);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(SHELL);
  for(let i=0;i<ASSETS.length;i+=6)await cache.addAll(ASSETS.slice(i,i+6));
- const fresh=await fetch('/index.html',{cache:'reload'});
+ // Pages redirects /index.html to /. Redirected responses cannot serve offline navigations.
+ const fresh=await fetch('/',{cache:'reload',redirect:'error'});
  const html=await fresh.clone().text();
  if(!fresh.ok||!ASSETS.some(k=>k.startsWith('/assets/index-')&&k.endsWith('.js')&&html.includes(k)))throw Error('Shell version mismatch');
  await cache.put('/index.html',fresh);
