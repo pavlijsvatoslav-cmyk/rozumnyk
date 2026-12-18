@@ -6,6 +6,7 @@ served by Cloudflare Pages and does not need a Flask server.
 from __future__ import annotations
 
 import json
+import re
 import ast
 from pathlib import Path
 
@@ -72,7 +73,43 @@ def read_career_content():
     return values
 
 
+def example_library():
+    library = {}
+    for slug in ("algebra", "geometry", "physics", "chemistry"):
+        path = ROOT / "course_materials" / f"examples_{slug}.json"
+        index = library[slug] = {}
+        for titles, example in json.loads(path.read_text(encoding="utf-8")):
+            if len(example) not in (4, 5) or not all(example):
+                raise ValueError(f"Invalid example in {path}: {titles}")
+            for title in titles:
+                index.setdefault(title, []).append(example)
+    return library
+
+
+def add_examples(slug, lessons, library):
+    # Match the curriculum title, never the lesson number or a loose keyword.
+    used = {}
+    for lesson in lessons:
+        title = re.sub(r"^(?:Тема \d+\.|\d+\.\d+|Додаткова тема\.)\s*", "", lesson["title"]).split(" — ")[0]
+        examples = library[slug].get(title)
+        if not examples:
+            continue
+        # Alternate the lead example in consecutive theory/practice lessons.
+        start = used.get(title, 0) % len(examples)
+        used[title] = start + 1
+        examples = examples[start:] + examples[:start]
+        lesson["worked"] = examples
+        lesson["topic_heading"] = title
+        # Plain copy for the existing reading cards, printout and offline export.
+        question, working, why, result = examples[0][:4]
+        if not lesson.get("example", "").startswith(("Розглянь тему «", "Тема: «", "Розглянь ситуацію з теми «")):
+            lesson["original_example"] = lesson.get("example")
+        plain = " ".join([question, working + ".", why, result])
+        lesson["example"] = re.sub(r"\[([^/\]]+)/([^\]]+)\]", r"(\1)/(\2)", plain).replace("√{", "√(").replace("}", ")")
+
+
 def main_export():
+    library = example_library()
     apply_grade9_books(curriculum.GRADES, curriculum.rich_lesson)
     apply_grade9_more(curriculum.GRADES, curriculum.rich_lesson)
     curriculum.add_control_works()
@@ -96,6 +133,8 @@ def main_export():
             elif grade in (6, 7, 8, 9):
                 subject = {**subject, "lessons": [*subject["lessons"], *illustrated_lessons(slug, grade)]}
             subject = {**subject, "lessons": revise(grade, slug, subject["lessons"])}
+            if slug in library:
+                add_examples(slug, subject["lessons"], library)
             search_index.setdefault(grade_key, {})[slug] = [
                 [l["title"], bool(l.get("collection_start"))] for l in subject["lessons"]
             ]

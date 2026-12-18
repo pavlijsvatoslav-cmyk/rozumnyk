@@ -1,0 +1,32 @@
+.lesson-theory:has(.wb){min-width:0;grid-template-columns:minmax(0,1fr)}
+.wb{--ink:#83ebcb;--rule:#32455f;min-width:0;background:#0f1c30;color:#f3f6ff;border:1px solid var(--rule);border-radius:18px;overflow-wrap:anywhere;line-height:1.58}
+.wb h2{display:flex;gap:11px;align-items:center;padding:16px 22px;color:var(--ink);font-size:17px;margin:0;border-bottom:1px solid var(--rule)}
+.wb h2 svg{width:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round}
+.wb-problem,.wb details>p{padding:20px 24px}
+.wb h3{font-size:clamp(18px,1.5vw,22px);line-height:1.45;letter-spacing:0;margin:0 0 14px}
+.wb p{font-size:17px;color:#d0dcef;margin:12px 0 18px}
+.wb-problem>svg{display:block;width:min(100%,340px);background:radial-gradient(circle,#304761 .8px,transparent .95px) center/17px 17px;margin:12px auto 20px}
+.wb-problem path{stroke:#a9c5fa;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.wb-problem path.wb-accent{stroke:var(--ink);stroke-width:2.6}
+.wb-problem circle{fill:var(--ink)}
+.wb-problem text{fill:white;font:600 15px system-ui;paint-order:stroke;stroke:#0f1c30;stroke-width:4px}
+.wb-line{padding:8px 0 6px;border-left:3px solid #bcabff;padding-left:16px}
+.wb-line>span{font:700 14px/1.45 system-ui;color:#cdbfff}
+.wb-math{color:#fff;font:500 clamp(20px,1.7vw,24px)/1.6 "Cambria Math",Cambria,"Times New Roman",serif;letter-spacing:.01em;margin-top:5px;white-space:normal;word-break:normal}
+.wb-math math{font-size:1em;color:inherit;vertical-align:baseline;margin:3px 2px}
+.wb-final{border-color:var(--ink);background:#75e3c00a}
+.wb-final>span,.wb-final .wb-math{color:var(--ink)}
+.wb details{border-top:1px solid var(--rule)}
+.wb summary,.wb-guide summary{cursor:pointer;padding:16px 22px;color:#cfbfff;font-size:16px;font-weight:700}
+.wb summary:hover,.wb-guide summary:hover{color:#fff}
+.wb details .wb-problem{padding-top:0}
+.wb details h3{display:none}
+.wb details>p{margin:0;padding-top:0}
+.wb-guide{border:1px solid var(--line);border-radius:15px}
+.wb-guide ul{margin:0 24px 20px}
+@media(max-width:560px){
+ .wb-problem,.wb details>p{padding:16px}
+ .wb summary,.wb-guide summary,.wb h2{padding:14px 16px}
+ .wb-line{padding-left:10px}
+ .wb p{font-size:16px}
+}
