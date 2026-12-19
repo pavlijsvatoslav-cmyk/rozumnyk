@@ -1,3 +1,4 @@
+import NmtPractice from './NmtPractice.jsx';
 import Explain from "./Explain.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { pageUrl } from "./state.js";
@@ -21,9 +22,11 @@ export function NmtPage({grade,catalog}) {
     setLoading(true);setError("");
     try {
       const list=await Promise.all(CORE.concat(optional).map(async slug=>{
-        const response=await fetch("/data/subjects/11/"+encodeURIComponent(slug)+".json?v=review1");
+        const response=await fetch("/data/subjects/11/"+encodeURIComponent(slug)+".json?v=review2");
         if(!response.ok)throw new Error("Не вдалося завантажити теми обраного предмета.");
-        return response.json();
+        const subject=await response.json();
+        if(subject.quiz_version!=='review2')throw Error('Під’єднайся до мережі й онови збережені предмети перед тренуванням.');
+        return subject;
       }));
       const picked=[];
       list.forEach(subject=>{
@@ -45,7 +48,7 @@ export function NmtPage({grade,catalog}) {
     finally {setLoading(false);}
   }
   if(grade!==11)return <section className="locked-card"><p className="eyebrow">ПІДГОТОВКА ДО НМТ</p><h1>Тренувальний варіант доступний у 11 класі</h1><p>Перейди до 11 класу, щоб відкрити симулятор.</p><a className="button button-primary" href={pageUrl("/",11)}>Перейти до 11 класу →</a></section>;
-  return <section className="page-wrap nmt-page"><nav className="crumb"><a href={pageUrl("/",grade)}>Предмети</a><span> / </span><span>Тренувальний НМТ</span></nav>{!started?<><header className="nmt-hero"><p className="eyebrow">ТРЕНУВАЛЬНИЙ ІСПИТ · 11 КЛАС</p><h1>Спробуй формат НМТ у своєму темпі</h1><p>Навчальний варіант бере запитання з тем 11 класу. Це тренування, а не офіційний демонстраційний тест.</p></header><div className="nmt-subject-pick"><div className="rz"><div className="rz-actions"><button aria-pressed={!fullMode} onClick={()=>setFullMode(false)}>Короткий</button><button aria-pressed={fullMode} onClick={()=>setFullMode(true)}>Два етапи</button></div><p>{fullMode?'Спершу українська мова й математика, після перерви — історія України та вибраний предмет. На кожен етап є 120 хвилин.':'20 запитань, до 120 хвилин.'} Завдання з одним варіантом відповіді. <a href="https://testportal.gov.ua/skladnyky-nmt-2026/">Структура НМТ 2026</a></p></div><h2>Обери четвертий предмет</h2><p>Українська мова, математика та історія України вже входять до тренувального набору.</p><label><span>Предмет на вибір</span><select value={optional} onChange={event=>setOptional(event.target.value)}><option value="">Обери предмет…</option>{electives.map(subject=><option value={subject.slug} key={subject.slug}>{subject.name}</option>)}</select></label><button className="button button-primary" disabled={!optional||loading} onClick={start}>{loading?"Готуємо запитання…":fullMode?"Почати · 2 × 120 хв →":"Почати тренування · 120 хв →"}</button>{error&&<p className="quiz-error" role="alert">{error}</p>}</div></>:<NmtQuiz fullMode={fullMode} questions={questions} onRestart={()=>{setStarted(false);setQuestions([]);}}/>}</section>;
+  return <section className="page-wrap nmt-page"><nav className="crumb"><a href={pageUrl("/",grade)}>Предмети</a><span> / </span><span>Тренувальний НМТ</span></nav>{!started?<><header className="nmt-hero"><p className="eyebrow">ТРЕНУВАЛЬНИЙ ІСПИТ · 11 КЛАС</p><h1>Спробуй формат НМТ у своєму темпі</h1><p>Навчальний варіант бере запитання з тем 11 класу. Це тренування, а не офіційний демонстраційний тест.</p></header><div className="nmt-subject-pick"><div className="rz"><div className="rz-actions"><button aria-pressed={!fullMode} onClick={()=>setFullMode(false)}>Короткий</button><button aria-pressed={fullMode} onClick={()=>setFullMode(true)}>Два етапи</button></div><p>{fullMode?'Спершу українська мова й математика, після перерви — історія України та вибраний предмет. На кожен етап є 120 хвилин.':'20 запитань, до 120 хвилин.'} Завдання з одним варіантом відповіді. <a href="https://testportal.gov.ua/skladnyky-nmt-2026/">Структура НМТ 2026</a></p></div><h2>Обери четвертий предмет</h2><p>Українська мова, математика та історія України вже входять до тренувального набору.</p><label><span>Предмет на вибір</span><select value={optional} onChange={event=>setOptional(event.target.value)}><option value="">Обери предмет…</option>{electives.map(subject=><option value={subject.slug} key={subject.slug}>{subject.name}</option>)}</select></label><button className="button button-primary" disabled={!optional||loading} onClick={start}>{loading?"Готуємо запитання…":fullMode?"Почати · 2 × 120 хв →":"Почати тренування · 120 хв →"}</button>{error&&<p className="quiz-error" role="alert">{error}</p>}</div><NmtPractice/></>:<NmtQuiz fullMode={fullMode} questions={questions} onRestart={()=>{setStarted(false);setQuestions([]);}}/>}</section>;
 }
 
 function NmtQuiz({questions,fullMode,onRestart}) {

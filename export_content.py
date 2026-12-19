@@ -148,6 +148,7 @@ def main_export():
                             "steps": [p["caption"] for p in lesson.get("illustration", [])],
                         }
             public_subject = json_ready(subject)
+            public_subject["quiz_version"] = "review2"
             catalog[grade_key].append({
                 "slug": slug,
                 "name": subject["name"],

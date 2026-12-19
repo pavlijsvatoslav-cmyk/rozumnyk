@@ -239,3 +239,17 @@ test('motion metadata survives review without sharing answer keys',async()=>{
   }
  }finally{f.sql.close()}
 });
+
+import {hasContact,screenPublic} from '../shared/private-fields.js';
+test('Contact warning also covers captions and options and filters public copies',()=>{
+ for(const sample of ['учень ＠ example 。 org','editor\u200B@example. org','+38 (000) 000–00–00','t.me/example_demo','Телеграм: @example_demo','Виконав: Тестовий Учень']){
+  assert.equal(hasContact({items:[{imageAlt:sample}]}),true);
+  assert.equal(hasContact({items:[{options:[sample]}]}),true);
+  const result=screenPublic({items:[{body:'Початок. '+sample+' Кінець.'}]});
+  assert.match(result.items[0].body,/Початок.*приховано.*Кінець/);
+  assert.equal(hasContact(result),false);
+ }
+ const ok={title:'Площа 2 × 3 = 6',items:[{body:'У парку 120 дерев. Масштаб 1 : 25 000. Символ @.'}]};
+ assert.equal(hasContact(ok),false);
+ assert.deepEqual(screenPublic(ok),ok);
+});

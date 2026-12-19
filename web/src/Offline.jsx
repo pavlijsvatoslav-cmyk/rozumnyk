@@ -37,7 +37,7 @@ export function SaveSubject({grade,slug,onChange}){
    }else{
     if(!('serviceWorker' in navigator))throw Error();
     const idx='/data/search-'+grade+'.json';
-    const [book,search]=await Promise.all([path+'?v=review1',idx].map(u=>fetch(u,{cache:'reload'})));
+    const [book,search]=await Promise.all([path+'?v=review2',idx].map(u=>fetch(u,{cache:'reload'})));
     if(!book.ok||!search.ok)throw Error();
     const [data,index]=await Promise.all([book.clone().json(),search.clone().json()]);
     if(data.slug!==slug||!data.lessons?.length||!index[slug])throw Error();

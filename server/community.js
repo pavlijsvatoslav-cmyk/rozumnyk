@@ -1,3 +1,4 @@
+import {hasContact,screenPublic} from '../shared/private-fields.js';
 import {json,readBody,session} from './tutor.js';
 import {materialLanguageIssue,hasForbiddenLanguage,languageMessage} from '../shared/community-language.js';
 import {workshop} from './workshop.js';
@@ -6,14 +7,7 @@ const kinds=['quiz','project','presentation','text'];
 const text=(v,max,min=0)=>typeof v==='string'&&v.trim().length>=min&&v.trim().length<=max?v.trim():null;
 const uid=v=>typeof v==='string'&&/^[a-f0-9-]{36}$/.test(v);
 const fail=(message,status=400)=>json({error:message},status);
-const contactPattern=/(?:[\w.+-]+\s*@\s*[\w.-]+\.[a-zA-Z]{2,}|(?:^|[^\d])(?:\+?38[\s()-]*)?0(?:[\s()-]*\d){9}(?!\d)|(?:[Пп]ідготува(?:в|ла)|[Вв]икона(?:в|ла))\s*(?:роботу)?\s*[:–—-]?\s*[А-ЯІЇЄҐ][а-яіїєґ'’]+\s+[А-ЯІЇЄҐ][а-яіїєґ'’]+)/u;
-export function hasContact(value){
- const fields=[value.author,value.title,value.summary,value.subject,...value.items.flatMap(x=>[x.title,x.body,x.question,x.explanation,x.imageAlt,...(x.options||[])])];
- return fields.some(s=>typeof s==='string'&&contactPattern.test(s));
-}
-function screenPublic(data){
- return JSON.parse(JSON.stringify(data,(field,value)=>field!=='id'&&field!=='imageId'&&typeof value==='string'&&contactPattern.test(value)?value.replace(new RegExp(contactPattern,'gu'),'[приватні дані приховано]'):value));
-}
+export {hasContact};
 export function validateMaterial(value,strict=false){
  if(!value||!kinds.includes(value.kind))return null;
  const out={kind:value.kind,title:text(value.title,120,1),summary:text(value.summary,500,strict?15:0),subject:text(value.subject,60,1),author:text(value.author,40,2),grade:value.grade};

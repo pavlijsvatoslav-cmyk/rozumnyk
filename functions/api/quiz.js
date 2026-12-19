@@ -48,7 +48,7 @@ export async function onRequestPost({ request }) {
     return respond({ error: "Не вдалося прочитати відповіді." }, 400);
   }
 
-  if(body?.version!=="review1")return respond({error:"Тести оновилися. Онови сторінку, щоб відкрити нові запитання."},409);
+  if(body?.version!=="review2")return respond({error:"Тести оновилися. Онови сторінку, щоб відкрити нові запитання."},409);
   const grade = Number(body?.grade);
   const items = body?.items;
   if (!Number.isInteger(grade) || grade < 5 || grade > 11 ||

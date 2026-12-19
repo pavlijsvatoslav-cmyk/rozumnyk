@@ -1,0 +1,24 @@
+.lesson-theory:has(.ll){min-width:0;grid-template-columns:minmax(0,1fr)}
+.ll{min-width:0;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:clamp(16px,3vw,24px);border:1px solid #335271;border-radius:18px;background:linear-gradient(130deg,#172342,#0e2c36);overflow-wrap:anywhere;color:#edf5ff}
+.ll h2{font-size:clamp(20px,2vw,26px);margin:0;color:#f3f6ff}
+.ll-choices,.ll-flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ll-choices button{min-height:44px;padding:9px 14px;line-height:1.35;font-family:inherit;font-size:16px;font-weight:600;color:#e1dcff;background:#1b2946;cursor:pointer;border:1px solid #827fb4;border-radius:12px}
+.ll-choices button:hover{border-color:#aff9e6}
+.ll-choices button[aria-pressed=true]{color:#082233;background:#8aebd5;border-color:#8aebd5}
+.ll :focus-visible{outline:3px solid #ffda8c;outline-offset:3px}
+.ll-figure{display:grid;align-content:center;min-height:112px;padding:14px;background:#09172e;border-radius:14px;text-align:center}
+.ll svg{width:100%;max-width:400px;display:block;margin:auto}
+.ll svg text{fill:#ecf5ff;font:600 13px system-ui}
+.ll-active>*:first-child{stroke:#ffe493;stroke-width:3px}
+.ll-active{filter:drop-shadow(0 0 5px #ffe49385)}
+.ll strong{color:#96f6dc;font-size:clamp(18px,4cqi,22px)}
+.ll p{color:#d5e5f6;line-height:1.6;margin:6px 0 0;font-size:17px}
+.ll-flow{justify-content:center;color:#a2e9f9}
+.ll-flow b{background:#243655;color:#fff;border-radius:10px;padding:10px 14px}
+.ll-flow b:nth-child(3){background:#413569;color:#e5dcff}
+.ll-figure label{display:block;text-align:left;font-size:16px}
+.ll-figure label b{float:right;color:#ffe493}
+.ll input[type=range]{display:block;accent-color:#83efd9;height:38px;padding:0;width:100%;margin:10px 0 0;cursor:pointer}
+@container(max-width:480px){.ll-flow{flex-direction:column;gap:4px}.ll-flow span{line-height:1;transform:rotate(90deg)}.ll-figure{padding:12px 6px}.ll-choices button{flex:auto;padding:8px}}
+@media(prefers-reduced-motion:no-preference){.ll-figure>*{animation:ll-change .32s ease-out}.ll-choices button{transition:background .2s,color .2s}}
+@keyframes ll-change{from{transform:translateY(4px);opacity:.55}}

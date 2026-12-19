@@ -3,11 +3,11 @@ import Explain from "./Explain.jsx";
 import React, { useState } from "react";
 import { pageUrl, PROGRESS_KEY, readProgress, recordMistakes, topicKey } from "./state.js";
 
-async function checkAnswers(grade, items) {
+async function checkAnswers(grade, items, version="review2") {
   const response = await fetch("/api/quiz", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ grade, items, version: "review1" }),
+    body: JSON.stringify({ grade, items, version }),
   });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "Не вдалося перевірити відповіді.");
@@ -16,7 +16,7 @@ async function checkAnswers(grade, items) {
 
 export { checkAnswers };
 
-export default function QuizCard({ grade, slug, lessonId, questions }) {
+export default function QuizCard({ version, grade, slug, lessonId, questions }) {
   const online=useOnline();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState([]);
@@ -30,7 +30,7 @@ export default function QuizCard({ grade, slug, lessonId, questions }) {
     setSubmitting(true); setError("");
     const items = finalAnswers.map((choiceIndex, index) => ({ subjectSlug: slug, lessonId, questionIndex: index, choiceIndex: Number(choiceIndex) }));
     try {
-      const data = await checkAnswers(grade, items);
+      const data = await checkAnswers(grade, items, version);
       setResult(data);
       recordMistakes(grade, questions.map((questionData, questionIndex) => ({ subjectSlug: slug, lessonId, questionIndex, questionData })), data);
       if (data.passed) {

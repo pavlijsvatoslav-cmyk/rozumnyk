@@ -1,5 +1,37 @@
 """Review question choices before emitting the public lessons and private answer keys."""
 import unicodedata
+import json
+import re
+from pathlib import Path
+from random import Random
+
+UNITS = json.loads((Path(__file__).parent / "course_materials" / "interactive.json").read_text(encoding="utf-8"))
+INDEX = {(v["subject"], v["title"]): key for key, v in UNITS.items()}
+
+
+def teach(grade, slug, lesson, phase):
+    topic = re.sub(r"^(?:Тема \d+\.|\d+\.\d+)\s*", "", lesson["title"]).split(" — ")[0]
+    key = INDEX.get((slug, topic))
+    if not key or grade < 8 or phase >= 4:
+        return
+    unit = UNITS[key]
+    focus, example, task, solution = unit["cases"][phase]
+    lesson.update(interactive=key, topic_heading=topic, focus=focus)
+    # Keep the four previously authored grammar lessons, including their diagrams.
+    if not lesson.get("diagram"):
+        lesson.update(explain=unit["intro"], example=example, task=task, solution=solution,
+                      rule=unit["intro"], study_guide=[], curiosity="")
+    questions, feedback = [], []
+    bank = unit["questions"]
+    rng = Random(f"{grade}-{key}-{phase}")
+    for offset in range(6):
+        question, right, other, last, note = bank[(offset + phase*2) % len(bank)]
+        options = [right, other, last]
+        rng.shuffle(options)
+        questions.append(dict(question=question, options=options, answer=options.index(right)))
+        feedback.append(note)
+    lesson.update(control_work=questions, answer_explanations=feedback)
+
 
 def canonical(value):
     return " ".join(unicodedata.normalize("NFC", str(value)).split())
@@ -59,6 +91,7 @@ def revise(grade, slug, lessons):
                           answer_explanations=[why for *_,why in questions],curiosity="")
         if grade == 5 and slug=="ukr-mova" and i==0:
             lesson.update(diagram=["Марта просить","Данило відповідає"],example="Марта каже «Даниле, позич мені, будь ласка, олівець». Данило відповідає «Тримай!». Мета першої репліки — попросити про допомогу.",solution="«Олено, підкажи, будь ласка, номер вправи». Є адресат, ввічливе прохання і зрозуміла мета.")
+        teach(grade, slug, lesson, i)
         clean_questions(lesson)
         revised.append(lesson)
     return revised

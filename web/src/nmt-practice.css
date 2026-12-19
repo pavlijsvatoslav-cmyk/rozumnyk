@@ -1,0 +1,13 @@
+.np{margin:24px 0;min-width:0;padding:clamp(16px,3vw,28px);background:#12213a;border:1px solid #3b5073;border-radius:20px;color:#edf3ff;overflow-wrap:anywhere}
+.np summary{cursor:pointer;color:#c7b9ff;font-weight:800;font-size:21px}
+.np p{color:#c3d4ea;font-size:17px;line-height:1.55}
+.np [role=group]{display:flex;flex-wrap:wrap;gap:8px}
+.np [role=group] button{background:#172e51;border:1px solid #697fa1;padding:10px 14px;color:#e8efff;border-radius:10px;font:inherit;font-size:16px;min-height:44px;cursor:pointer}
+.np button[aria-pressed=true]{color:#132142;background:#9ae7d5}
+.np :focus-visible{outline:3px solid #ffcf82;outline-offset:3px}
+.np-row{padding:16px 0;border-top:1px solid #344b6c}
+.np-row label{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,34%);align-items:center;gap:12px;font-size:18px;line-height:1.55}
+.np-row :is(select,input,option){width:100%;min-width:0;color:#081326;background:#f6f8ff;padding:10px 12px;font-size:16px;border-radius:10px;min-height:46px;color-scheme:light}
+.np-row p{margin:10px 0 0}.np-ok b,.np [role=status]{color:#96eed2}.np-edit b{color:#ffcf87}
+.np [role=status]{display:inline-block;margin:10px}
+@media(max-width:760px){.np-row label{grid-template-columns:minmax(0,1fr)}.np [role=group] button{flex:auto}}

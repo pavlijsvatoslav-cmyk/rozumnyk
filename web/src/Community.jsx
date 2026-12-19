@@ -1,3 +1,4 @@
+import {hasContact} from '../../shared/private-fields.js';
 import React,{useEffect,useRef,useState} from 'react';
 import {motions,speeds} from '../../shared/motions.js';
 import {missionProject} from './missions.js';
@@ -122,7 +123,8 @@ function Editor({id,initialKind}){
  const [value,setValue]=useState({kind:startingKind,title:'',summary:'',subject:'Математика',grade:gradeFromUrl(),author:'',items:[blankItem(startingKind)],...mission}),[saved,setSaved]=useState(null),[ready,setReady]=useState(!id),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[dirty,setDirty]=useState(false),[consent,setConsent]=useState(false),[preview,setPreview]=useState(false);
  const busyRef=useRef(false);
  const [uploading,setUploading]=useState(false);
- const languageIssue=materialLanguageIssue(value);
+ const issue=materialLanguageIssue(value);
+ const languageIssue=issue?languageMessage(issue):hasContact(value)?'Прибери з роботи контакти або повне ім’я в підписі. Використай псевдонім.':'';
  const dragSource=useRef(null);
  const [auto,setAuto]=useState(false);
  useEffect(()=>{
@@ -143,7 +145,7 @@ function Editor({id,initialKind}){
  }
  function itemChange(index,patch){change({items:value.items.map((x,i)=>i===index?{...x,...patch}:x)});}
  async function save(submit=false){
-  if(languageIssue){setError(languageMessage(languageIssue));return;}
+  if(languageIssue){setError(languageIssue);return;}
   if(busyRef.current||uploading)return;busyRef.current=true;setBusy(true);setError('');setNotice('');
   try{
    let stored=saved;
@@ -170,7 +172,7 @@ function Editor({id,initialKind}){
     {value.kind!=='text'&&<MotionEditor item={item} kind={value.kind} applyAll={value.items.length>1?()=>applyEffect(item):null} onChange={patch=>itemChange(i,patch)}/> }
    </section>)}
    <button type="button" className="button button-outline" disabled={value.items.length>=(value.kind==='quiz'?30:20)} onClick={()=>change({items:[...value.items,blankItem(value.kind)]})}>＋ Додати {value.kind==='quiz'?'запитання':value.kind==='presentation'?'слайд':'розділ'}</button>
-  </fieldset><div className="cm-save"><p><strong>Перед публікацією</strong> перевір текст, усі слайди, фото й кадри GIF. Прибери справжні імена, контакти й адресу школи. Для підпису вибери псевдонім.</p><p>{value.kind==='quiz'?'Для публікації: від 3 до 30 запитань, відповіді й пояснення.':'До 20 слайдів або розділів із текстом і фото. Презентація створюється прямо на сайті.'} Збережену чернетку можна відкрити в «Моїх матеріалах».</p><p>Без лайки — також іншими мовами, латиницею або з символами між літерами. Якщо перевірка помилилася, перефразуй позначене поле.</p>{languageIssue&&<p className="cm-error" role="status">{languageMessage(languageIssue)}</p>}<label className="cm-consent"><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/>Це моя робота або я маю дозвіл її поширювати. Погоджуюся на публікацію під псевдонімом після перевірки.</label><div className="cm-actions"><button className="button button-outline" disabled={busy||uploading||Boolean(languageIssue)} onClick={()=>save(false)}>{busy?'Зберігаємо…':'Зберегти чернетку'}</button><button className="button button-primary" disabled={busy||uploading||!consent||Boolean(languageIssue)} onClick={()=>save(true)}>Опублікувати після перевірки</button></div><p className="cm-notice" role="status">{notice}</p>{error&&<p className="cm-error" role="alert">{error}</p>}</div>
+  </fieldset><div className="cm-save"><p><strong>Перед публікацією</strong> перевір текст, усі слайди, фото й кадри GIF. Прибери справжні імена, контакти й адресу школи. Для підпису вибери псевдонім.</p><p>{value.kind==='quiz'?'Для публікації: від 3 до 30 запитань, відповіді й пояснення.':'До 20 слайдів або розділів із текстом і фото. Презентація створюється прямо на сайті.'} Збережену чернетку можна відкрити в «Моїх матеріалах».</p><p>Без лайки — також іншими мовами, латиницею або з символами між літерами. Якщо перевірка помилилася, перефразуй позначене поле.</p>{languageIssue&&<p className="cm-error" role="status">{languageIssue}</p>}<label className="cm-consent"><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/>Це моя робота або я маю дозвіл її поширювати. Погоджуюся на публікацію під псевдонімом після перевірки.</label><div className="cm-actions"><button className="button button-outline" disabled={busy||uploading||Boolean(languageIssue)} onClick={()=>save(false)}>{busy?'Зберігаємо…':'Зберегти чернетку'}</button><button className="button button-primary" disabled={busy||uploading||!consent||Boolean(languageIssue)} onClick={()=>save(true)}>Опублікувати після перевірки</button></div><p className="cm-notice" role="status">{notice}</p>{error&&<p className="cm-error" role="alert">{error}</p>}</div>
  </section>;
 }
 function Slides({items}){
