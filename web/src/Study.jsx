@@ -54,7 +54,7 @@ export function useIndex(grade){
 export function accessible(progress,grade,s,i,row){return i===1||row[1]||progress[topicKey(grade,s,i)]?.passed||progress[topicKey(grade,s,i-1)]?.passed}
 
 export function StudyMenu({grade}){
- return <div className="rz rz-links">{[['/daily-practice','01','Завдання дня','Три короткі вправи'],['/laboratories','02','Лабораторія','Досліди зі зміною умов'],['/missions','03','Місії','Від задуму до проєкту']].map(([p,n,name,tip])=><a key={p} href={pageUrl(p,grade)}><small>{n} / {grade} КЛАС</small><h3>{name} ↗</h3>{tip}</a>)}</div>
+ return <div className="rz rz-links">{[['/daily-practice','01','Завдання дня','Обчислення, мова й географія'],['/laboratories','02','Лабораторія','Досліди зі зміною умов'],['/missions','03','Місії','Від задуму до проєкту']].map(([p,n,name,tip])=><a key={p} href={pageUrl(p,grade)}><small>{n} / {grade} КЛАС</small><h3>{name} ↗</h3>{tip}</a>)}</div>
 }
 export function Dashboard({grade,catalog}){
  const key='profile:'+grade,[profile,save]=useState(()=>read(key,{avatar:'🦉',goal:2,plan:''}));

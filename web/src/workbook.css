@@ -5,7 +5,7 @@
 .wb-problem,.wb details>p{padding:20px 24px}
 .wb h3{font-size:clamp(18px,1.5vw,22px);line-height:1.45;letter-spacing:0;margin:0 0 14px}
 .wb p{font-size:17px;color:#d0dcef;margin:12px 0 18px}
-.wb-problem>svg{display:block;width:min(100%,340px);background:radial-gradient(circle,#304761 .8px,transparent .95px) center/17px 17px;margin:12px auto 20px}
+.wb-sketch>svg{display:block;width:min(100%,340px);background:radial-gradient(circle,#304761 .8px,transparent .95px) center/17px 17px;margin:12px auto 20px}
 .wb-problem path{stroke:#a9c5fa;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;fill:none}
 .wb-problem path.wb-accent{stroke:var(--ink);stroke-width:2.6}
 .wb-problem circle{fill:var(--ink)}

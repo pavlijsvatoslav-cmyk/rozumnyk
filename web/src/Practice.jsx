@@ -2,6 +2,8 @@ import React,{useState} from 'react';
 const Science=React.lazy(()=>import('./Science.jsx'));
 const Graph=React.lazy(()=>import('./Graph.jsx'));
 import {read,write} from './Study.jsx';
+import DailyPacks from './DailyPacks.jsx';
+import {missions,missionAnswers,stageMission} from './missions.js';
 import {pageUrl} from './state.js';
 
 const experiments=[
@@ -10,7 +12,8 @@ const experiments=[
  {name:'Розчин',question:'Як вода змінює частку солі?',x:'Маса води, г',y:'Маса солі, г',max:200,limit:10,min:40,start:[90,10],unit:'%',formula:'w = 100 × m солі / (m води + m солі)',value:(x,y)=>100*y/(x+y),tip:'Залиш масу солі сталою й додай воду. Загальна маса зростає, а відсоток солі зменшується. Модель передбачає повне розчинення.'}
 ];
 function Lab(){
- const [i,set]=useState(0),e=experiments[i],[[x,y],change]=useState(e.start),[sample,save]=useState(null);
+ React.useEffect(()=>{if(location.hash==='#basic-labs')document.getElementById('basic-labs')?.scrollIntoView()},[]);
+ const [i,set]=useState(()=>new URLSearchParams(location.search).get('basic')==='1'?1:0),e=experiments[i],[[x,y],change]=useState(e.start),[sample,save]=useState(null);
  const fmt=n=>n.toLocaleString('uk',{maximumFractionDigits:2})+' '+e.unit;
  const now=e.value(x,y),px=40+300*x/e.max,py=190-160*now/(e.max*e.limit);
  return <section className="rz-box basic-lab"><div className="rz-actions">{experiments.map((z,j)=><button aria-pressed={i===j} key={j} onClick={()=>{set(j);change(z.start);save(null)}}>{z.name}</button>)}</div><h2>{e.question}</h2>
@@ -24,17 +27,56 @@ function Lab(){
  <div className="rz-actions"><button onClick={()=>save([x,y,now])}>Зафіксувати результат</button><button onClick={()=>{change(e.start);save(null)}}>Скинути</button></div>
  {sample&&<p>Було {fmt(sample[2])} за значень {sample[0]} і {sample[1]}. Зміна становить {i===2?(now-sample[2]).toLocaleString('uk',{maximumFractionDigits:2})+' в. п.':fmt(now-sample[2])}</p>}</section>
 }
-const missions=[
- ['Зелений двір','Обчисли площу клумби в лабораторії.','Намалюй план із доріжками та познач розміри.','Поясни, які рослини підійдуть для освітлення ділянки.'],
- ['Маршрут велосипедом','У лабораторії вибери час і швидкість.','Порівняй два варіанти поїздки за той самий час.','Намалюй графік і поясни, як нахил залежить від швидкості.'],
- ['Словник омонімів','Добери три слова з різними значеннями, наприклад «коса».','Для кожного значення склади речення.','Додай малюнки і склади запитання для читачів.']
-];
+function MissionMark({id,count}){
+ return <div className="ms-mark" aria-hidden="true"><svg viewBox="0 0 88 88">
+ <circle cx="44" cy="44" r="39"/><circle className="ms-meter" cx="44" cy="44" r="39" pathLength="3" strokeDasharray="3" strokeDashoffset={3-count} transform="rotate(-90 44 44)"/>
+ <g className="ms-emblem">{id==='garden'?<><path d="M44 64V42Q25 45 24 26Q47 26 44 42 M44 51Q44 30 65 30Q66 51 44 51 M32 65Q44 56 56 65"/></>:id==='ride'?<><circle cx="28" cy="52" r="10"/><circle cx="61" cy="52" r="10"/><path d="M28 52L37 36H55L45 52H28 M45 52L33 29H28 M61 52L52 25H61 M31 29H39"/></>:<path d="M44 33Q34 26 22 29V58Q35 54 44 61Q53 54 66 58V29Q54 26 44 33V61 M29 38L37 39 M29 46L37 47 M51 39L59 38 M51 47L59 46"/>}</g>
+ </svg>{count===3&&<span className="ms-stars">{Array.from({length:10},(_,i)=><i key={i} style={{'--angle':(i*36)+'deg'}}/>)}</span>}</div>
+}
+function MissionCard({mission:m,index,grade,done,mark}){
+ const count=m.steps.filter((_,j)=>done[index+'-'+j]).length;
+ const [answers,setAnswers]=useState(()=>missionAnswers(grade,m.id)),[warning,warn]=useState('');
+ const filled=answers.filter(a=>a.trim()).length;
+ function update(next){
+  setAnswers(next);
+  try{
+   sessionStorage.setItem('rz:answers:'+grade+':'+m.id,JSON.stringify(next));
+   warn('');
+  }catch{warn('Не вдалося зберегти записи у вкладці. Скопіюй їх перед виходом.')}
+ }
+ function transfer(){
+  const token=stageMission(grade,m.id);
+  if(!token){warn('Відкрий доступ до сховища браузера, щоб перенести відповіді.');return}
+  location.href=pageUrl('/community?mode=new&kind=project',grade)+'#'+token
+ }
+ return <section className={'rz-box ms-card ms-'+m.id+(count===3?' ms-complete':'')}>
+  <header><MissionMark id={m.id} count={count}/><div><small role="status">{count===3?'✓ ГОТОВО':'КРОКИ · '+count+' / 3'}</small><h2>{m.name}</h2></div></header>
+  {m.steps.map(([title,step,hint],j)=>{
+   const id=index+'-'+j;
+   return <div key={id} className="ms-step">
+    <label><input type="checkbox" checked={!!done[id]} onChange={e=>mark(id,e.target.checked)}/><span>{step}</span></label>
+    <details><summary>{answers[j].trim()?'Моя відповідь':'Записати відповідь'}</summary>
+     <textarea aria-label={title} rows="3" maxLength="2000" placeholder={hint} value={answers[j]} onChange={e=>update(answers.map((a,i)=>i===j?e.target.value:a))}/>
+     <div className="ms-count">{answers[j].length} / 2000</div>
+    </details>
+   </div>
+  })}
+  {warning&&<p role="alert">{warning}</p>}
+  {count===3&&<p className="ms-help">Заповнено {filled} з 3. У Майстерні можна дописати текст і додати малюнки. Робота не публікується автоматично.</p>}
+  <div className="rz-actions">
+   {count===3&&<button className="ms-create" disabled={!!warning} onClick={transfer}>{filled?'Перенести відповіді в проєкт':'Створити проєкт за кроками'}</button>}
+   {count===3&&!filled&&<a href={pageUrl('/community?mode=new&kind=project',grade)}>Порожній проєкт</a>}
+   {m.lab!=null&&<a href={pageUrl('/laboratories?basic='+m.lab,grade)+'#basic-labs'}>До лабораторії</a>}
+   {filled>0&&<button type="button" className="ms-clear" onClick={()=>{if(confirm('Очистити записи цієї місії у вкладці? Позначки виконання залишаться.'))update(['','',''])}}>Очистити записи</button>}
+  </div>
+ </section>
+}
 function Missions({grade}){
  const key='missions:'+grade,[done,set]=useState(()=>read(key,{})),[error,fail]=useState(false);
- return <>{missions.map(([name,...steps],i)=>{
- const count=steps.filter((s,j)=>done[i+'-'+j]).length;
- return <section key={name} className="rz-box"><small>{count===3?'✓ ГОТОВО':'КРОКИ · '+count+' / 3'}</small><h2>{name}</h2>{steps.map((s,j)=>{let id=i+'-'+j;return <label key={s}><input type="checkbox" checked={!!done[id]} onChange={e=>{const next={...done,[id]:e.target.checked};set(next);fail(!write(key,next))}}/> {s}</label>})}
- <div className="rz-actions">{i!==2&&<a href={pageUrl('/laboratories',grade)}>До лабораторії</a>}{count===3&&<a href={pageUrl('/community?mode=new&kind=project',grade)}>Оформити проєкт →</a>}</div></section>})}{error&&<p role="alert">Зміни є лише до оновлення сторінки.</p>}</>
+ function mark(id,value){const next={...done,[id]:value};set(next);fail(!write(key,next))}
+ return <><p className="ms-info">Позначай виконані кроки. Відповіді зберігаються в цій вкладці до її закриття. Не вказуй імен, адрес або контактів.</p>
+ {missions.map((mission,index)=><MissionCard key={grade+mission.id} {...{mission,index,grade,done,mark}}/>)}
+ {error&&<p role="alert">Позначки збережено лише до оновлення сторінки.</p>}</>
 }
 function Daily({grade}){
  const d=new Date(),day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000),key='daily:'+grade;
@@ -56,5 +98,5 @@ function Daily({grade}){
  {error&&<p role="alert">Браузер не зберіг результат.</p>}</section>
 }
 export default function Practice({grade,kind}){
- return <div className="rz">{kind==='missions'?<Missions grade={grade}/>:kind==='laboratories'?<><React.Suspense fallback={<p role="status">Завантажуємо досліди…</p>}><Science/></React.Suspense><h2 id="basic-labs">Рух, площа й розчини</h2><div className="rz-actions"><a href={pageUrl('/graphs',grade)}>Графіки функцій →</a><a href={pageUrl('/videos',grade)}>Анімовані уроки →</a></div><Lab/><React.Suspense fallback={<p>Завантажуємо графіки…</p>}><Graph grade={grade}/></React.Suspense></>:<><Daily grade={grade}/><div className="rz-actions"><a href={pageUrl('/arena',grade)}>Спробувати навчальні змагання →</a></div></>}</div>
+ return <div className="rz">{kind==='missions'?<Missions grade={grade}/>:kind==='laboratories'?<><React.Suspense fallback={<p role="status">Завантажуємо досліди…</p>}><Science/></React.Suspense><h2 id="basic-labs">Рух, площа й розчини</h2><div className="rz-actions"><a href={pageUrl('/graphs',grade)}>Графіки функцій →</a><a href={pageUrl('/videos',grade)}>Анімовані уроки →</a></div><Lab/><React.Suspense fallback={<p>Завантажуємо графіки…</p>}><Graph grade={grade}/></React.Suspense></>:<><DailyPacks grade={grade}><Daily grade={grade}/></DailyPacks><div className="rz-actions"><a href={pageUrl('/arena',grade)}>Спробувати навчальні змагання →</a></div></>}</div>
 }

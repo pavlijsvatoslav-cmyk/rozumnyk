@@ -30,7 +30,29 @@ const courses=`Українська мова|Ukrainian|Learn how words, sentence
 Підприємництво та фінансова грамотність|Entrepreneurship and financial literacy|Explore budgeting, planning and economic decisions.
 Правознавство|Law|Discover legal concepts, rights and responsibilities.
 Захист України|Defence of Ukraine|Explore civic responsibility, resilience and safety.`.split('\n').map(s=>s.split('|'));
-const phrases=new Map(`Ще три досліди ↓|Three more experiments ↓
+const phrases=new Map(`Зелений двір|Green courtyard
+Маршрут велосипедом|Bike route
+Словник омонімів|Dictionary of homonyms
+Записати відповідь|Write an answer
+Моя відповідь|My answer
+Перенести відповіді в проєкт|Turn answers into a project
+Створити проєкт за кроками|Create a project from the steps
+Порожній проєкт|Blank project
+Очистити записи|Clear answers
+Напрям завдання дня|Daily practice topic
+Обчислення|Calculations
+Обчислення, мова й географія|Calculations, language and geography
+Діафрагма|Iris
+Розгортання згори|Unfold from above
+Діагональна завіса|Diagonal wipe
+По дузі|Arc
+Призма у 3D|3D prism
+Позначай виконані кроки. Відповіді зберігаються в цій вкладці до її закриття. Не вказуй імен, адрес або контактів.|Check off completed steps. Answers stay in this tab until it closes. Do not include names, addresses or contact information.
+Три розділи з місії вже тут. Переглянь відповіді, додай псевдонім і збережи чернетку. Роботу ще не опубліковано.|Your three sections are here. Review your answers, add a pen name and save the draft. Nothing has been published.
+Розібраний приклад|Worked example
+Розв’язання|Solution
+Ще один приклад з уроку|Another example from this lesson
+Ще три досліди ↓|Three more experiments ↓
 Предмет досліду|Science subject
 Вибір досліду|Choose an experiment
 Маятник|Pendulum

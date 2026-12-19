@@ -57,11 +57,27 @@ function Diagram({id,question}){
   {labels.map(([x,y,t])=><text key={x+'-'+y} x={x} y={y} textAnchor="middle">{id==='tri'&&t==='?'&&question.startsWith('Для гострого')?'10':t}</text>)}
  </svg>
 }
+function Sketch({id,question}){
+ const ref=React.useRef(null);
+ React.useEffect(()=>{
+  const el=ref.current;
+  if(!window.IntersectionObserver||!matchMedia('(prefers-reduced-motion:no-preference)').matches)return;
+  const observer=new IntersectionObserver(entries=>{
+   if(!entries.some(x=>x.isIntersecting))return;
+   el.querySelectorAll('path').forEach(path=>path.setAttribute('pathLength','1'));
+   el.classList.add('wb-drawn');
+   observer.disconnect();
+  },{threshold:.2});
+  observer.observe(el);
+  return ()=>observer.disconnect();
+ },[id]);
+ return <div ref={ref} className="wb-sketch"><Diagram id={id} question={question}/></div>
+}
 function Problem({problem}){
  const [question,working,why,result,diagram]=problem;
  return <div className="wb-problem">
   <h3>{question}</h3>
-  {diagram && <Diagram id={diagram} question={question}/>}
+  {diagram && <Sketch id={diagram} question={question}/>}
   <div className="wb-line"><span>Розв’язання</span><Formula value={working}/></div>
   <p>{why}</p>
   <div className="wb-line wb-final"><span>Відповідь</span><Formula value={result}/></div>

@@ -1,0 +1,81 @@
+/* Motions are short and event-driven. Base styles keep the full content visible. */
+.rz .ms-card{--tone:#87ebd1;position:relative;isolation:isolate;background:radial-gradient(ellipse 500px 280px at 100% 0,#145e5e44,transparent),linear-gradient(120deg,#101e34,#141c34);margin:22px auto}
+.rz .ms-ride{--tone:#bcaaff;background:radial-gradient(ellipse 500px 280px at 100% 0,#674bbe40,transparent),#141c34}
+.rz .ms-words{--tone:#ffce86;background:radial-gradient(ellipse 500px 280px at 100% 0,#97633930,transparent),#141c34}
+.ms-card header{display:flex;align-items:center;gap:clamp(14px,2.5vw,26px);margin-bottom:20px}
+.ms-card header small,.ms-card summary{color:var(--tone)}
+.ms-card header small{font-size:13px;letter-spacing:.11em}
+.ms-card header h2{margin:5px 0 0}
+.ms-mark{position:relative;flex:0 0 clamp(62px,8vw,88px)}
+.ms-mark svg{display:block;fill:none;stroke:#394965;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round;width:100%}
+.ms-mark g{stroke:var(--tone);stroke-width:2.7;transform-origin:center}
+.ms-mark .ms-meter{stroke:var(--tone)}
+.ms-stars{position:absolute;inset:50%;pointer-events:none}
+.ms-stars i{position:absolute;opacity:0;color:var(--tone);width:8px;height:8px;clip-path:polygon(50% 0,62% 35%,100% 50%,62% 64%,50% 100%,35% 64%,0 50%,35% 35%);background:currentColor}
+.ms-stars i:nth-child(2n){color:#ffcf7e}
+.rz .ms-step{border-top:1px solid #334663;padding:16px 0 10px}
+.rz .ms-step label{display:flex;align-items:flex-start;gap:12px;cursor:pointer;margin:0;font-size:17px}
+.rz .ms-step input[type=checkbox]{flex:none;margin:3px 0 0;accent-color:var(--tone)}
+.rz .ms-step details{margin-left:32px}
+.rz .ms-step summary{width:fit-content;padding:8px 0;font-size:15px}
+.ms-step textarea{display:block;width:100%;box-sizing:border-box;resize:vertical;border-radius:12px;padding:14px 16px;background:#0a1325;border:1px solid #425773;color:#f2f7ff;font:inherit;line-height:1.55}
+.ms-step textarea::placeholder{color:#9dacbf}
+.ms-count{color:#b6c6dc;font-size:13px;text-align:right}
+.rz .ms-create,.rz .ms-create:hover{background:var(--tone);color:#081727;border-color:transparent}
+.rz .ms-clear{background:none;border:0;color:#bbc8dc;font-size:15px}
+.ms-card .rz-actions{margin-bottom:0}
+.rz .ms-complete{border-color:var(--tone)}
+.rz .ms-card button:disabled{opacity:.55;cursor:not-allowed}
+.rz .ms-info,.rz .ms-help{max-width:70ch}
+@media(max-width:560px){
+ .ms-card header h2{font-size:23px}
+ .rz .ms-step details{margin-left:0}
+ .rz .ms-step:not(:has(details[open])) summary{margin-left:32px}
+ .ms-card .rz-actions>*{width:100%;text-align:center}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ .ms-meter{transition:stroke-dashoffset .45s ease}
+ .ms-step input:checked{animation:rz-check .35s ease-out}
+ .ms-complete .ms-emblem{animation:rz-spin .65s ease-out}
+ .ms-stars i{animation:rz-stars .82s .13s cubic-bezier(.14,.71,.25,1) both}
+ .rz .ms-card{transition:border-color .35s}
+ .rz-extra:not([hidden]),.rz details[open]>.rz-box,.ms-step details[open] textarea,.wb details[open]>.wb-problem,.wb details[open]>p,.lesson-heading,.discovery-hero,.progress-hero,.subject-hero,.rz-box [role=status]:not(small){animation:rz-appear .3s ease-out}
+ .ms-step label span,.rz-links a,.rz-extra a,.subject-icon,.card-arrow,.rz .ms-create{transition:transform .22s ease-out,color .18s,border-color .18s,box-shadow .22s}
+ .ms-step label:has(:checked) span{color:var(--tone)}
+ .rz-links a:is(:hover,:focus-visible),.rz-extra a:is(:hover,:focus-visible),.ms-create:hover{transform:translateY(-3px);box-shadow:0 10px 20px #030b2038}
+ .subject-card{animation-fill-mode:backwards}
+ .subject-card:is(:hover,:focus-visible) .subject-icon{transform:translateY(-2px) rotate(-8deg) scale(1.09)}
+ .subject-card:is(:hover,:focus-visible) .card-arrow{transform:translate(3px,-3px);color:#91efd3}
+ .wb-drawn path{stroke-dasharray:1;animation:rz-trace .75s ease-out backwards}
+ .wb-drawn path.wb-accent{animation-delay:.22s}
+ .wb-drawn circle,.wb-drawn text{animation:rz-label .45s .22s ease-out backwards}
+ .wb-drawn circle{transform-origin:center;transform-box:fill-box;animation:rz-check .45s ease-out}
+ .wb-drawn+.wb-line{animation:rz-ink .9s ease-out}
+ .rz .rz-actions button[aria-pressed=true]{animation:rz-ink .55s ease-out}
+ .route-progress span{animation:rz-grow .65s ease-out;transform-origin:left center}
+ .basic-lab svg circle{transition:cx .2s,cy .2s}
+ .basic-lab svg rect{transition:height .2s,y .2s}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .subject-grid .subject-card:hover{transform:perspective(800px) translateY(-4px) rotateX(var(--card-x,0deg)) rotateY(var(--card-y,0deg))}
+ .subject-card::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle 180px at var(--shine-x,50%) var(--shine-y,50%),#7fe8e122,transparent);transition:opacity .23s}
+ .subject-card:hover::before{opacity:1}
+}
+@keyframes rz-appear{from{opacity:.3;transform:translateY(7px)}}
+@keyframes rz-check{0%{transform:scale(.73)}55%{transform:scale(1.17)}}
+@keyframes rz-spin{0%{transform:scale(.72) rotate(-18deg)}55%{transform:scale(1.13) rotate(6deg)}}
+@keyframes rz-stars{0%{opacity:0;transform:rotate(var(--angle)) translateY(-26px) scale(.4)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateY(-65px) scale(.4)}}
+@keyframes rz-trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes rz-label{from{opacity:0}}
+@keyframes rz-ink{from{box-shadow:inset 0 0 0 35px #76eed927}}
+@keyframes rz-grow{from{transform:scaleX(.08)}}
+
+.rz .day-options{display:grid;gap:10px;margin:22px 0}
+.rz .day-options button{text-align:left;padding:16px 18px;cursor:pointer}
+.rz .day-options button:disabled{cursor:default;background:#142138;color:#c6d4ed}
+.rz .day-options .day-right:disabled{background:#153d38;color:#93f6d1;border-color:#73d5b9}
+.rz .day-options .day-wrong:disabled{background:#422837;color:#ffd2ce;border-color:#e2979a}
+@media (prefers-reduced-motion:no-preference){
+ .day-choices h2{animation:rz-appear .28s ease-out}
+ .day-options .day-right{animation:rz-ink .48s ease-out}
+}

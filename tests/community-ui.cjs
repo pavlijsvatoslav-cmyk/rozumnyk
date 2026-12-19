@@ -139,6 +139,71 @@ const {chromium}=require(path.join(path.dirname(process.execPath),'..','node_mod
   for(const width of [320,390,1440]){await page.setViewportSize({width,height:1050});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Public article overflow '+width);}
   await page.screenshot({path:'../community-public-text.png',fullPage:true});
   await page.goto('https://study.local/community');await page.getByLabel(/^Формат/).selectOption('text');await page.waitForFunction(()=>document.querySelectorAll('.cm-card').length===1);await page.getByRole('link',{name:'Чому вода важлива',exact:true}).waitFor();
+  // Mission notes stay in the current tab until an explicit transfer to a new project.
+  {
+   role=null;
+   page.setDefaultTimeout(25000);
+   const openPath=path=>page.goto('https://study.local'+path);
+   const press=label=>page.getByRole('button',{name:label,exact:true}).click();
+   const first=page.locator('.ms-card').first(),notes=['Площа клумби становить двадцять квадратних метрів.','Довкола клумби є дві доріжки з каменю.','На сонячному місці ростимуть чорнобривці.'];
+   await page.setViewportSize({width:320,height:900});
+   await openPath('/missions?grade=7');
+   for(let i=0;i<3;i++){
+    await first.locator('summary').nth(i).click();
+    await first.locator('textarea').nth(i).fill(notes[i]);
+    await first.locator('summary').nth(i).click();
+    await first.locator('input').nth(i).check();
+   }
+   await first.locator('.ms-create').waitFor();
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   if(process.argv.includes('--screens'))await first.screenshot({path:'../mission-card.png'});
+   await openPath('/missions?grade=8');assert.equal(await first.locator('textarea').first().inputValue(),'');
+   await openPath('/missions?grade=7');
+   assert.equal(await first.locator('textarea').first().inputValue(),notes[0]);
+   await first.locator('.ms-create').click();await page.locator('.cm-login').waitFor();
+   assert(!decodeURIComponent(page.url()).includes(notes[0]));
+   role='author';await page.reload();await page.setViewportSize({width:1120,height:850});
+   await page.locator('.cm-editor').waitFor();assert.equal(await page.locator('.cm-editor-item').count(),3);
+   assert.equal(await page.getByLabel('Назва матеріалу',{exact:true}).inputValue(),'Зелений двір');
+   assert.equal(await page.locator('.cm-editor').getByLabel(/^Клас/).inputValue(),'7');
+   assert(!page.url().includes('#'));
+   for(let i=0;i<3;i++)assert.equal(await page.getByLabel('Пояснення, приклади та джерела').nth(i).inputValue(),notes[i]);
+   const motions=page.getByLabel(/^Анімація розділу/).first();
+   for(const motion of ['prism','unroll','sweep','orbit','iris']){
+    await motions.selectOption(motion);
+    const demo=page.locator('.cm-motion-demo .cm-motion-'+motion);
+    await demo.waitFor();
+    assert.equal(await demo.evaluate(e=>getComputedStyle(e).animationName),'cm-'+motion);
+   }
+   await page.emulateMedia({reducedMotion:'reduce'});
+   assert.equal(await page.locator('.cm-motion-demo .cm-motion-iris').evaluate(e=>getComputedStyle(e).animationName),'none');
+   await press('Застосувати ефект до всіх');
+   await page.getByLabel('Публічний псевдонім',{exact:true}).fill('Садівник');
+   assert.equal(sql.prepare("SELECT count(*) n FROM community_materials WHERE title='Зелений двір'").get().n,0);
+   await press('Зберегти чернетку');
+   await page.getByText('Чернетку збережено. Вона доступна у «Моїх матеріалах».',{exact:true}).waitFor();
+   assert.equal(sql.prepare("SELECT status FROM community_materials WHERE title='Зелений двір'").get().status,'draft');
+   await openPath('/community?mode=new&kind=project&grade=7');
+   assert.equal(await page.getByLabel('Назва матеріалу',{exact:true}).inputValue(),'');
+   await openPath('/missions?grade=7');
+   await first.locator('a[href*="laboratories"]').click();await page.locator('.basic-lab').waitFor();
+   assert.match(await page.locator('.basic-lab output').innerText(),/24 м/);
+   await page.setViewportSize({width:320,height:900});
+   await openPath('/daily-practice?grade=7');
+   for(const label of ['Українська мова','Географія']){
+    await press(label);
+    for(let j=0;j<3;j++){
+     await page.locator('.day-options button').nth(1).click();
+     await page.locator('.day-right').waitFor();await press(j===2?'Завершити':'Далі →');
+    }
+    await page.getByText('Потренуватися ще',{exact:true}).waitFor();
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+   }
+   await page.reload();await press('Українська мова');await press('Потренуватися ще');
+   await press('Географія');await page.getByText('Потренуватися ще',{exact:true}).waitFor();
+   await press('Обчислення');await page.locator('input[type=number]').waitFor();
+   console.log('Mission transfer, draft, effects, reduced motion and separate daily tasks passed');
+  }
   assert.deepEqual(errors,[]);console.log('Browser flow passed: author draft → submit → moderator publish → reader quiz and stars; presentations, focus, privacy, text safety and mobile widths. No real users, mail or public demo content.');
  }catch(e){if(page){await page.screenshot({path:'../community-ui-failure.png',fullPage:true});console.error((await page.locator('body').innerText()).slice(0,5000));}throw e;}finally{await browser.close();sql.close();}
 })().catch(e=>{console.error(e.stack);process.exitCode=1;});

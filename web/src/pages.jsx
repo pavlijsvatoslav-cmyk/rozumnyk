@@ -8,6 +8,7 @@ import {StudyMenu,LessonTools,Dashboard} from './Study.jsx';
 import {TopicMap} from './Explore.jsx';
 import Practice from './Practice.jsx';
 import QuizCard from "./quiz.jsx";
+import './learning-motion.css';
 import Workbook from './Workbook.jsx';
 import LessonNotes from "./LessonNotes.jsx";
 import LessonDrawing from "./LessonDrawing.jsx";
@@ -16,6 +17,16 @@ import LessonTutor from "./LessonTutor.jsx";
 import Seasons from "./Seasons.jsx";
 import { MISTAKES_KEY, pageUrl, PROGRESS_KEY, readMistakes, readNotes, readProgress, topicKey } from "./state.js";
 
+
+function lightCard(event){
+  if(event.pointerType!=='mouse'||!matchMedia('(prefers-reduced-motion:no-preference)').matches)return;
+  const card=event.currentTarget,rect=card.getBoundingClientRect();
+  const x=(event.clientX-rect.left)/rect.width,y=(event.clientY-rect.top)/rect.height;
+  card.style.setProperty('--shine-x',Math.round(x*100)+'%');
+  card.style.setProperty('--shine-y',Math.round(y*100)+'%');
+  card.style.setProperty('--card-x',(2-4*y).toFixed(2)+'deg');
+  card.style.setProperty('--card-y',(6*x-3).toFixed(2)+'deg');
+}
 
 export function HomePage({ grade, catalog, progressTick, english }) {
   const subjects = catalog[String(grade)] || [];
@@ -29,7 +40,7 @@ export function HomePage({ grade, catalog, progressTick, english }) {
     {grade === 11 && <NmtBanner grade={grade} subjects={subjects}/>}
     <NextLessons grade={grade} subjects={subjects}/><StudyMenu grade={grade}/>
     <section className="facts-section"><div className="section-heading"><div><p className="eyebrow">НЕОЧІКУВАНО, АЛЕ ПРАВДА</p><h2>Світ цікавіший, ніж здається</h2></div><p>Факти, після яких хочеться запитати: «А чому так?»</p></div><div className="facts-grid"><Fact icon="☀️" tag="КОСМОС" title="Світло теж має час у дорозі" text="Промінь від Сонця летить до Землі приблизно 8 хвилин. Ми бачимо Сонце таким, яким воно було кілька хвилин тому."/><Fact icon="🌊" tag="ОКЕАН" title="Морська сіль — величезний запас" text="Якби сіль з океанів рівномірно розсипати по суші, утворився б шар завтовшки з десятки поверхів."/><Fact icon="📜" tag="ІСТОРІЯ" title="Документ Пилипа Орлика мав дві версії" text="У 1710 році уклали документ із 16 статей. Він мав українську й латинську версії та з’явився в еміграції."/></div></section>
-    <section id="subjects" className="subjects-section"><Finder {...{grade,catalog,progress,english}}>{visibleSubjects=><div className="subject-grid">{visibleSubjects.map((subject,index)=>{const count=Object.entries(progress).filter(([key,item])=>key.startsWith(grade+":"+subject.slug+":")&&item&&item.passed).length;return <a className="subject-card" style={{"--card-index":index}} key={subject.slug} href={pageUrl("/subject/"+subject.slug,grade)}><div className="subject-card-top"><span className="subject-icon">{subject.icon}</span><span className="card-arrow">↗</span></div><p className="subject-area">{subject.area||"НАВЧАЛЬНИЙ ПРЕДМЕТ"}</p><h3>{subject.name}</h3><p className="subject-description">{subject.description}</p>{grade===11&&subject.nmt_role&&<span className="nmt-tag">НМТ · {subject.nmt_role}</span>}<div className="subject-meta"><span>{subject.lesson_count.toLocaleString("uk")} тем</span><span>{count} / {subject.lesson_count.toLocaleString("uk")}</span></div></a>;})}</div>}</Finder></section>
+    <section id="subjects" className="subjects-section"><Finder {...{grade,catalog,progress,english}}>{visibleSubjects=><div className="subject-grid">{visibleSubjects.map((subject,index)=>{const count=Object.entries(progress).filter(([key,item])=>key.startsWith(grade+":"+subject.slug+":")&&item&&item.passed).length;return <a className="subject-card" onPointerMove={lightCard} style={{"--card-index":index}} key={subject.slug} href={pageUrl("/subject/"+subject.slug,grade)}><div className="subject-card-top"><span className="subject-icon">{subject.icon}</span><span className="card-arrow">↗</span></div><p className="subject-area">{subject.area||"НАВЧАЛЬНИЙ ПРЕДМЕТ"}</p><h3>{subject.name}</h3><p className="subject-description">{subject.description}</p>{grade===11&&subject.nmt_role&&<span className="nmt-tag">НМТ · {subject.nmt_role}</span>}<div className="subject-meta"><span>{subject.lesson_count.toLocaleString("uk")} тем</span><span>{count} / {subject.lesson_count.toLocaleString("uk")}</span></div></a>;})}</div>}</Finder></section>
     <section className="discover-row"><a href={pageUrl("/career-guide",grade)}><span>✦</span><div><small>ПРОФОРІЄНТАЦІЯ</small><strong>Знайди напрям, який відгукується</strong></div><b>→</b></a><a href={pageUrl("/progress",grade)}><span>↗</span><div><small>ТВОЇ ДОСЯГНЕННЯ</small><strong>Подивись, скільки вже пройдено</strong></div><b>→</b></a></section>
   </>;
 }

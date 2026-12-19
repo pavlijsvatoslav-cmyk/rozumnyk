@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {motions,speeds} from '../../shared/motions.js';
+import {missionProject} from './missions.js';
 import {gradeFromUrl} from './state.js';
 import TutorEmailLogin from './TutorEmailLogin.jsx';
 import PhotoEditor,{CommunityPhoto} from './CommunityPhoto.jsx';
@@ -112,7 +113,13 @@ function MotionEditor({item,kind,onChange,applyAll}){
 }
 function Editor({id,initialKind}){
  const startingKind=Object.hasOwn(names,initialKind)?initialKind:'quiz';
- const [value,setValue]=useState({kind:startingKind,title:'',summary:'',subject:'Математика',grade:gradeFromUrl(),author:'',items:[blankItem(startingKind)]}),[saved,setSaved]=useState(null),[ready,setReady]=useState(!id),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[dirty,setDirty]=useState(false),[consent,setConsent]=useState(false),[preview,setPreview]=useState(false);
+ const [mission]=useState(()=>!id&&startingKind==='project'?missionProject(gradeFromUrl()):null);
+ useEffect(()=>{
+  if(!mission)return;
+  history.replaceState(history.state,'',location.pathname+location.search);
+  try{sessionStorage.removeItem('rz:transfer')}catch{}
+ },[mission]);
+ const [value,setValue]=useState({kind:startingKind,title:'',summary:'',subject:'Математика',grade:gradeFromUrl(),author:'',items:[blankItem(startingKind)],...mission}),[saved,setSaved]=useState(null),[ready,setReady]=useState(!id),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[dirty,setDirty]=useState(false),[consent,setConsent]=useState(false),[preview,setPreview]=useState(false);
  const busyRef=useRef(false);
  const [uploading,setUploading]=useState(false);
  const languageIssue=materialLanguageIssue(value);
@@ -147,6 +154,7 @@ function Editor({id,initialKind}){
  }
  if(!ready)return <p className="cm-error" role="alert">{error||'Відкриваємо чернетку…'}</p>;
  return <section className="cm-editor"><div className="cm-section-title"><h2>{saved?'Редагування матеріалу':'Нова ідея — новий матеріал'}</h2><p>Пиши зрозуміло, додавай приклади та пояснення своїми словами. Не публікуй телефони, адреси, коди входу або чужі особисті дані.</p></div>
+  {mission&&!saved&&<p className="cm-notice" role="status">Три розділи з місії вже тут. Переглянь відповіді, додай псевдонім і збережи чернетку. Роботу ще не опубліковано.</p>}
   {saved?.status==='published'&&<p className="cm-notice">Після збереження змін публікація стане чернеткою і потребуватиме нової перевірки. Оцінки попередньої версії не переносяться. Проєкт також втратить участь і голоси в конкурсах.</p>}
   {saved?.feedback&&<p className="cm-notice">Відгук перевірки: {saved.feedback}</p>}
   <fieldset disabled={busy||uploading} className="cm-fields"><legend className="sr-only">Дані матеріалу</legend><div className="cm-field-grid"><label>Формат<select value={value.kind} disabled={Boolean(saved)} onChange={e=>{if(value.items.some(i=>i.question||i.title||i.body||i.imageId||i.motion)&&!window.confirm('Зміна формату очистить запитання або розділи. Продовжити?'))return;change({kind:e.target.value,items:[blankItem(e.target.value)]});}}>{Object.entries(names).map(([k,n])=><option key={k} value={k}>{n}</option>)}</select></label><label>Клас<select value={value.grade} onChange={e=>change({grade:Number(e.target.value)})}>{[5,6,7,8,9,10,11].map(g=><option key={g} value={g}>{g} клас</option>)}</select></label><label>Предмет<input value={value.subject} maxLength={60} onChange={e=>change({subject:e.target.value})}/></label><label>Публічний псевдонім<input value={value.author} maxLength={40} placeholder="Наприклад, Дослідник зорь" onChange={e=>change({author:e.target.value})}/></label></div>
