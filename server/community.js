@@ -1,3 +1,4 @@
+import {reviewPending} from './community-review.js';
 import {hasContact,screenPublic} from '../shared/private-fields.js';
 import {json,readBody,session} from './tutor.js';
 import {materialLanguageIssue,hasForbiddenLanguage,languageMessage} from '../shared/community-language.js';
@@ -85,8 +86,9 @@ export async function community(request,env,now=Date.now()){
    const row=await db.prepare(select+' WHERE m.id=?').bind(id).first();
    if(!row||(row.status!=='published'&&row.user_id!==user?.id&&!moderator))return fail('Матеріал не знайдено.',404);
    const own=row.user_id===user?.id;
+   const hasReports=moderator&&row.status==='published'&&Boolean(await db.prepare("SELECT 1 FROM community_reports WHERE material_id=? AND resolved=0 LIMIT 1").bind(row.id).first());
    const rating=user?await db.prepare('SELECT stars FROM community_ratings WHERE material_id=? AND user_id=? AND revision=?').bind(id,user.id,row.revision).first():null;
-   return json({item:{...(own||moderator?{...card(row),items:content(row,true)}:screenPublic({...card(row),items:content(row,false)})),own,myRating:rating?.stars||0,...(own||moderator?{feedback:row.feedback}:{})},moderator});
+   return json({item:{...(own||moderator?{...card(row),items:content(row,true)}:screenPublic({...card(row),items:content(row,false)})),own,...(moderator?{hasReports}:{}),myRating:rating?.stars||0,...(own||moderator?{feedback:row.feedback}:{})},moderator});
   }
   if(!['feed','mine','review'].includes(view))return fail('Невідома сторінка.');
   if(view==='mine'&&!verified)return fail('Увійди через свою пошту.',401);
@@ -118,7 +120,7 @@ export async function community(request,env,now=Date.now()){
   const correct=results.filter(r=>r.ok).length;
   return json({correct,total:items.length,score:Math.max(1,Math.round(correct/items.length*12)),results});
  }
- if(!verified)return fail('Для цієї дії увійди через свою пошту.',401);
+ if(!verified&&!(moderator&&['moderate','review-pending'].includes(body.action)))return fail('Для цієї дії увійди через свою пошту.',401);
  if(!await throttle(db,user,now))return fail('Забагато дій за хвилину. Зачекай трохи.',429);
  if(typeof body.action==='string'&&/^(team|contest)-/.test(body.action))return workshop({db,user,now,url,body,validateMaterial,hasContact,screenPublic});
  if(body.action==='save'){
@@ -146,23 +148,37 @@ export async function community(request,env,now=Date.now()){
  const row=await db.prepare('SELECT * FROM community_materials WHERE id=?').bind(body.id).first();
  if(!row)return fail('Матеріал не знайдено.',404);
  const own=row.user_id===user.id;
- if(['submit','withdraw','delete'].includes(body.action)){
-  if(!own)return fail('Немає доступу.',403);
+ if(['submit','withdraw','delete','review-pending'].includes(body.action)){
+  const existing=body.action==='review-pending';
+  if(!own&&!(existing&&moderator))return fail('Немає доступу.',403);
   if(body.revision!==row.revision)return fail('Матеріал уже змінено. Онови сторінку.',409);
   if(body.action==='delete'){
    const r=await db.prepare('DELETE FROM community_materials WHERE id=? AND user_id=? AND revision=?').bind(row.id,user.id,body.revision).run();
    return r.meta.changes?json({deleted:true}):fail('Матеріал уже змінено.',409);
   }
-  if(body.action==='submit'){
-   if(hasContact({...row,items:JSON.parse(row.content)}))return fail('Прибери з роботи особисті дані перед публікацією.',422);
-   const issue=materialLanguageIssue({...row,items:JSON.parse(row.content)});if(issue)return fail(languageMessage(issue),422);
-   if(body.consent!==true)return fail('Підтвердь право опублікувати матеріал.');
-   if(!validateMaterial({...row,kind:row.is_text?'text':row.kind,items:JSON.parse(row.content)},true))return fail('Заповни опис (від 15 символів), усі розділи, пояснення та підписи фото (від 3 символів). Для тесту потрібно щонайменше 3 запитання з різними варіантами відповідей.');
-   if(!['draft','rejected'].includes(row.status))return fail('Матеріал уже на перевірці або опублікований.',409);
+  if(body.action==='withdraw'){
+   const r=await db.prepare("UPDATE community_materials SET status='draft',feedback='',revision=revision+1,updated_at=?,submitted_at=NULL,published_at=NULL WHERE id=? AND user_id=? AND revision=?")
+    .bind(now,row.id,user.id,body.revision).run();
+   return r.meta.changes?json({ok:true}):fail('Матеріал уже змінено.',409);
   }
-  const r=await db.prepare("UPDATE community_materials SET status=?,feedback='',revision=revision+1,updated_at=?,submitted_at=?,published_at=NULL WHERE id=? AND user_id=? AND revision=?")
-   .bind(body.action==='submit'?'pending':'draft',now,body.action==='submit'?now:null,row.id,user.id,body.revision).run();
-  return r.meta.changes?json({ok:true}):fail('Матеріал уже змінено.',409);
+  if(existing){
+   if(row.status!=='pending'||row.feedback||!row.submitted_at)return fail('Матеріал уже перевірено або він не в черзі. Онови сторінку.',409);
+  }else{
+   if(body.consent!==true)return fail('Підтвердь право опублікувати матеріал.');
+   if(row.status!=='draft')return fail(row.status==='rejected'?'Внеси виправлення й збережи роботу перед повторним надсиланням.':'Матеріал уже на перевірці або опублікований.',409);
+  }
+  const value={...row,kind:row.is_text?'text':row.kind,items:JSON.parse(row.content)};
+  if(hasContact(value))return fail('Прибери з роботи особисті дані перед публікацією.',422);
+  const issue=materialLanguageIssue(value);if(issue)return fail(languageMessage(issue),422);
+  const checked=validateMaterial(value,true);
+  if(!checked)return fail('Заповни опис (від 15 символів), усі розділи, пояснення та підписи фото (від 3 символів). Для тесту потрібно щонайменше 3 запитання з різними варіантами відповідей.');
+  const claim=existing
+   ?db.prepare("UPDATE community_materials SET feedback='Перевіряє ШІ…' WHERE id=? AND revision=? AND status='pending' AND feedback=''").bind(row.id,row.revision)
+   :db.prepare("UPDATE community_materials SET status='pending',feedback='Перевіряє ШІ…',revision=revision+1,updated_at=?,submitted_at=?,published_at=NULL WHERE id=? AND user_id=? AND revision=? AND status='draft'").bind(now,now,row.id,user.id,row.revision);
+  if(!(await claim.run()).meta.changes)return fail('Статус уже змінився. Онови сторінку.',409);
+  const revision=existing?row.revision:row.revision+1;
+  const result=await reviewPending(db,env,{...row,revision},checked,now);
+  return result?json({ok:true,revision,...result}):fail('Роботу змінили під час перевірки. Онови сторінку.',409);
  }
  if(body.action==='moderate'){
   if(!moderator)return fail('Немає доступу.',403);
@@ -170,10 +186,15 @@ export async function community(request,env,now=Date.now()){
   if(body.decision==='publish'&&row.status!=='pending'&&row.status!=='published')return fail('Матеріал не на перевірці.',409);
   const reason=text(body.reason||'',500,body.decision==='reject'?5:0);if(reason===null)return fail('Додай причину повернення (5–500 символів).');
   if(hasForbiddenLanguage(reason))return fail(languageMessage('Відгук автору'),422);
-  if(body.decision==='publish'){const issue=materialLanguageIssue({...row,items:JSON.parse(row.content)});if(issue)return fail(languageMessage(issue),422);}
+  if(body.decision==='publish'){
+   const value={...row,kind:row.is_text?'text':row.kind,items:JSON.parse(row.content)};
+   if(hasContact(value))return fail('У матеріалі є приватні дані. Поверни його автору для виправлення.',422);
+   const issue=materialLanguageIssue(value);if(issue)return fail(languageMessage(issue),422);
+   if(!validateMaterial(value,true))return fail('Робота неповна. Поверни її автору для виправлення.',422);
+  }
   const results=await db.batch([
-   db.prepare('UPDATE community_materials SET status=?,feedback=?,updated_at=?,published_at=? WHERE id=? AND revision=?').bind(body.decision==='publish'?'published':'rejected',reason,now,body.decision==='publish'?now:null,row.id,body.revision),
-   db.prepare('UPDATE community_reports SET resolved=1 WHERE material_id=? AND EXISTS(SELECT 1 FROM community_materials WHERE id=? AND revision=?)').bind(row.id,row.id,body.revision)
+   db.prepare('UPDATE community_materials SET status=?,feedback=?,updated_at=?,published_at=? WHERE id=? AND revision=? AND status=?').bind(body.decision==='publish'?'published':'rejected',reason,now,body.decision==='publish'?now:null,row.id,body.revision,row.status),
+   db.prepare('UPDATE community_reports SET resolved=1 WHERE material_id=? AND EXISTS(SELECT 1 FROM community_materials WHERE id=? AND revision=? AND status=?)').bind(row.id,row.id,body.revision,body.decision==='publish'?'published':'rejected')
   ]);
   return results[0].meta.changes?json({ok:true}):fail('Матеріал уже змінено.',409);
  }

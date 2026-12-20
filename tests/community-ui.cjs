@@ -40,7 +40,7 @@ const {chromium}=require(path.join(path.dirname(process.execPath),'..','node_mod
   const quiz=sql.prepare('SELECT id FROM community_materials').get();
   assert.equal((await (await community(new Request('https://study.local/api/community?view=detail&id='+quiz.id),env)).json()).error,'Матеріал не знайдено.');
   await page.getByRole('checkbox',{name:/Це моя робота/}).check();await page.getByRole('button',{name:'Опублікувати після перевірки',exact:true}).click();await page.getByText('На перевірці',{exact:true}).waitFor();
-  role='mod';await page.goto('https://study.local/community?view=review');await page.getByRole('link',{name:'Перевірити матеріал',exact:true}).click();await page.getByRole('button',{name:'Схвалити публікацію',exact:true}).click();await page.getByText('Опубліковано',{exact:false}).waitFor();
+  role='mod';await page.goto('https://study.local/community?view=review');await page.getByRole('link',{name:'Перевірити матеріал',exact:true}).click();await page.getByRole('button',{name:'Схвалити публікацію',exact:true}).click();await page.getByText('Опубліковано',{exact:false}).waitFor();await page.locator('.cm-moderation [role=status]').filter({hasText:'Публікацію схвалено'}).waitFor();await page.getByText(/Повторне схвалення/).waitFor();assert.equal(await page.getByRole('button',{name:'Схвалити публікацію'}).count(),0);
   role='reader';await page.goto('https://study.local/community?id='+quiz.id);await page.locator('.cm-quiz .cm-motion-curtain').waitFor();await page.getByAltText('Схема молекули води',{exact:true}).evaluate(img=>img.decode());for(let i=0;i<3;i++){await page.getByText('Запитання '+(i+1)+' із 3',{exact:true}).waitFor();await page.locator('.cm-quiz-options button').nth(i===1?1:0).click();}
   await page.getByRole('heading',{name:'8 із 12 балів',exact:true}).waitFor();await page.getByText('Правильна відповідь: H₂O',{exact:true}).waitFor();
   await page.getByRole('button',{name:'5 із 5 зірок',exact:true}).click();await page.getByText('Твоя оцінка: 5 із 5. Її можна змінити.',{exact:true}).waitFor();await page.getByRole('button',{name:'3 із 5 зірок',exact:true}).click();await page.getByText('Твоя оцінка: 3 із 5. Її можна змінити.',{exact:true}).waitFor();assert.equal(sql.prepare('SELECT COUNT(*) n FROM community_ratings').get().n,1);
@@ -130,11 +130,13 @@ const {chromium}=require(path.join(path.dirname(process.execPath),'..','node_mod
   await page.getByRole('link',{name:'Відкрити редактор'}).click();
   assert.equal(await page.getByLabel('Заголовок',{exact:true}).nth(1).inputValue(),'Синиці');
   console.log('Teams, GIF encoding and contest passed');
-  // Public text workflow from the format shortcut, using the real server handlers.
+  // Test the real submit/publication flow with a deterministic model response.
+  env.AI={async run(){return {choices:[{finish_reason:'stop',message:{content:'SAFE_SCHOOL'}}]}}};
   role='author';await page.goto('https://study.local/community');await page.getByRole('link',{name:'Аа Текст',exact:true}).click();assert.equal(await page.getByLabel(/^Формат/).inputValue(),'text');
   await page.getByLabel('Назва матеріалу',{exact:true}).fill('Чому вода важлива');await page.getByLabel('Публічний псевдонім',{exact:true}).fill('Мандрівник');await page.getByLabel('Короткий опис',{exact:true}).fill('Короткий текст про значення води для життя.');await page.getByLabel('Заголовок',{exact:true}).fill('Вода навколо нас');await page.getByLabel('Пояснення, приклади та джерела',{exact:true}).fill('Вода потрібна рослинам, тваринам і людям. Бережімо її щодня.');
-  await page.getByRole('checkbox',{name:/Це моя робота/}).check();await page.getByRole('button',{name:'Опублікувати після перевірки',exact:true}).click();await page.getByText('Матеріал надіслано на перевірку.',{exact:false}).waitFor();
-  const article=sql.prepare('SELECT id FROM community_materials WHERE is_text=1').get();role='mod';await page.goto('https://study.local/community?id='+article.id);await page.getByRole('button',{name:'Схвалити публікацію',exact:true}).click();await page.getByRole('heading',{name:'Доступно всім',exact:true}).waitFor();
+  await page.getByRole('checkbox',{name:/Це моя робота/}).check();await page.getByRole('button',{name:'Опублікувати після перевірки',exact:true}).click();await page.getByRole('heading',{name:'Доступно всім',exact:true}).waitFor();
+  await page.getByText(/ШІ перевірив роботу/).waitFor();
+  const article=sql.prepare('SELECT id FROM community_materials WHERE is_text=1 AND status=\'published\'').get();delete env.AI;
   role=null;await page.goto('https://study.local/community?id='+article.id);await page.getByText('Вода потрібна рослинам, тваринам і людям. Бережімо її щодня.',{exact:true}).waitFor();assert.equal(await page.getByLabel('Посилання на публікацію',{exact:true}).inputValue(),'https://study.local/community?id='+article.id);
   for(const width of [320,390,1440]){await page.setViewportSize({width,height:1050});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Public article overflow '+width);}
   await page.screenshot({path:'../community-public-text.png',fullPage:true});
