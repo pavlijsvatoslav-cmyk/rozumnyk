@@ -116,7 +116,7 @@ export default function Atlas({kind,grade}){
  }
  return <article className={'ax ax-'+kind}>
   <header className="ax-header"><h1>{sections[kind]}</h1>
-   <nav aria-label="3D-дослідження">{Object.keys(sections).map(k=><a key={k} aria-current={k===kind?'page':undefined} href={pageUrl('/'+k,grade)}>{short[k]}</a>)}<a href={pageUrl('/tours?route='+kind,grade)}>Екскурсії</a></nav>
+   <nav aria-label="3D-дослідження">{Object.keys(sections).map(k=><a key={k} aria-current={k===kind?'page':undefined} href={pageUrl('/'+k,grade)}>{short[k]}</a>)}<a href={pageUrl('/physics-lab',grade)}>Фізика</a><a href={pageUrl('/tours?route='+kind,grade)}>Екскурсії</a></nav>
   </header>
   <div className="ax-layout">
    <div className="ax-left">

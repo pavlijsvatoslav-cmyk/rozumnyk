@@ -1,0 +1,57 @@
+.px-page,.px-lab{--aqua:#74f2d4;--pale:#c7d6ec;color:#f8fbff}
+.px-page{max-width:1250px;margin-inline:auto;padding-block:22px}
+.px-page>header,.px-stage header,.px-tools,.px-notes label span,.px-value,.px-actions,.px-pick,.px-page nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.px-page nav{justify-content:flex-start;gap:6px}
+.px-page nav a,.px-tools button,.px-actions button,.px-index button{background:#122039;color:#e2eaff;border:1px solid #32486b;font:inherit;font-weight:650;border-radius:13px;padding:10px 15px;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s}
+.px-page nav a[aria-current],.px-tools button:first-child,.px-actions button:last-child{background:var(--aqua);border-color:var(--aqua);color:#062338}
+.px-page nav a:hover,.px-stage button:hover,.px-actions button:hover,.px-index button:hover{border-color:var(--aqua);box-shadow:0 0 0 2px #68f2d225}
+.px-page>header{margin:24px 0 12px}
+.px-page>header h1{margin:0;font-size:clamp(2rem,4vw,3.6rem);letter-spacing:-.045em}
+.px-pick{justify-content:flex-start;color:var(--pale);scroll-margin-top:100px}
+.px-pick select{background:#162742;color:white;max-width:100%;font:inherit;font-weight:650;padding:10px;border:1px solid #46608d;border-radius:12px}
+.px-pick select option{color:#fff;background:#162742}
+.px-pick a,.px-actions a{color:var(--aqua);margin-left:auto}
+.px-lab{margin:18px 0 24px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(340px,1fr);border-radius:24px;overflow:hidden;border:1px solid #354969;background:#101c32;text-align:left;line-height:1.45;font-size:17px}
+.px-stage{min-width:0;background:radial-gradient(ellipse at 45% 42%,#18395b 0,transparent 70%),radial-gradient(ellipse at right bottom,#302853,transparent 58%),#081428;display:flex;flex-direction:column;justify-content:space-between;padding:18px}
+.px-stage header{color:var(--aqua);font-size:15px}
+.px-stage strong{color:#e4ddff;font-size:18px;letter-spacing:.015em}
+.px-stage canvas{display:block;width:100%;height:clamp(235px,29vw,388px);touch-action:none;cursor:grab;outline-offset:-4px}
+.px-stage canvas:active{cursor:grabbing}
+.px-tools{justify-content:flex-start}
+.px-tools small{color:#bbcae2;margin-left:auto}
+.px-notes{padding:clamp(18px,2.4vw,34px);align-self:center;min-width:0}
+.px-notes h2{font-size:clamp(25px,2.3vw,34px);margin:0;color:white;line-height:1.15}
+.px-notes p{margin:12px 0 24px;font-size:18px;color:var(--pale)}
+.px-notes label{display:block;color:#eaf1ff}
+.px-notes b,.px-why b{color:var(--aqua)}
+.px-notes input[type=range]{width:100%;padding:0;cursor:ew-resize;margin:3px 0;height:34px;accent-color:var(--aqua)}
+.px-value{background:#1c2c48;padding:15px;border-radius:14px;color:#dce6ff}
+.px-value output{font-weight:780;font-size:1.45em;color:#ffd795;line-height:1.15}
+.px-why{grid-column:1/-1;border-top:1px solid #354969;padding:18px 24px;background:#0d192d;color:#dce6ff;line-height:1.6}
+.px-why small,.px-saved{display:block;color:#b0c5e3;margin-top:7px}
+.px-actions{margin-top:18px}
+.px-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(244px,100%),1fr));gap:10px}
+.px-index button{display:flex;text-align:left;align-items:center;gap:12px}
+.px-index span{color:#adbbdf;font-variant-numeric:tabular-nums}
+.px-index button[aria-pressed=true]{background:#173b46;border-color:var(--aqua);color:var(--aqua)}
+@media(max-width:890px){
+ .px-lab{grid-template-columns:100%}
+ .px-page nav a{padding:9px 11px;font-size:16px}
+ .px-pick a,.px-tools small{margin-left:0}
+ .px-stage{padding:14px}
+ .px-tools,.px-actions{font-size:15px}
+ .px-tools button,.px-actions button{padding:10px}
+ .px-why{padding:16px}
+ .px-notes p{margin:8px 0 14px}
+ .px-stage canvas{height:clamp(190px,56vw,360px)}
+}
+@media(max-width:500px){.px-pick select{width:100%}.px-lab{font-size:16px}.px-stage header strong{font-size:16px}.px-tools small{width:100%}}
+@media(max-width:560px){
+ .px-page{padding-top:8px}
+ .px-page>header{margin-top:12px}
+ .px-page>nav{flex-wrap:nowrap;overflow-x:auto}
+ .px-page>nav a{font-size:14px;padding:9px 7px}
+ .px-page>nav a:last-child{display:none}
+ .px-pick a{font-size:15px}
+ .px-page>header nav a{padding:9px;min-width:31px;text-align:center}
+}
