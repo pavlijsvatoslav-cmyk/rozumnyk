@@ -1,3 +1,4 @@
+import WinterHorizon from './winter/WinterHorizon.jsx';
 import React,{useState} from 'react';
 import {read,write} from './Study.jsx';
 import WinterScene,{WinterQuestion} from './winter/WinterScene.jsx';
@@ -60,7 +61,8 @@ export default function Seasons({children}){
  return <>
  <section className={'hero cosmic-hero '+season+'-hero'}>
  {children}
- <div className="season-scene"><label>Пора року <select value={setting} onChange={e=>{set(e.target.value);write('season',e.target.value)}}>{Object.entries(seasons).map(([k,n])=><option key={k} value={k}>{n}</option>)}</select></label>
+ <div className="season-scene">
+ {winter&&<WinterHorizon/>}<label>Пора року <select value={setting} onChange={e=>{set(e.target.value);write('season',e.target.value)}}>{Object.entries(seasons).map(([k,n])=><option key={k} value={k}>{n}</option>)}</select></label>
  {winter?<WinterScene/>:<Landscape key={season} season={season}/>}</div>
  </section>
  {winter?<WinterQuestion/>:<details className="winter-question" key={season}><summary>{questions[season][0]}</summary><p>{questions[season][1]}</p></details>}

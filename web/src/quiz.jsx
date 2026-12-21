@@ -60,13 +60,13 @@ export default function QuizCard({ version, grade, slug, lessonId, questions }) 
 
   function retry() { setStep(0); setAnswers([]); setResult(null); setError(""); }
 
-  return <aside id="quiz" className="quiz-card" aria-live="polite">
+  return <aside id="quiz" tabIndex={-1} className="quiz-card" aria-live="polite">
     <p className="eyebrow">{questions.length<=3?"КОРОТКА ПЕРЕВІРКА":"КОНТРОЛЬНА"} · {questions.length} {questions.length<5?"ЗАПИТАННЯ":"ЗАПИТАНЬ"}</p>
     <h2>{result ? "Твій результат" : "Перевір, що запам’яталося"}</h2>
     {!online&&!result&&<p role="status">Під’єднайся до інтернету для перевірки тесту.</p>}
     {!result && <>
       <p className="quiz-intro">Для проходження потрібно {Math.ceil(questions.length*(grade>=8?.75:.8))} з {questions.length}. Після вибору відповіді відкриється наступне запитання.</p>
-      <div className="quiz-progress"><span style={{width:((step+1)/questions.length*100)+"%"}}/></div>
+      <div className="quiz-steps" aria-hidden="true">{questions.map((q,n)=><i key={n} className={n<step?'answered':n===step?'current':''}/>)}</div>
       <p className="quiz-count">Запитання {Math.min(step+1,questions.length)} з {questions.length}</p>
       {submitting ? <div className="quiz-wait"><span className="pulse-dot"/>Перевіряємо відповіді…</div> : <fieldset key={step} className="quiz-question" disabled={!online||answers[step]!==undefined}><legend>{questions[step]?.question}</legend><div className="quiz-options">{(questions[step]?.options||[]).map((option,index)=><label className={answers[step]===index?"selected":""} key={index}><input type="radio" name={"quiz-"+step} checked={answers[step]===index} onChange={()=>choose(index)}/><span>{option}</span></label>)}</div></fieldset>}
     </>}

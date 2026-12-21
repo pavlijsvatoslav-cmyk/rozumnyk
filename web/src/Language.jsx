@@ -414,6 +414,10 @@ E₃ = E₁ × (частка передачі)²|E₃ = E₁ × (transfer fracti
 обов’язковий математичний блок НМТ|Core maths
 НМТ ·|NMT ·
 Карта тем|Topic map
+Пройдено|Completed
+До тесту|Go to quiz
+Закрито|Locked
+Доступно|Available
 Знайти тему в курсі|Search topics
 Назва теми|Topic name
 Тему пройдено. Можна повернутися до пояснення.|Completed. You can review the explanation.
