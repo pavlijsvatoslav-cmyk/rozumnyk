@@ -1,3 +1,4 @@
+import {credit} from './rewards.js';
 import React,{useState} from 'react';
 import {PROGRESS_KEY,readProgress,pageUrl} from './state.js';
 
@@ -57,19 +58,21 @@ export default function Planner({grade,subjects}){
  const progress=readProgress();
  const passed=Object.entries(progress).filter(([k,v])=>k.startsWith(grade+':')&&v?.passed);
  const active=new Set(passed.map(([,v])=>dateKey(new Date(v.at))));
- function update(v){
+ function monthBy(delta){pick(dateKey(new Date(year,month-1+delta,1)))}
+ function update(v,completed=false){
   const next={...dates,[selected]:v};set(next);
-  try{localStorage.setItem(key,JSON.stringify(next));fail(false)}catch{fail(true)}
+  try{localStorage.setItem(key,JSON.stringify(next));fail(completed&&selected===now&&!credit(grade,["plan:"+selected]))}catch{fail(true)}
  }
  const now=dateKey(new Date());
  const plans=dates[selected]||[];
  const focus=subjects.map(s=>({...s,done:passed.filter(([k])=>k.startsWith(grade+':'+s.slug+':')).length})).filter(s=>s.done<s.lesson_count).sort((a,b)=>b.done/b.lesson_count-a.done/a.lesson_count)[0];
- return <section className="rz-box"><div className="rz-actions"><h2>Календар</h2><button onClick={()=>pick(now)}>Сьогодні</button><input aria-label="Обрати дату" type="date" value={selected} onChange={e=>{if(e.target.value)pick(e.target.value)}}/></div>
- <p>{new Date(year,month-1,1).toLocaleDateString('uk',{month:'long',year:'numeric'})} · ● план · ✓ пройдені теми</p>
+ return <section className="rz-box"><div className="rz-actions"><h2>Календар · {grade} клас</h2><button onClick={()=>pick(now)}>Сьогодні</button><input aria-label="Обрати дату" type="date" value={selected} onChange={e=>{if(e.target.value)pick(e.target.value)}}/></div>
+ <div className="xp-month"><button aria-label="Попередній місяць" onClick={()=>monthBy(-1)}>‹</button><b>{new Date(year,month-1,1).toLocaleDateString('uk',{month:'long',year:'numeric'})}</b><button aria-label="Наступний місяць" onClick={()=>monthBy(1)}>›</button></div>
+ <p>● план · ✓ пройдені теми</p>
  <div className="rz-calendar">{['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(d=><small key={d}>{d}</small>)}{Array.from({length:pad},(_,i)=><span key={'p'+i}/>)}
- {Array.from({length:days},(_,i)=>{const d=dateKey(new Date(year,month-1,i+1));return <button key={d} aria-pressed={selected===d} onClick={()=>pick(d)}>{i+1}<small>{dates[d]?.length?'●':''}{active.has(d)?'✓':''}</small></button>})}</div>
+ {Array.from({length:days},(_,i)=>{const d=dateKey(new Date(year,month-1,i+1));return <button key={d} aria-current={now===d?"date":undefined} aria-pressed={selected===d} onClick={()=>pick(d)}>{i+1}<small>{dates[d]?.length?'●':''}{active.has(d)?'✓':''}</small></button>})}</div>
  <h3>План на {selected.split('-').reverse().join('.')}</h3>
- {plans.map(({text,done},i)=><div key={i} className="rz-actions"><label><input type="checkbox" checked={done} onChange={()=>update(plans.map((x,n)=>n===i?{...x,done:!done}:x))}/>{text}</label><button aria-label={'Прибрати '+text} onClick={()=>update(plans.filter((_,j)=>i!==j))}>×</button></div>)}
+ {plans.map(({text,done},i)=><div key={i} className="rz-actions"><label><input type="checkbox" checked={done} onChange={()=>update(plans.map((x,n)=>n===i?{...x,done:!done}:x),!done)}/>{text}</label><button aria-label={'Прибрати '+text} onClick={()=>update(plans.filter((_,j)=>i!==j))}>×</button></div>)}
  <form onSubmit={e=>{e.preventDefault();if(!name.trim())return;update([...plans,{text:name.trim(),done:false}]);input('')}}><label>Справа на день<input maxLength={110} required value={name} onChange={e=>input(e.target.value)} placeholder="Що потрібно зробити?"/></label><button>Додати до плану</button></form>
- {focus&&<p>Рекомендація за поступом · <a href={pageUrl('/subject/'+focus.slug,grade)}>{focus.name} →</a> Пройдено {focus.done} з {focus.lesson_count} тем.</p>}{err&&<p role="alert">Не вдалося зберегти на пристрої.</p>}</section>
+ <p>Перша виконана справа за сьогодні дає +5 XP.</p>{focus&&<p>Рекомендація за поступом · <a href={pageUrl('/subject/'+focus.slug,grade)}>{focus.name} →</a> Пройдено {focus.done} з {focus.lesson_count} тем.</p>}{err&&<p role="alert">Не вдалося зберегти на пристрої.</p>}</section>
 }

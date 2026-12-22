@@ -1,3 +1,5 @@
+import Achievements,{RewardBar} from './Achievements.jsx';
+import {rewards} from './rewards.js';
 import DetailIcon from './DetailIcon.jsx';
 import React, { useEffect, useMemo, useState } from "react";
 import {Offline,OfflineBanner} from "./Offline.jsx";
@@ -53,6 +55,7 @@ function App() {
     if(main)observer.observe(main,{childList:true,subtree:true,characterData:true});
     return()=>observer.disconnect();
   },[grade,pathname,english]);
+  const points=useMemo(()=>catalog?rewards(grade,catalog[grade]):null,[grade,catalog,progressTick]);
   let page;
   if (Object.hasOwn(studios,pathname)) {
     const Studio=studios[pathname];
@@ -61,6 +64,8 @@ function App() {
     page=<React.Suspense fallback={<p role="status">Відкриваємо 3D-дослідження…</p>}><Atlas grade={grade} kind={pathname.slice(1)}/></React.Suspense>;
   } else if (!catalog) {
     page = <section className="loading-card" role="status"><span className="loading-star">✦</span><h1>{catalogError ? "Не вдалося відкрити матеріали" : "Готуємо сторінку"}</h1><p>{catalogError ? "Онови сторінку трохи пізніше." : "Навчальні матеріали завантажуються."}</p>{catalogError && <button className="button button-primary" onClick={() => location.reload()}>Спробувати ще раз</button>}</section>;
+  } else if (pathname === "/achievements") {
+    page=<Achievements grade={grade} data={points}/>;
   } else if (pathname === "/portfolio" || pathname === "/exhibition") {
     page=<React.Suspense fallback={<p role="status">Завантажуємо матеріали…</p>}><Portfolio grade={grade} subjects={catalog[grade]} exhibition={pathname==='/exhibition'} /></React.Suspense>;
   } else if (pathname === "/offline") {
@@ -85,17 +90,17 @@ function App() {
     page = pathname==='/'?<HomePage grade={grade} english={english} catalog={catalog} progressTick={progressTick} />:<section className="loading-card"><h1>Сторінку не знайдено</h1><p>Перевір посилання або знайди потрібну тему в каталозі.</p><a className="button" href={pageUrl("/",grade)+"#subjects"}>Знайти тему</a></section>;
   }
 
-  return <div className="app-shell"><div className="space-grain" aria-hidden="true" /><Header grade={grade} catalog={catalog} english={english} change={change} /><main><OfflineBanner grade={grade}/>{page}</main><Footer grade={grade} /></div>;
+  return <div className="app-shell"><div className="space-grain" aria-hidden="true" /><Header points={points} grade={grade} catalog={catalog} english={english} change={change} /><main><OfflineBanner grade={grade}/>{page}</main><Footer grade={grade} /></div>;
 }
 
-function Header({ grade, catalog, english,change }) {
+function Header({ points, grade, catalog, english,change }) {
   const [show,toggle]=useState(false);
   return <><header className="topbar">
     <a className="brand" href={pageUrl("/", grade)} aria-label="Розумник — на головну"><span className="brand-mark">R</span><span>РОЗУМНИК<small>ЗРОЗУМІЛЕ НАВЧАННЯ</small></span></a>
     <nav className="header-links" aria-label="Головна навігація"><a href={pageUrl("/", grade) + "#subjects"}>Предмети</a><a href={pageUrl("/community",grade)}>Майстерня</a><a href={pageUrl("/career-guide", grade)}>Професії</a>{grade === 11 && <a href={pageUrl("/nmt/simulation", grade)}>НМТ</a>}</nav>
     <div className="header-tools"><Calculator /><a className="tutor-launch" href={pageUrl("/tutor", grade)} aria-label="Відкрити ШІ-помічника" aria-current={location.pathname==="/tutor"?"page":undefined}><span aria-hidden="true">✦</span><b>ШІ</b></a></div>
-    <label className="grade-picker"><span className="sr-only">Обрати клас</span><select value={grade} onChange={(event) => { location.href = [...Object.keys(studios),'/museum','/globe','/space','/laboratories','/portfolio'].includes(location.pathname)?(()=>{const url=new URL(location.href);url.searchParams.set('grade',event.target.value);if(url.pathname==='/physics-lab')url.searchParams.delete('model');return url.href})():pageUrl("/", Number(event.target.value)); }}>{Object.keys(catalog || {}).map((value) => <option key={value} value={value}>{english?'Grade '+value:value+' клас'}</option>)}</select></label>
-  </header><div className="rz rz-nav"><button aria-controls="extra-links" aria-expanded={show} onClick={()=>toggle(!show)}>{show?"× Закрити":"☰ Меню"}</button><a href={pageUrl("/progress",grade)}><DetailIcon name="progress"/>Мій поступ</a><a href={pageUrl("/daily-practice",grade)}><DetailIcon name="day"/>Завдання дня</a><a href={pageUrl("/museum",grade)}><DetailIcon name="cube"/>3D-дослідження</a><a href={pageUrl("/arena",grade)}><DetailIcon name="cup"/>Змагання</a><Language english={english} change={change}/></div><nav id="extra-links" hidden={!show} className="rz rz-extra" aria-label="Усі розділи">{[["/","Предмети"],["/","Пошук тем","#search"],["/portfolio","Моє портфоліо"],["/exhibition","Виставка робіт"],["/offline","Застосунок і офлайн"],["/community","Майстерня"],["/career-guide","Професії"],["/simulators","Симулятори професій"],["/arena","Змагання"],["/physics-lab","Фізика у 3D"],["/museum","Музей історії України"],["/globe","Глобус"],["/space","Віртуальний космос"],["/tours","Екскурсії"],["/graphs","Графіки функцій"],["/videos","Анімовані уроки"],["/missions","Місії"],["/laboratories","Лабораторії"],...(grade===11?[["/nmt/simulation","НМТ"]]:[])].map(([p,n,hash])=><a key={p+(hash||'')} href={pageUrl(p,grade)+(hash||(p==="/"?"#subjects":""))}>{n}</a>)}</nav></>;
+    <label className="grade-picker"><span className="sr-only">Обрати клас</span><select value={grade} onChange={(event) => { location.href = [...Object.keys(studios),'/museum','/globe','/space','/laboratories','/portfolio','/achievements'].includes(location.pathname)?(()=>{const url=new URL(location.href);url.searchParams.set('grade',event.target.value);if(url.pathname==='/physics-lab')url.searchParams.delete('model');return url.href})():pageUrl("/", Number(event.target.value)); }}>{Object.keys(catalog || {}).map((value) => <option key={value} value={value}>{english?'Grade '+value:value+' клас'}</option>)}</select></label>
+  </header><div className="rz rz-nav"><button aria-controls="extra-links" aria-expanded={show} onClick={()=>toggle(!show)}>{show?"× Закрити":"☰ Меню"}</button><RewardBar grade={grade} subjects={catalog?.[grade]} data={points}/><a href={pageUrl("/progress",grade)}><DetailIcon name="progress"/>Мій поступ</a><a href={pageUrl("/daily-practice",grade)}><DetailIcon name="day"/>Завдання дня</a><a href={pageUrl("/museum",grade)}><DetailIcon name="cube"/>3D-дослідження</a><a href={pageUrl("/arena",grade)}><DetailIcon name="cup"/>Змагання</a><Language english={english} change={change}/></div><nav id="extra-links" hidden={!show} className="rz rz-extra" aria-label="Усі розділи">{[["/","Предмети"],["/","Пошук тем","#search"],["/portfolio","Моє портфоліо"],["/exhibition","Виставка робіт"],["/offline","Застосунок і офлайн"],["/community","Майстерня"],["/career-guide","Професії"],["/simulators","Симулятори професій"],["/arena","Змагання"],["/physics-lab","Фізика у 3D"],["/museum","Музей історії України"],["/globe","Глобус"],["/space","Віртуальний космос"],["/tours","Екскурсії"],["/graphs","Графіки функцій"],["/videos","Анімовані уроки"],["/missions","Місії"],["/laboratories","Лабораторії"],...(grade===11?[["/nmt/simulation","НМТ"]]:[])].map(([p,n,hash])=><a key={p+(hash||'')} href={pageUrl(p,grade)+(hash||(p==="/"?"#subjects":""))}>{n}</a>)}</nav></>;
 }
 
 function Footer({ grade }) {

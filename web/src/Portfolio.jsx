@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
-import {readProgress,pageUrl} from './state.js';
+import {milestones} from './rewards.js';
+import {pageUrl} from './state.js';
 import {Trophy,Medal,Certificate} from './Award.jsx';
 import './portfolio.css';
 
@@ -93,27 +94,7 @@ function Curate(){
 }
 
 const goals=['Пройди першу тему','Дай всі правильні відповіді в одному тесті','Пройди теми з трьох предметів','Пройди 10 тем','Пройди 25 тем','Пройди 50 тем'];
-function milestones(grade,subjects){
- const progress=readProgress();
- const counts=new Map(subjects.map(s=>[s.slug,s.lesson_count]));
- let passed=0,perfect=0;
- const studied=new Set();
- for(const [key,value] of Object.entries(progress||{})){
-  const [g,slug,id,extra]=key.split(':');
-  if(g!==String(grade)||extra!==undefined||!counts.has(slug)||!/^[1-9]\d*$/.test(id)||+id>counts.get(slug)||value?.passed!==true)continue;
-  passed++;studied.add(slug);
-  if(Number.isInteger(value.total)&&value.total>0&&value.score===value.total)perfect++;
- }
- const badges=[
-  ['Перший крок','Пройдено першу тему',passed,1],
-  ['Точно в ціль','Усі відповіді в одному тесті правильні',perfect,1],
-  ['Широкий кругозір','Пройдено теми з трьох предметів',studied.size,3],
-  ['Нові вершини','Пройдено 10 тем',passed,10],
-  ['Сила практики','Пройдено 25 тем',passed,25],
-  ['Зірка знань','Пройдено 50 тем',passed,50]
- ].map(([title,description,count,goal],index)=>({title,description,count:Math.min(count,goal),goal,earned:count>=goal,index}));
- return {badges,passed,studied:studied.size}
-}
+
 
 export default function Portfolio({grade,subjects,exhibition}){
  const [hash,set]=useState(location.hash.slice(1)),[selected,pick]=useState(0);
@@ -134,7 +115,7 @@ export default function Portfolio({grade,subjects,exhibition}){
   <section className="pf-hero"><div><small>{grade} КЛАС · НА ЦЬОМУ ПРИСТРОЇ</small>
    <h1>Моє портфоліо</h1>
    <div className="pf-stats"><div><strong>{passed}</strong>Пройдено тем</div><div><strong>{studied}</strong>Предметів</div><div><strong>{earned.length} / {badges.length}</strong>Відзнак</div></div>
-   <div className="pf-actions"><a className="pf-main" href={badge?'#award':pageUrl('/',grade)+'#subjects'}>{badge?'Мій сертифікат':'Обрати предмет'}</a><a href="#works">Моя виставка ↓</a></div>
+   <div className="pf-actions"><a className="pf-main" href={badge?'#award':pageUrl('/',grade)+'#subjects'}>{badge?'Мій сертифікат':'Обрати предмет'}</a><a href={pageUrl('/achievements',grade)}>Мої досягнення →</a><a href="#works">Моя виставка ↓</a></div>
   </div><Trophy/></section>
   <div className="pf-head"><h2>Мої відзнаки</h2><a href={pageUrl('/progress',grade)}>Мій поступ →</a></div>
   <div className="pf-badges">{badges.map(b=><article key={b.index} className={b.earned?'pf-won':''}>

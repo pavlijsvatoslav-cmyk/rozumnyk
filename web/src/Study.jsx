@@ -2,7 +2,7 @@ import React,{useState,useEffect} from 'react';
 import {pageUrl,topicKey,readProgress} from './state.js';
 import NextLessons from './NextLessons.jsx';
 import ProgressSync from './ProgressSync.jsx';
-import Planner,{Backup,offlineLesson} from './Planner.jsx';
+import {Backup,offlineLesson} from './Planner.jsx';
 import './study.css';
 
 export const read=(key,initial)=>{try{return JSON.parse(localStorage.getItem('rz:'+key))??initial}catch{return initial}};
@@ -65,13 +65,13 @@ export function Dashboard({grade,catalog}){
  const active=new Set(done.map(([k])=>k.split(':')[1])).size;
  const edit=delta=>{const v={...profile,...delta};save(v);fail(!write(key,v))};
  const stars=read(starKey(grade),[]);
- return <div className="rz"><section className="rz-box"><small>ОСОБИСТИЙ КАБІНЕТ · НА ЦЬОМУ ПРИСТРОЇ</small><h2>{profile.avatar} Мій план на сьогодні</h2>
+ return <div className="rz"><section className="rz-box"><div className="rz-actions"><button onClick={()=>window.dispatchEvent(new Event('rz-open-calendar'))}>Календар</button><a href={pageUrl('/achievements',grade)}>Мої досягнення →</a></div><small>ОСОБИСТИЙ КАБІНЕТ · НА ЦЬОМУ ПРИСТРОЇ</small><h2>{profile.avatar} Мій план на сьогодні</h2>
  <div className="rz-actions"><label>Аватар <select value={profile.avatar} onChange={e=>edit({avatar:e.target.value})}>{['🦉','🐈','🐼','🦊','🐬','🚀'].map(x=><option key={x}>{x}</option>)}</select></label>
  <label>Ціль на день <select value={profile.goal} onChange={e=>edit({goal:+e.target.value})}>{[1,2,3,5,7].map(x=><option key={x} value={x}>{x} {x===1?'тема':x<5?'теми':'тем'}</option>)}</select></label></div>
  <progress max={profile.goal} value={n} aria-label="Виконання цілі"/> {n} / {profile.goal}
  <p>{n>=profile.goal?'🏅 Ціль дня виконано! ':''}{done.length?'🏆 Перший урок пройдено. ':''}{active>=3?'🌍 Дослідник трьох предметів.':''}</p>
  <label>Що хочу вивчити?<input maxLength={140} placeholder="Наприклад, повторити дроби" value={profile.plan} onChange={e=>edit({plan:e.target.value})}/></label>
  {err&&<p role="alert">Браузер не зберіг зміни.</p>}</section>
- <ProgressSync key={grade} grade={grade}/><Backup catalog={catalog}/><Planner grade={grade} subjects={catalog[grade]}/><NextLessons grade={grade} subjects={catalog[grade]}/><StudyMenu grade={grade}/>
+ <ProgressSync key={grade} grade={grade}/><Backup catalog={catalog}/><NextLessons grade={grade} subjects={catalog[grade]}/><StudyMenu grade={grade}/>
  <section className="rz-results"><h3>Мої закладки · {stars.length}</h3>{stars.length?stars.map(x=><a key={x.href} href={x.href}>{x.title}</a>):<p>Натисни «Зберегти урок» на сторінці теми.</p>}</section></div>
 }

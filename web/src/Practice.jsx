@@ -1,3 +1,4 @@
+import {credit,creditMissions} from './rewards.js';
 import React,{useState} from 'react';
 const Science=React.lazy(()=>import('./Science.jsx'));
 const Graph=React.lazy(()=>import('./Graph.jsx'));
@@ -73,8 +74,8 @@ function MissionCard({mission:m,index,grade,done,mark}){
 }
 function Missions({grade}){
  const key='missions:'+grade,[done,set]=useState(()=>read(key,{})),[error,fail]=useState(false);
- function mark(id,value){const next={...done,[id]:value};set(next);fail(!write(key,next))}
- return <><p className="ms-info">Позначай виконані кроки. Відповіді зберігаються в цій вкладці до її закриття. Не вказуй імен, адрес або контактів.</p>
+ function mark(id,value){const next={...done,[id]:value};set(next);fail(!write(key,next)||!creditMissions(grade,done,next))}
+ return <><p className="ms-info">Позначай виконані кроки. За кожну завершену місію отримаєш 15 XP. Відповіді зберігаються в цій вкладці до її закриття. Не вказуй імен, адрес або контактів.</p>
  {missions.map((mission,index)=><MissionCard key={grade+mission.id} {...{mission,index,grade,done,mark}}/>)}
  {error&&<p role="alert">Позначки збережено лише до оновлення сторінки.</p>}</>
 }
@@ -91,7 +92,7 @@ function Daily({grade}){
  const cached=read(key,{}),[answers,set]=useState(()=>cached.day===day?cached.answers:[]),[value,input]=useState(''),[checked,show]=useState(false),[error,fail]=useState(false);
  const current=tasks[answers.length];
  return <section className="rz-box"><small>{d.toLocaleDateString('uk-UA')} · {grade} КЛАС</small>
- {current?<form onSubmit={e=>{e.preventDefault();if(!checked){if(value.trim())show(true);return}const next=[...answers,Number(value)];set(next);fail(!write(key,{day,answers:next}));input('');show(false)}}>
+ {current?<form onSubmit={e=>{e.preventDefault();if(!checked){if(value.trim()){show(true);if(Number(value)===current[1]&&!credit(grade,['daily:'+day+':numbers:'+answers.length]))fail(true)}return}const next=[...answers,Number(value)];set(next);fail(!write(key,{day,answers:next}));input('');show(false)}}>
  <h2>{answers.length+1} / 3 · {current[0]}</h2><label>Відповідь числом<input type="number" required readOnly={checked} value={value} onChange={e=>input(e.target.value)}/></label>
  {checked&&<p role="status">{Number(value)===current[1]?'Правильно!':'Правильна відповідь — '+current[1]+'.'} {current[2]}</p>}
  <button>{checked?(answers.length===2?'Завершити':'Далі →'):'Перевірити'}</button></form>:<><h2>Виконано · {answers.filter((a,i)=>a===tasks[i][1]).length} з 3 правильно</h2>{tasks.map(([q,a,why],i)=><p key={q}>{q} Твоя відповідь — {answers[i]}. Правильна — {a}. {why}</p>)}<p>Завтра з’являться нові вправи.</p><button onClick={()=>{set([]);fail(!write(key,{day,answers:[]}))}}>Потренуватися ще</button></>}

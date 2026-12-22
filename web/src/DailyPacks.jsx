@@ -1,3 +1,4 @@
+import {credit} from './rewards.js';
 import React,{useState} from 'react';
 import {read,write} from './Study.jsx';
 
@@ -53,7 +54,7 @@ function ChoiceDaily({grade,kind}){
   <small>{date.toLocaleDateString('uk-UA')} · {grade} КЛАС</small>
   {q?<div key={i}>
    <h2 aria-live="polite">{i+1} / 3 · {q[0]}</h2>
-   <div className="day-options">{order.map(n=><button type="button" key={n} aria-pressed={choice===n} disabled={choice!==null} className={choice===null?'':n===0?'day-right':choice===n?'day-wrong':''} onClick={()=>select(n)}>{q[n+1]}</button>)}</div>
+   <div className="day-options">{order.map(n=><button type="button" key={n} aria-pressed={choice===n} disabled={choice!==null} className={choice===null?'':n===0?'day-right':choice===n?'day-wrong':''} onClick={()=>{select(n);if(n===0&&!credit(grade,['daily:'+day+':'+kind+':'+i]))fail(true)}}>{q[n+1]}</button>)}</div>
    {choice!==null&&<><p role="status"><strong>{choice===0?'Правильно!':'Правильна відповідь — '+q[1]+'.'}</strong> {q[4]}</p>
     <button onClick={()=>update([...answers,choice])}>{i===2?'Завершити':'Далі →'}</button></>}
   </div>:<><h2 aria-live="polite">Виконано · {answers.filter(n=>n===0).length} з 3 правильно</h2>
@@ -67,6 +68,7 @@ export default function DailyPacks({grade,children}){
  const [kind,choose]=useState('numbers');
  return <>
   <div className="rz-actions" role="group" aria-label="Напрям завдання дня">{Object.entries(packs).map(([id,title])=><button key={id} aria-pressed={kind===id} onClick={()=>choose(id)}>{title}</button>)}</div>
+  <p>За першу правильну відповідь на кожне завдання дня отримаєш 5 XP.</p>
   {kind==='numbers'?children:<ChoiceDaily key={grade+kind} grade={grade} kind={kind}/>}
  </>
 }
