@@ -1,3 +1,4 @@
+import {daysText} from './streak.js';
 import React,{useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import Planner from './Planner.jsx';
@@ -25,10 +26,19 @@ function Pixel({name}){
  return <svg className="xp-pixel" aria-hidden="true" viewBox="0 0 16 17" shapeRendering="crispEdges"><path fill="#07111d" stroke="#07111d" strokeWidth="1" transform="translate(0 1)" d={base}/><path fill={color} d={base}/><path fill="#fffcde" fillRule="evenodd" d={shine}/></svg>
 }
 const openCalendar=()=>window.dispatchEvent(new Event('rz-open-calendar'));
-export function RewardBar({grade,subjects,data}){
+export function RewardBar({grade,subjects,data,streak}){
  const [calendar,show]=useState(false),dialog=useRef(null);
  const [queue,setQueue]=useState([]),previous=useRef(null);
  const toast=queue[0];
+ const previousDay=useRef(streak);
+ const status=streak.current?'lit':streak.count?'pending':'idle';
+ const label=streak.current?'Стрік · '+daysText(streak.current):'Стрік · '+streak.count+' з 2 днів';
+ useEffect(()=>{
+  const old=previousDay.current;previousDay.current=streak;
+  if(streak.active&&streak.current&&(!old.active||old.today!==streak.today)){
+   setQueue(q=>[...q,{icon:'flame',streak:true,earned:true,title:streak.current===2?'Стрік відкрито!':'Стрік продовжено!',duration:daysText(streak.current)}]);
+  }
+ },[streak]);
  useEffect(()=>{
   const open=()=>show(true);
   window.addEventListener('rz-open-calendar',open);
@@ -50,8 +60,8 @@ export function RewardBar({grade,subjects,data}){
   return()=>clearTimeout(timer);
  },[toast]);
  const notice=toast&&<aside className={'xp-toast'+(toast.earned?'':' xp-plain')} role="status" aria-atomic="true" key={toast.icon}>
-  <Pixel name={toast.icon}/><div><strong>{toast.earned?'Досягнення здобуто!':'Завдання виконано!'}</strong>
-   <span>{toast.title}</span><small>+{toast.points} XP{toast.points>toast.bonus?' · з них бонус +'+toast.bonus:''}</small></div>
+  <Pixel name={toast.icon}/><div><strong>{toast.streak?toast.title:toast.earned?'Досягнення здобуто!':'Завдання виконано!'}</strong>
+   {toast.streak?<span>{toast.duration} поспіль</span>:<><span>{toast.title}</span><small>+{toast.points} XP{toast.points>toast.bonus?' · з них бонус +'+toast.bonus:''}</small></>}</div>
   <button type="button" aria-label="Закрити сповіщення" onClick={()=>setQueue(q=>q.slice(1))}>×</button>
  </aside>;
  return <>
@@ -59,9 +69,12 @@ export function RewardBar({grade,subjects,data}){
    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/></svg>Календар
   </button>
   <a className="xp-balance" href={pageUrl('/achievements',grade)} aria-label={'Мої досягнення · '+(data?.xp??0)+' XP'} title="Мої досягнення"><Pixel name="gem"/><span>{data?.xp??0} XP</span></a>
+  <button type="button" className="streak-button" data-state={status} aria-label={label} title={label+' · Відкрити календар'} aria-haspopup="dialog" onClick={openCalendar}>
+   <Pixel name="flame"/><span>{streak.count===1?'1/2':streak.current}</span>
+  </button>
   {calendar?createPortal(<dialog className="xp-dialog" aria-label="Календар" ref={dialog} onClose={()=>show(false)} onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
     <div className="rz"><button className="xp-close" aria-label="Закрити календар" onClick={()=>dialog.current.close()}>×</button>
-     <Planner grade={grade} subjects={subjects||[]}/></div>{notice}
+     <Planner streak={streak} grade={grade} subjects={subjects||[]}/></div>{notice}
    </dialog>,document.body):notice&&createPortal(notice,document.body)}
  </>
 }

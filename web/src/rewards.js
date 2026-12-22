@@ -1,3 +1,4 @@
+import {studyToday} from './streak.js';
 import {readProgress} from './state.js';
 import {missions} from './missions.js';
 
@@ -42,8 +43,9 @@ function receipts(grade){
  for(const id of completed(read('rz:missions:'+grade)))ids.add(id);
  return ids;
 }
-export function credit(grade,ids){
+export function credit(grade,ids,activity=true){
  if(!ids.length)return true;
+ if(activity)studyToday();
  const earned=receipts(grade);
  for(const id of ids)earned.add(id);
  try{
@@ -53,7 +55,8 @@ export function credit(grade,ids){
  return true;
 }
 export function creditMissions(grade,previous,next){
- return credit(grade,[...completed(previous),...completed(next)]);
+ const before=completed(previous),after=completed(next);
+ return credit(grade,[...before,...after],after.some(id=>!before.includes(id)));
 }
 
 const courseIcons=['book','target','compass','peak','flame','star'];

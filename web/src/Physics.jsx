@@ -1,3 +1,4 @@
+import {studyToday} from './streak.js';
 import React,{useEffect,useRef,useState} from 'react';
 import {labs,modelsFor,fmt} from './physics.js';
 import {draw} from './physicsScene.js';
@@ -65,7 +66,7 @@ function Experiment({id,grade,inline,next}){
    <div className="px-value"><span>{m.result}</span><output aria-live="polite">{m.read(x)}</output></div>
    {saved!==null&&<small className="px-saved">Було при {format(saved)} → {m.read(saved)}</small>}
    <div className="px-actions">
-    <button type="button" onClick={()=>save(x)}>{saved===null?'Запам’ятати результат':'Оновити зразок'}</button>
+    <button type="button" onClick={()=>{save(x);studyToday()}}>{saved===null?'Запам’ятати результат':'Оновити зразок'}</button>
     {inline?<a href={pageUrl('/physics-lab?model='+id,grade)}>Усі досліди →</a>:<button type="button" onClick={next}>Далі →</button>}
    </div>
   </div>

@@ -1,3 +1,4 @@
+import {studyToday} from './streak.js';
 import {useOnline} from "./Offline.jsx";
 import Explain from "./Explain.jsx";
 import React, { useState } from "react";
@@ -34,6 +35,7 @@ export default function QuizCard({ version, grade, slug, lessonId, questions }) 
       setResult(data);
       recordMistakes(grade, questions.map((questionData, questionIndex) => ({ subjectSlug: slug, lessonId, questionIndex, questionData })), data);
       if (data.passed) {
+        studyToday();
         const progress = readProgress();
         const key = topicKey(grade, slug, lessonId), previous = progress[key];
         if (!previous?.passed || previous.score * data.total <= data.score * previous.total) {

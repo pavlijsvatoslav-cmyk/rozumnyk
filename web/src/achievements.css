@@ -75,3 +75,32 @@ body:has(.xp-dialog[open]){overflow:hidden}
  .xp-toast .xp-pixel{width:39px;height:42px}
 }
 @media print{.xp-toast,.xp-dialog{display:none}}
+
+.rz-nav .streak-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;white-space:nowrap;line-height:1;font-weight:800;font-size:16px;padding:7px 11px;font-variant-numeric:tabular-nums}
+.rz-nav .streak-button .xp-pixel{width:23px;height:25px}
+.rz-nav .streak-button[data-state="idle"] .xp-pixel{filter:grayscale(1);opacity:.74}
+.rz-nav .streak-button[data-state="pending"]{border:1px dashed #e1a15b;color:#ffdb9b;background:#312332}
+.rz-nav .streak-button[data-state="lit"]{background:linear-gradient(140deg,#492532,#302033);color:#ffcf82;border-color:#a96447}
+.rz-nav .streak-button[data-state="lit"] .xp-pixel{filter:drop-shadow(0 0 5px #fd773892)}
+.rz-nav .streak-button:hover{border-color:#ffd89d;color:#fff;background:#473042}
+.streak-info{background:#101a30;border:1px solid #575167;border-radius:15px;padding:12px 15px}
+.streak-info>div{display:flex;gap:6px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.streak-info strong{font-size:18px;color:#ffd18a}
+.streak-info span{color:#c5d5ec;font-size:14px}
+.xp-dialog .streak-info p{margin:4px 0}
+.xp-dialog .streak-info summary{padding:0;font-size:14px}
+.xp-dialog .rz-calendar button[data-study="true"]:not([aria-pressed=true]):not(:hover){background:#402935;border-color:#985f45;color:#ffda9d}
+.rz-calendar button[data-study="true"] small::before,.streak-day-key::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:#ffb362;transform:rotate(45deg);margin-right:3px}
+@media(max-width:600px){
+ .rz-nav .streak-button{padding:7px;gap:3px;font-size:14px}
+ .rz-nav .streak-button .xp-pixel{width:19px;height:21px}
+ .rz.rz-nav{column-gap:7px}
+ .rz-nav .xp-balance,.rz-nav .xp-calendar{padding-inline:7px}
+ .xp-dialog .rz-box{padding:12px}
+ .xp-dialog .rz-calendar{gap:4px}
+}
+@media(max-width:374px){
+ .rz-nav .xp-calendar svg,.rz-nav .xp-balance .xp-pixel{display:none}
+ .rz.rz-nav{column-gap:5px}
+ .rz.rz-nav button,.rz.rz-nav .xp-balance{padding-inline:6px;font-size:13px}
+}

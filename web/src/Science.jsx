@@ -1,3 +1,4 @@
+import {studyToday} from './streak.js';
 import React,{useEffect,useState} from 'react';
 import {models,fmt} from './science.js';
 import Scene from './ScienceScene.jsx';
@@ -46,7 +47,7 @@ function Experiment({model:m,paused,toggle}){
   <div><h3>Що відбувається?</h3><p>{m.why(x,y,v)}</p><p className="sc-note">{m.note}</p>
    <a href={m.source} target="_blank" rel="noreferrer">Докладніше англійською ↗</a></div>
   <div className="sc-task"><h3>Спробуй самостійно</h3><p>{m.task}</p>
-   <button type="button" onClick={()=>check(Boolean(m.check(x,y,v)))}>Перевірити умови</button>
+   <button type="button" onClick={()=>{const correct=Boolean(m.check(x,y,v));check(correct);if(correct)studyToday()}}>Перевірити умови</button>
    {checked!==null&&<p className={checked?'sc-ok':'sc-hint'} role="status">{checked?'✓ Вийшло! Умови виконано.':m.hint}</p>}
   </div>
  </div>

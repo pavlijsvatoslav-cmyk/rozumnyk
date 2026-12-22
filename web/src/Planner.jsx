@@ -1,3 +1,4 @@
+import {dayNumber,daysText} from './streak.js';
 import {credit} from './rewards.js';
 import React,{useState} from 'react';
 import {PROGRESS_KEY,readProgress,pageUrl} from './state.js';
@@ -49,7 +50,23 @@ export function Backup({catalog}){
  <label>Додати результати з файлу<input type="file" accept=".json" onChange={e=>{restore(e.target.files?.[0]);e.target.value=''}}/></label><p role="status">{feedback}</p></details>
 }
 const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-export default function Planner({grade,subjects}){
+function StreakInfo({streak}){
+ const {current,count,best,active,temporary}=streak;
+ const tip=current
+  ?active?'Сьогоднішній день зараховано.':'Сьогодні ще є час продовжити стрік.'
+  :count?active?'Перший день зараховано. Ще один завтра — і стрік відкрито!':'Учора був перший день. Сьогодні можна відкрити стрік.'
+  :'Два дні навчання поспіль відкривають стрік.';
+ return <section className="streak-info" aria-label="Серія навчальних днів">
+  <div><strong>{current?'🔥 Стрік · '+daysText(current):'Стрік · '+count+' з 2'}</strong><span>Рекорд · {daysText(best)}</span></div>
+  <p role="status">{tip}</p>
+  <details><summary>Які дні зараховуються?</summary>
+   <p>Пройди тему, правильно виконай вправу дня, заверши місію або познач виконану справу за сьогодні. Також зараховуються завершене змагання, розв’язане завдання з графіків чи лабораторії та збережений результат 3D-досліду.</p>
+   <p>Усі класи мають спільний стрік у цьому браузері. День зараховується один раз за місцевим часом. Якщо пропустити цілий день, серія почнеться заново. Рекорд і XP збережуться.</p>
+  </details>
+  {temporary&&<p role="alert">Не вдалося зберегти стрік у браузері. Цей день видно лише до оновлення сторінки.</p>}
+ </section>
+}
+export default function Planner({grade,subjects,streak}){
  const key='rz:calendar:'+grade;
  const [dates,set]=useState(()=>{try{return JSON.parse(localStorage.getItem(key)||'{}')}catch{return {}}});
  const [selected,pick]=useState(()=>dateKey(new Date())),[name,input]=useState(''),[err,fail]=useState(false);
@@ -61,16 +78,17 @@ export default function Planner({grade,subjects}){
  function monthBy(delta){pick(dateKey(new Date(year,month-1+delta,1)))}
  function update(v,completed=false){
   const next={...dates,[selected]:v};set(next);
-  try{localStorage.setItem(key,JSON.stringify(next));fail(completed&&selected===now&&!credit(grade,["plan:"+selected]))}catch{fail(true)}
+  try{localStorage.setItem(key,JSON.stringify(next));fail(completed&&selected===dateKey(new Date())&&!credit(grade,["plan:"+selected]))}catch{fail(true)}
  }
  const now=dateKey(new Date());
  const plans=dates[selected]||[];
  const focus=subjects.map(s=>({...s,done:passed.filter(([k])=>k.startsWith(grade+':'+s.slug+':')).length})).filter(s=>s.done<s.lesson_count).sort((a,b)=>b.done/b.lesson_count-a.done/a.lesson_count)[0];
  return <section className="rz-box"><div className="rz-actions"><h2>Календар · {grade} клас</h2><button onClick={()=>pick(now)}>Сьогодні</button><input aria-label="Обрати дату" type="date" value={selected} onChange={e=>{if(e.target.value)pick(e.target.value)}}/></div>
+ <StreakInfo streak={streak}/>
  <div className="xp-month"><button aria-label="Попередній місяць" onClick={()=>monthBy(-1)}>‹</button><b>{new Date(year,month-1,1).toLocaleDateString('uk',{month:'long',year:'numeric'})}</b><button aria-label="Наступний місяць" onClick={()=>monthBy(1)}>›</button></div>
- <p>● план · ✓ пройдені теми</p>
+ <p><span className="streak-day-key"> день навчання</span> · ● план · ✓ теми</p>
  <div className="rz-calendar">{['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(d=><small key={d}>{d}</small>)}{Array.from({length:pad},(_,i)=><span key={'p'+i}/>)}
- {Array.from({length:days},(_,i)=>{const d=dateKey(new Date(year,month-1,i+1));return <button key={d} aria-current={now===d?"date":undefined} aria-pressed={selected===d} onClick={()=>pick(d)}>{i+1}<small>{dates[d]?.length?'●':''}{active.has(d)?'✓':''}</small></button>})}</div>
+ {Array.from({length:days},(_,i)=>{const d=dateKey(new Date(year,month-1,i+1));const learned=streak.history.has(dayNumber(new Date(year,month-1,i+1)));return <button key={d} data-study={learned} aria-label={d+(learned?', день навчання':'')+(dates[d]?.length?', є план':'')} aria-current={now===d?"date":undefined} aria-pressed={selected===d} onClick={()=>pick(d)}>{i+1}<small>{dates[d]?.length?'●':''}{active.has(d)?'✓':''}</small></button>})}</div>
  <h3>План на {selected.split('-').reverse().join('.')}</h3>
  {plans.map(({text,done},i)=><div key={i} className="rz-actions"><label><input type="checkbox" checked={done} onChange={()=>update(plans.map((x,n)=>n===i?{...x,done:!done}:x),!done)}/>{text}</label><button aria-label={'Прибрати '+text} onClick={()=>update(plans.filter((_,j)=>i!==j))}>×</button></div>)}
  <form onSubmit={e=>{e.preventDefault();if(!name.trim())return;update([...plans,{text:name.trim(),done:false}]);input('')}}><label>Справа на день<input maxLength={110} required value={name} onChange={e=>input(e.target.value)} placeholder="Що потрібно зробити?"/></label><button>Додати до плану</button></form>

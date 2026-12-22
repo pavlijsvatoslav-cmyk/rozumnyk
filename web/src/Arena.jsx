@@ -1,3 +1,4 @@
+import {studyToday} from './streak.js';
 import React,{useState} from 'react';
 import {rounds} from './rounds.js';
 import Explain from './Explain.jsx';
@@ -54,7 +55,7 @@ export default function Arena({grade}){
   set(answers.map((a,i)=>i===team?next:a));
   if(next.length<count){transition('play');return}
   if(duo&&team===0){turn(1);transition('switch');return}
-  transition('results');
+  studyToday();transition('results');
   if(!duo)try{localStorage.setItem(key,String(Math.max(best(key),score(banks[0],next))))}catch{tell('Не вдалося зберегти рекорд у браузері.')}
  }
  return <section className="learn arena">

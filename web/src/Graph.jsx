@@ -1,3 +1,4 @@
+import {studyToday} from './streak.js';
 import React,{useState,useId,useMemo} from 'react';
 import {functions,tasks,value,formula,fmt,plot} from './graphMath.js';
 import {pageUrl} from './state.js';
@@ -45,7 +46,7 @@ function Goal({fn,grade}){
  React.useEffect(()=>tell(""),[fn]);
  function check(){
   if(fn.a!==a||fn.b!==b){tell(fn.b!==b?'Ще трохи. Спочатку перевір, на якій висоті має бути графік. Зміни b.':'Зсув правильний! Перевір знак і величину a.');return}
-  finish(true);tell('Правильно! Отримали y = '+formula(fn)+'.');
+  studyToday();finish(true);tell('Правильно! Отримали y = '+formula(fn)+'.');
   try{localStorage.setItem(key,'yes')}catch{tell('Правильно! У цьому браузері результат не збережеться.')}
  }
  return <div className="gx-goal"><small>{done?'✓ Виконано':'Спробуй самостійно'}</small><h3>{q}</h3>
