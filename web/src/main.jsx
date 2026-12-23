@@ -8,3 +8,4 @@ createRoot(document.getElementById("root")).render(
 );
 
 import './details.css';
+import './atmosphere.css';

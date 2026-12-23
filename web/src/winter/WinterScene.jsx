@@ -1,22 +1,16 @@
 import React, {useEffect, useRef, useState} from "react";
 import "./winter.css";
 
-const motionQuery = "(prefers-reduced-motion: reduce)";
+import {useSky} from '../Atmosphere.jsx';
 
 export default function WinterScene() {
   const canvas = useRef(null);
   const engine = useRef(null);
   const [ready, setReady] = useState(false);
-  const [paused, setPaused] = useState(() => window.matchMedia(motionQuery).matches);
+  const {paused,pause,calm}=useSky();
 
   useEffect(() => {
-    const media = window.matchMedia(motionQuery);
-    const followPreference = event => setPaused(event.matches);
-    media.addEventListener("change", followPreference);
-    return () => media.removeEventListener("change", followPreference);
-  }, []);
-
-  useEffect(() => {
+    if (calm) return;
     let active = true;
     function showPoster() {
       engine.current?.dispose();
@@ -32,21 +26,21 @@ export default function WinterScene() {
       active = false;
       showPoster();
     };
-  }, []);
+  }, [calm]);
   useEffect(() => {
     engine.current?.play(!paused);
   }, [paused, ready]);
 
   return <figure className="winter-display" aria-label="Зимова ялинка">
     <div className="winter-stage" role="img" aria-label="Святий Миколай визирає з-за ялинки, вітається, кладе цукерку в подарункову коробку, садить ведмедика та запускає дзиґу.">
-      {!ready && <img className="winter-poster" src="/winter-story.webp" alt="" />}
+      {(!ready || calm) && <img className="winter-poster" src="/winter-story.webp" alt="" />}
       <canvas ref={canvas} aria-hidden="true" />
     </div>
     <figcaption className="winter-caption">
       <strong>Ялинка Святого Миколая</strong>
-      {ready && <div className="winter-controls" role="group" aria-label="Керування ялинкою">
+      {ready && !calm && <div className="winter-controls" role="group" aria-label="Керування ялинкою">
         <button type="button" aria-label="Повернути ялинку ліворуч" title="Повернути ліворуч" onClick={() => engine.current?.turn(-1)}>↶</button>
-        <button type="button" className="winter-play" onClick={() => setPaused(value => !value)}>{paused ? "Продовжити анімацію" : "Пауза"}</button>
+        <button type="button" className="winter-play" onClick={() => pause(!paused)}>{paused ? "Продовжити анімацію" : "Пауза"}</button>
         <button type="button" aria-label="Повернути ялинку праворуч" title="Повернути праворуч" onClick={() => engine.current?.turn(1)}>↷</button>
       </div>}
     </figcaption>
