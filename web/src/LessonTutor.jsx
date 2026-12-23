@@ -3,6 +3,22 @@ import "./tutor.css";
 import TutorEmailLogin from "./TutorEmailLogin.jsx";
 import TutorPlans from "./TutorPlans.jsx";
 
+function RevisionCards({text}){
+  const deck=text.split(/\r?\n/).map(line=>line.split('||').map(v=>v.trim())).filter(parts=>parts.length===2&&parts.every(Boolean)).slice(0,10);
+  const [pile,order]=useState(null),[flipped,flip]=useState(false);
+  if(deck.length<2||deck.length!==text.split(/\r?\n/).filter(row=>row.trim()).length)return <div>{text}</div>;
+  const remaining=pile??deck;
+  const current=remaining[0];
+  return <section className="coach-cards" aria-label="Картки для повторення">
+   <div aria-live="polite">{current?<><small>Залишилося {remaining.length} з {deck.length}</small><h3>{current[0]}</h3>
+    {flipped?<><p>{current[1]}</p>
+     <button type="button" onClick={()=>{order(remaining.slice(1));flip(false)}}>Знаю ✓</button>
+     <button type="button" onClick={()=>{order([...remaining.slice(1),current]);flip(false)}}>Повторити пізніше</button></>:
+     <button type="button" onClick={()=>flip(true)}>Показати відповідь</button>}</>:<><strong>Усі картки пройдено!</strong>
+     <button type="button" onClick={()=>{order(null);flip(false)}}>Почати ще раз</button></>}</div>
+   <small>Гортання карток не витрачає запити.</small>
+  </section>
+}
 async function api(body) {
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),65000);
   try {
@@ -66,8 +82,8 @@ export default function LessonTutor({grade,slug,lessonId,lessonTitle,initiallyOp
       const r=await api(pending.current);
       if(Number.isInteger(r.remaining))setAccount(a=>({...a,remaining:r.remaining,limit:r.limit,resetAt:r.resetAt}));
       if(r.answer){
-        const question=pending.current.message;
-        setConversation(items=>[...items,{role:"user",content:question},{role:"assistant",content:r.answer}]);setMessage("");pending.current=null;setUncertain(false);
+        const question=pending.current.message,mode=pending.current.style;
+        setConversation(items=>[...items,{role:"user",content:question},{role:"assistant",content:r.answer,mode}]);setMessage("");pending.current=null;setUncertain(false);
         requestAnimationFrame(()=>answerRef.current?.focus({preventScroll:true}));
       }else if(r.pending){setUncertain(true);setError(r.error);}
       else if(r.status>=400){
@@ -99,7 +115,7 @@ export default function LessonTutor({grade,slug,lessonId,lessonTitle,initiallyOp
       {account?.authenticated&&<>
         <div className="tutor-quota"><span><strong>{account.remaining} із {account.limit}</strong> запитів залишилося</span><div><button className="tutor-text-button" type="button" disabled={busy||uncertain||!conversation.length} onClick={()=>{setConversation([]);setMessage("");setError("");}}>Нова розмова</button><button className="tutor-text-button" type="button" disabled={busy} onClick={signOut}>Вийти</button></div></div>
         <p className="tutor-reset">Ліміт відновиться {resetText(account.resetAt)}. Нова розмова його не скидає.</p>
-        {!!conversation.length&&<div className="tutor-conversation" aria-label="Поточна розмова">{conversation.map((item,index)=><article key={index} className={item.role==='user'?'tutor-question-bubble':'tutor-answer'} tabIndex={item.role==='assistant'?-1:undefined} ref={index===conversation.length-1?answerRef:undefined}><p className="eyebrow">{item.role==='user'?'ТВОЄ ЗАПИТАННЯ':'РОЗУМНИК · ВІДПОВІДЬ'}</p><div>{item.content}</div></article>)}</div>}
+        {!!conversation.length&&<div className="tutor-conversation" aria-label="Поточна розмова">{conversation.map((item,index)=><article key={index} className={item.role==='user'?'tutor-question-bubble':'tutor-answer'} tabIndex={item.role==='assistant'?-1:undefined} ref={index===conversation.length-1?answerRef:undefined}><p className="eyebrow">{item.role==='user'?'ТВОЄ ЗАПИТАННЯ':'РОЗУМНИК · ВІДПОВІДЬ'}</p>{item.mode==='cards'?<RevisionCards text={item.content}/>:<div>{item.content}</div>}</article>)}</div>}
         {asking&&<Thinking/>}
         {exhausted&&!uncertain?<div className="tutor-notice"><h3>На сьогодні запити використано</h3><p>Нові будуть доступні після відновлення ліміту. Уроки й тести працюють далі.</p><a className="tutor-text-button" href="/tutor#professor">Про майбутній план «ПРОФЕСОР» →</a></div>:<form onSubmit={submit} aria-busy={asking}>
           <label htmlFor={uid+"-question"}>{conversation.length?"Уточни відповідь або постав нове запитання":"Твоє запитання"}</label>
@@ -107,8 +123,11 @@ export default function LessonTutor({grade,slug,lessonId,lessonTitle,initiallyOp
           <textarea id={uid+"-question"} rows={review?8:4} maxLength={2000} required disabled={busy||uncertain} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Напиши своє запитання. Наприклад: як працює інтернет?" aria-describedby={uid+"-privacy"}/>
           <fieldset className="coach-styles" disabled={busy||uncertain}>
             <legend>Як пояснити?</legend>
-            {Object.entries({auto:"На розсуд ШІ",simple:"Простими словами",steps:"За кроками",example:"На прикладі",hint:"Лише підказка"}).map(([key,title])=><button key={key} type="button" aria-pressed={style===key} onClick={()=>setStyle(key)}>{title}</button>)}
+            {Object.entries({auto:"На розсуд ШІ",simple:"Простими словами",steps:"За кроками",example:"На прикладі",hint:"Лише підказка",cards:"Картки",coach:"Тренування",plan:"План на 3 дні"}).map(([key,title])=><button key={key} type="button" aria-pressed={style===key} onClick={()=>setStyle(key)}>{title}</button>)}
           </fieldset>
+          {style==='cards'&&<p className="coach-note">Укажи тему. ШІ запропонує п’ять карток. Відкривай відповіді та повторюй складні картки без додаткових запитів.</p>}
+          {style==='coach'&&<p className="coach-note">ШІ ставить по одному запитанню й пояснює помилки. Кожна надіслана репліка використовує один запит.</p>}
+          {style==='plan'&&<p className="coach-note">Укажи тему, клас і що саме складно. Отримаєш план з вправами та самоперевіркою на три дні.</p>}
           <div className="tutor-form-bottom"><small>{message.length}/2000</small><button className="button button-primary" disabled={busy||(!message.trim()&&!uncertain)} type={uncertain?"button":"submit"} onClick={uncertain?()=>submit():undefined}>{asking?"Готую відповідь…":uncertain?"Перевірити відповідь":"Надіслати запитання"}</button></div>
           <p id={uid+"-privacy"} className="tutor-privacy">Для відповіді Cloudflare отримує запитання, до трьох попередніх пар запитань і відповідей та, за наявності, матеріал уроку. Не вводь приватних даних. Розмова зникне після оновлення сторінки або виходу. Запитання не записуємо в базу; відповіді зберігаємо до 24 годин для відновлення після збою. Пошук в інтернеті та завантаження файлів поки недоступні.</p>
         </form>}

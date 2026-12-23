@@ -63,7 +63,7 @@ export default function Arena({grade}){
  {phase!=='lobby'&&<button onClick={()=>lobby(false)}>{phase==='results'?'Повторити набір':'Завершити без результату'}</button>}</header>
  <div id="arena-stage" tabIndex={-1} key={phase+index}>
  {phase==='lobby'?<div className="arena-lobby">
-  <div><h2>Шість задач до фінішу</h2>
+  <div><a className="button button-outline" href={'/battle?grade='+grade}>Битва знань з Оріоном ↗</a><h2>Шість задач до фінішу</h2>
    <div className="job-picks">{['На рекорд','Удвох на одному пристрої'].map((s,i)=><button key={s} aria-pressed={duo===!!i} onClick={()=>mode(!!i)}>{s}</button>)}</div>
    <p>{duo?'Спочатку грає «Орбіта», потім «Комета». У кожної команди свій варіант тих самих шести задач. Передайте пристрій після першого раунду.':'Спробуй перевершити свій результат або скопіюй посилання для друга й порівняйте бали самостійно.'}</p>
    <p>По одному балу за правильну відповідь. Час необмежений.</p>

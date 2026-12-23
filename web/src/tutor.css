@@ -113,3 +113,10 @@ body:has(.coach-window[open]){overflow:hidden}
 .tutor-panel button:disabled{cursor:not-allowed}
 @media(max-width:650px){.tutor-plan-grid{grid-template-columns:1fr}.tutor-intro-tags span,.tutor-intro-tags a{font-size:.85rem}.tutor-thinking{gap:1rem;padding:1rem}.tutor-thinking-orb{width:42px;height:42px;flex-basis:42px}.tutor-question-bubble{max-width:96%}}
 @media(prefers-reduced-motion:reduce){.tutor-thinking-orb,.tutor-thinking-orb>i,.tutor-thinking-dots i{animation:none;transform:none}.tutor-thinking-dots i{opacity:1}}
+
+.tutor-panel .coach-note,.coach-cards{border:1px solid #536791;background:linear-gradient(130deg,#1a3047,#262449);border-radius:17px;color:#e6f5ff;padding:17px 20px;line-height:1.55}
+.coach-cards h3{line-height:1.35;margin:10px 0 15px;font-size:clamp(20px,2vw,28px);color:white}
+.coach-cards small{display:block;color:#adcde1;font-size:15px}
+.coach-cards p{color:#a8f7de}
+.coach-cards button{border:1px solid #7c96bf;border-radius:12px;padding:10px 16px;min-height:44px;background:#13223e;color:#fff;font:inherit;font-weight:700;margin:6px 9px 12px 0;cursor:pointer}
+.coach-cards button:hover{border-color:#8fefd9;background:#234955}

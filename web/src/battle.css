@@ -1,0 +1,31 @@
+.duel{max-width:960px;padding:clamp(18px,4vw,54px);border-radius:26px;background:radial-gradient(ellipse at 92% 0,#42336f,transparent 49%),linear-gradient(135deg,#152843,#101c33);border:1px solid #42597c;font-size:18px;line-height:1.5}
+.duel h1,.duel h2{font-size:clamp(23px,3vw,39px);margin:12px 0;letter-spacing:-.035em;line-height:1.25}
+.duel small{font-size:14px;color:#96e9d3;letter-spacing:.09em;font-weight:700}
+.duel p{max-width:67ch;color:#c9d9ef}
+.duel button,.duel a{display:inline-flex;align-items:center;min-height:46px;padding:11px 17px;border-radius:14px;border:1px solid #486182;background:#192c47;color:#f1f7ff;font:inherit;font-weight:700;cursor:pointer;margin:5px 7px 5px 0;text-decoration:none}
+.duel .uv-primary,.duel button[aria-pressed=true]{color:#0d2231;background:#86ead3}
+.duel button:hover:not(:disabled),.duel a:hover{border-color:#ccaaff;background:#38316a;color:#fff}
+.duel-row{display:flex;align-items:center;flex-wrap:wrap;margin:17px 0}
+.duel-row b{margin-right:15px}
+.duel-row button:disabled{cursor:default;opacity:.63}
+.duel-row button[data-result=yes]{background:#105548;border-color:#88f3da;opacity:1}
+.duel-row button[data-result=no]{background:#652439;border-color:#f59daa;opacity:1}
+.duel-track{color:#78f9de;display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.duel-track+.duel-track{color:#ffba7a;margin-bottom:34px}
+.duel-track strong{min-width:104px}
+.duel-track div{height:3px;background:linear-gradient(90deg,currentColor,#7994cb55);flex:1;position:relative;margin:0 23px}
+.duel-track svg{position:absolute;width:41px;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(-6px 0 8px currentColor)}
+@media(prefers-reduced-motion:no-preference){[data-calm=false] .duel-track svg{transition:left .48s ease-out}}
+.duel article{border-top:1px solid #354b6f;padding:20px 0}
+@media(max-width:540px){.duel{font-size:16px}.duel-row button{padding:10px}.duel-track strong{min-width:82px}}
+
+.duel{margin:28px auto;position:relative;overflow-wrap:anywhere;color:#f1f7ff}
+.duel:has(.duel-art){max-width:1220px;padding-right:min(34%,425px);overflow:hidden;isolation:isolate}
+.duel-art{position:absolute;right:0;top:50%;translate:0 -50%;width:36%;pointer-events:none;z-index:-1}
+@media(prefers-reduced-motion:no-preference){[data-calm=false] .duel-art use{animation:duel-lift 3s ease-in-out alternate infinite}[data-calm=false] .duel-art g[color="#ff8b63"] use{animation-delay:-2s}@keyframes duel-lift{to{transform:translateX(18px)}}}
+@media(max-width:900px){
+ .duel:has(.duel-art){padding-right:clamp(18px,4vw,54px)}
+ .duel-art{width:145px;top:0;translate:none}
+ .duel h1{max-width:calc(100% - 100px);margin-bottom:25px}
+}
+@media(max-width:485px){.duel-art{top:18px;width:109px}.duel h1{max-width:calc(100% - 75px)}.duel small{font-size:11px}}

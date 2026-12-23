@@ -1,0 +1,87 @@
+.uv{margin:32px auto;max-width:1340px;line-height:1.52;color:#f3f7ff;font-size:17px;overflow-wrap:anywhere}
+.uv h1,.uv h2,.uv h3{line-height:1.13;letter-spacing:-.036em;margin:0}
+.uv h1{font-size:clamp(34px,4vw,62px);margin-top:7px}
+.uv small{font-size:13px;font-weight:800;letter-spacing:.12em;color:#80e6d1}
+.uv p{color:#bbcbe2;font-size:16px;margin:14px 0}
+.uv button,.uv-wallet a,.uv input{background:#17263f;border:1px solid #40557a;border-radius:14px;color:#f3f8ff;font:inherit;font-weight:650;min-height:44px;padding:9px 15px;cursor:pointer}
+.uv input{min-width:0;width:100%;cursor:text;background:#091528}
+.uv a{color:#8fead8;font-weight:750;text-decoration:none}
+.uv button:hover:not(:disabled),.uv a:hover,.uv button[aria-pressed=true]{background:#1d3848;border-color:#7aecd9;color:#98ffeb}
+.uv button:disabled{opacity:.5;cursor:default}
+.uv .uv-primary{background:#78e4c8;color:#07212e;border-color:transparent}
+.uv-head,.uv-wallet,.uv-wallet button,.uv-controls,.uv-id,.uv-tabs,.uv form>div,.uv-shop>div,.uv-shop button{display:flex;align-items:center;gap:10px}
+.uv-head{justify-content:space-between;flex-wrap:wrap;margin-bottom:24px}
+.uv-wallet button{color:#fff;background:#202452;border-color:#575995}
+.uv-layout,.uv-links,.uv-options{display:grid;gap:18px;grid-template-columns:minmax(0,1.46fr) minmax(411px,1fr)}
+.uv-view,.uv-panel,.uv-links a{border:1px solid #364c71;border-radius:26px;background:linear-gradient(140deg,#192844,#0e1a2e 78%);padding:clamp(19px,2.1vw,32px);min-width:0}
+.uv-view{isolation:isolate;position:relative;min-height:540px;overflow:hidden;padding:0;background:radial-gradient(ellipse 85% 18% at 45% 97%,#0b152b 20%,transparent),radial-gradient(ellipse at 56% 66%,#557bc2 0%,#40478f 33%,transparent 68%),linear-gradient(155deg,#101d40 14%,#291f5c 55%,#8962cb)}
+.uv-view[data-world=ice]{background:radial-gradient(ellipse at 40% 64%,#4b9fc1,#1e4370 55%,#0d143b)}
+.uv-view[data-world=rose]{background:radial-gradient(ellipse at 54% 68%,#d181ae,#623e8c 52%,#221c4c 85%)}
+.uv-view:before,.uv-view:after{content:"";position:absolute;z-index:-1;inset:34% -18%;border:1px solid #a4cbff45;transform:rotate(-22deg);border-radius:100%}
+.uv-view:after{inset:22% -11%;transform:rotate(-31deg);border-style:dashed;opacity:.53}
+.uv-location{position:absolute;left:21px;top:18px;font-size:15px;font-weight:700;color:#e8efff}
+.uv-planet,.uv-moon{position:absolute;top:8%;right:10%;width:13%;aspect-ratio:1;border-radius:100%;background:radial-gradient(circle at 28% 27%,#fff8e3,#ffa398 25%,#cd699c 47%,#633d87 73%);box-shadow:0 0 45px #ffa1af55,inset 0 0 9px #ffdbea88}
+.uv-planet.rings:after{content:"";position:absolute;inset:35% -56%;border:6px solid #6cebfc;border-top:2px solid #96feff77;transform:rotate(-23deg);border-radius:50%}
+.uv-moon{top:29%;left:12%;width:6%;background:radial-gradient(circle at 25% 20%,#fff,#6deaff,#172259 72%)}
+.uv-dust i{position:absolute;background:#e9fcff;width:2px;height:2px;border-radius:50%}
+.uv-dust i:nth-child(7n){width:4px;height:4px;box-shadow:0 0 8px 2px #b0ffff}
+.uv-view canvas,.uv-poster{position:absolute;top:5%;width:100%;height:84%;touch-action:pan-y;cursor:grab}
+.uv-view canvas:active{cursor:grabbing}
+.uv-poster{display:grid;place-items:center;cursor:default}
+.uv-poster>svg{width:85%;max-height:93%}
+.uv-controls{position:absolute;bottom:16px;left:0;width:100%;justify-content:center;gap:6px}
+.uv-controls button{font-size:15px;background:#0b1934e8;border-color:#ffffff45;padding:8px 13px}
+.uv-controls button[aria-label]{font-size:22px;line-height:1;width:44px;padding:0}
+.uv-hearts{position:absolute;right:29%;top:35%;color:#ff97b8;font-size:32px;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){[data-calm=false] .uv-hearts{animation:uv-love 1.5s ease-out forwards}@keyframes uv-love{to{transform:translateY(-80px) scale(1.5);opacity:0}}}
+.uv-id .uv-face{width:68px;flex:none;background:#314368;padding:5px;border-radius:22px}
+.uv-id h2{font-size:clamp(23px,2vw,29px)}
+.uv-id span{color:#c8bcff;font-size:16px}
+.uv progress{width:100%;display:block;height:8px;margin:20px 0 7px;accent-color:#70e5cc}
+.uv-hint,.uv-panel [role=status]{font-size:15px;color:#c0cfe3}
+.uv-panel [role=status]:not(:empty){margin-top:12px;color:#85ebd6}
+.uv-tabs{gap:4px;flex-wrap:wrap;margin:22px 0 17px;border-bottom:1px solid #384969;padding-bottom:10px}
+.uv-tabs button{font-size:15px;flex:auto;padding:8px 5px;background:none;color:#c7d5ed;border-color:transparent}
+.uv form label,.uv h3{display:block;font-weight:700;font-size:18px;margin:18px 0 10px}
+.uv-links,.uv-options{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:17px}
+.uv-options{gap:8px;margin-top:10px}
+.uv-options button{padding:11px 3px;font-size:15px;display:grid;justify-items:center;gap:6px}
+.uv-options i,.uv-options svg{height:52px;width:52px;border-radius:50%}
+.uv-links a{color:white;font-size:19px;padding:18px 23px;border-radius:19px}
+.uv-links span{display:block;font-size:15px;color:#8ae4d3;margin-top:3px}
+.uv-shop>div{justify-content:space-between;margin:6px 0}
+.uv-shop button{font-size:15px;padding:6px 10px;gap:6px}
+.uv-shop button:first-child{border:0;background:transparent;padding-left:0;text-align:left}
+.uv-shop button:first-child:disabled{opacity:1}
+.uv-shop button:first-child:before{content:"";flex:0 0 11px;height:15px;background:var(--paint);clip-path:polygon(50% 0,100% 42%,50% 100%,0 42%)}
+.uv-shop button+button{flex:none}
+.uv-shop svg{width:15px}
+@media(min-width:921px){.uv-view{max-height:675px;position:sticky;top:10px}}
+@media(max-width:920px){
+ .uv-layout,.uv-links{grid-template-columns:1fr}
+ .uv-view{min-height:0;height:clamp(350px,79vw,535px)}
+ .uv-panel{padding:22px}
+}
+@media(max-width:530px){
+ .uv{margin:20px 0}
+ .uv-head{margin-bottom:15px}
+ .uv-head small{font-size:10px}
+ .uv-wallet button,.uv-wallet a{padding:6px 10px;font-size:15px}
+ .uv-view{height:clamp(325px,95vw,435px)}
+ .uv-view canvas,.uv-poster{top:8%;height:76%}
+ .uv-panel{padding:16px}
+ .uv-controls{bottom:9px;gap:4px}
+ .uv-controls button{padding-inline:8px;font-size:14px}
+ .uv-tabs{display:grid;grid-template-columns:1fr 1fr}
+ .uv-options button{font-size:14px}
+ .uv-shop button{font-size:14px}
+ .uv-panel p,.uv-hint{font-size:14px}
+}
+
+.uv form button{flex:none;white-space:nowrap}
+.uv progress{appearance:none;border:none;background:#354560;border-radius:6px;overflow:hidden}
+.uv progress::-webkit-progress-bar{background:#354560}
+.uv progress::-webkit-progress-value{background:linear-gradient(90deg,#70e5cc,#95a4fa)}
+.uv-ranks summary{font-size:16px;font-weight:700;color:#93e7d5;cursor:pointer}
+.uv-ranks div{display:flex;gap:8px;justify-content:space-between;font-size:15px;padding:7px 0;border-bottom:1px solid #364567}
+.uv-ranks b{flex:none;color:#a8f1da}

@@ -88,7 +88,7 @@ export default function Achievements({data,grade}){
  const routes={subjects:pageUrl('/',grade)+'#subjects',missions:pageUrl('/missions',grade),daily:pageUrl('/daily-practice',grade)};
  const names={topic:'Пройдені теми',daily:'Правильні відповіді у завданнях дня',mission:'Завершені місії',plan:'Дні з виконаною справою'};
  return <section className="page-wrap xp-page">
-  <div className="xp-heading"><div><span>{grade} КЛАС · {earned.length} ІЗ {badges.length} ВІДЗНАК</span><h1>Мої досягнення</h1></div><a href={pageUrl('/portfolio',grade)}>Сертифікати →</a></div>
+  <div className="xp-heading"><div><span>{grade} КЛАС · {earned.length} ІЗ {badges.length} ВІДЗНАК</span><h1>Мої досягнення</h1></div><a href={pageUrl('/universe',grade)}>Мій всесвіт ✦</a><a href={pageUrl('/portfolio',grade)}>Сертифікати →</a></div>
   <section className="xp-level"><Pixel name={level>=5?'crown':'gem'}/><div><div><b>Рівень {level}</b><strong>{xp} XP</strong></div>
    <progress value={xp%100} max={100} aria-label="Поступ до наступного рівня"/><span>До рівня {level+1} залишилося {100-xp%100} XP</span></div>
   </section>
