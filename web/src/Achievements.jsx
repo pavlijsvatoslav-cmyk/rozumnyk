@@ -1,3 +1,4 @@
+import {isMilestone,StreakCelebration,StreakPreview} from './StreakMilestones.jsx';
 import {daysText} from './streak.js';
 import React,{useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
@@ -36,7 +37,7 @@ export function RewardBar({grade,subjects,data,streak}){
  useEffect(()=>{
   const old=previousDay.current;previousDay.current=streak;
   if(streak.active&&streak.current&&(!old.active||old.today!==streak.today)){
-   setQueue(q=>[...q,{icon:'flame',streak:true,earned:true,title:streak.current===2?'Стрік відкрито!':'Стрік продовжено!',duration:daysText(streak.current)}]);
+   setQueue(q=>[...q,{icon:'flame',streak:true,day:streak.current,earned:true,title:'Стрік продовжено!',duration:daysText(streak.current)}]);
   }
  },[streak]);
  useEffect(()=>{
@@ -59,10 +60,13 @@ export function RewardBar({grade,subjects,data,streak}){
   const timer=setTimeout(()=>setQueue(q=>q.slice(1)),toast.earned?4700:2350);
   return()=>clearTimeout(timer);
  },[toast]);
- const notice=toast&&<aside className={'xp-toast'+(toast.earned?'':' xp-plain')} role="status" aria-atomic="true" key={toast.icon}>
+ const dismiss=()=>setQueue(q=>q.slice(1));
+ const notice=toast?.streak&&isMilestone(toast.day)
+  ?<StreakCelebration key={toast.day} day={toast.day} dismiss={dismiss}/>
+  :toast&&<aside className={'xp-toast'+(toast.earned?'':' xp-plain')} role="status" aria-atomic="true" key={toast.icon}>
   <Pixel name={toast.icon}/><div><strong>{toast.streak?toast.title:toast.earned?'Досягнення здобуто!':'Завдання виконано!'}</strong>
    {toast.streak?<span>{toast.duration} поспіль</span>:<><span>{toast.title}</span><small>+{toast.points} XP{toast.points>toast.bonus?' · з них бонус +'+toast.bonus:''}</small></>}</div>
-  <button type="button" aria-label="Закрити сповіщення" onClick={()=>setQueue(q=>q.slice(1))}>×</button>
+  <button type="button" aria-label="Закрити сповіщення" onClick={dismiss}>×</button>
  </aside>;
  return <>
   <button type="button" className="xp-calendar" aria-haspopup="dialog" onClick={openCalendar}>
@@ -88,6 +92,7 @@ export default function Achievements({data,grade}){
   <section className="xp-level"><Pixel name={level>=5?'crown':'gem'}/><div><div><b>Рівень {level}</b><strong>{xp} XP</strong></div>
    <progress value={xp%100} max={100} aria-label="Поступ до наступного рівня"/><span>До рівня {level+1} залишилося {100-xp%100} XP</span></div>
   </section>
+  <StreakPreview/>
   <details className="xp-rules"><summary>Як заробити бали?</summary>
    {Object.entries(activity).map(([key,n])=><div key={key}><span>{names[key]}</span><b>{n} × {rates[key]} = {n*rates[key]} XP</b></div>)}
    <div><span>Бонуси за відзнаки</span><b>+{bonuses} XP</b></div>
