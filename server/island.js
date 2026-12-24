@@ -1,5 +1,5 @@
 import {json} from './tutor.js';
-import {heroes,pets,worlds,categories,items} from '../web/src/universe.js';
+import {heroes,pets,worlds,categories,items,validTown} from '../web/src/universe.js';
 
 const table=`CREATE TABLE IF NOT EXISTS universe_saves (
  user_id TEXT NOT NULL REFERENCES tutor_users(id) ON DELETE CASCADE,
@@ -19,8 +19,9 @@ function validDay(row){
   Number.isInteger(row[1])&&row[1]>0&&row[1]<=1023;
 }
 function valid(s){
- const allowed=['hero','pet','world','owned','worn','wins','days','missions'];
+ const allowed=['hero','pet','world','owned','worn','wins','days','missions','town'];
  return s&&typeof s==='object'&&Object.keys(s).every(k=>allowed.includes(k))&&
+  (!Object.hasOwn(s,'town')||validTown(s.town))&&
   has(heroes,s.hero)&&has(pets,s.pet)&&has(worlds,s.world)&&
   list(s.owned,items.map(i=>i[0]))&&list(s.worn,s.owned)&&list(s.wins,Object.keys(categories))&&
   list(s.missions,['garden','ride','words'])&&Array.isArray(s.days)&&s.days.length<=3200&&s.days.every(validDay);
@@ -29,7 +30,7 @@ function union(a,b){return [...new Set([...a,...b])]}
 function combine(s,old){
  const days=new Map();
  for(const [day,flags] of [...old.days,...s.days])days.set(day,(days.get(day)||0)|flags);
- return {...s,days:[...days],missions:union(s.missions,old.missions),wins:union(s.wins,old.wins),owned:union(s.owned,old.owned)};
+ return {...(old.town?{town:old.town}:{}),...s,days:[...days],missions:union(s.missions,old.missions),wins:union(s.wins,old.wins),owned:union(s.owned,old.owned)};
 }
 export async function syncIsland(db,user,grade,body,now){
  const conflict=()=>json({error:'Інший пристрій оновив острів. Звір обидва варіанти ще раз.'},409);

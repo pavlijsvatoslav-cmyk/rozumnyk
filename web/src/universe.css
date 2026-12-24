@@ -113,3 +113,9 @@
 .uv-mini{position:absolute;bottom:18%;left:5%;color:white;background:#101f39;border-radius:10px;padding:0 6px}
 @keyframes uv-drop{from{transform:translate(55px,-680px)}to{transform:translate(-55px,680px)}}
 @media(prefers-reduced-motion:reduce){.uv-weather i{animation:none}}
+
+.uv-landscape{display:grid;gap:4px;margin:7px 0 3px;min-width:0}
+.uv-landscape svg{width:100%;max-height:145px;display:block;border-radius:12px;background:#122342;overflow:hidden;margin-bottom:5px}
+.uv-sync .uv-include{display:flex;align-items:center;gap:12px;min-height:46px;margin:15px 0 0;font-weight:700;color:#eef7ff;cursor:pointer}
+.uv-include input[type=checkbox]{width:21px;height:21px;flex-shrink:0;accent-color:#76e9d1;cursor:pointer}
+.uv-sync{scroll-margin-top:20px}

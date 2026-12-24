@@ -44,3 +44,22 @@ export function buy(p,xp,id){
  if(!item||p.owned.includes(id)||item[2]>balance(p,xp))return p;
  return {...p,owned:[...p.owned,id],worn:[...p.worn,id]};
 }
+
+export const projects=[['Дім','Лісова галявина',0,'/mentor'],['Бібліотека','Книжковий мис',30,'/offline'],['Лабораторія','Острів відкриттів',90,'/expeditions']];
+export const weatherLabels=['Ясно','Дощ','Сніг'];
+export const townKey=grade=>'rz:site:'+grade;
+// An untouched device has no layout. An explicitly cleared layout is a valid save.
+export function readTown(grade){
+ try{
+  const raw=JSON.parse(localStorage.getItem(townKey(grade)));
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+  if(!['0','1','2','night','weather'].some(k=>Object.hasOwn(raw,k)))return null;
+  return {0:raw[0]===true,1:raw[1]===true,2:raw[2]===true,night:raw.night===true,
+   weather:[0,1,2].includes(raw.weather)?raw.weather:0};
+ }catch{return null}
+}
+export function validTown(t){
+ return !!t&&typeof t==='object'&&!Array.isArray(t)&&Object.keys(t).length===5&&
+  ['0','1','2','night'].every(k=>Object.hasOwn(t,k)&&typeof t[k]==='boolean')&&
+  Object.hasOwn(t,'weather')&&[0,1,2].includes(t.weather);
+}

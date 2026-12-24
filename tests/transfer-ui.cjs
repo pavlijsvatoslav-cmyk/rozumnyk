@@ -34,7 +34,7 @@ for(const letter of ['a','b','c']){
  db.prepare('INSERT INTO tutor_sessions VALUES(?,?,?)').run(await hash(letter.repeat(64)),id,now+600000);
 }
 
- handle=(req,body)=>progress(new Request(origin+req.url,{method:req.method,headers:{Origin:origin,'Content-Type':'application/json',Cookie:COOKIE+'='+'a'.repeat(64)},body:body||undefined}),env,{9:{geometry:[{}]}},now);
+ handle=(req,body)=>progress(new Request(origin+req.url,{method:req.method,headers:{Origin:origin,'Content-Type':'application/json',Cookie:COOKIE+'='+'a'.repeat(64)},body:body||undefined}),env,{9:{geometry:[{},{},{},{}]}},now);
  browser=await chromium.launch({executablePath:process.env.BROWSER_BIN||(process.platform==='win32'?'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe':undefined),headless:true});
  const context=await browser.newContext({viewport:{width:1366,height:940},reducedMotion:'no-preference',timezoneId:'Europe/Kyiv'});
  const page=await context.newPage(),errors=[];
@@ -53,7 +53,10 @@ for(const letter of ['a','b','c']){
  await page.locator('#uv-name').fill('Орбіта');await tap('Зберегти');
  await tap('Улюбленці');await tap('Хмарка');await tap('Крамниця');
  await tap('Приміряти — Сонячна корона');await tap('Придбати Сонячна корона за 3');
- await page.evaluate(()=>localStorage.setItem('rozumnyk-progress-v3',JSON.stringify({'9:geometry:1':{passed:true,score:4,total:5,at:Date.now()}})));
+ await page.evaluate(()=>localStorage.setItem('rozumnyk-progress-v3',JSON.stringify(Object.fromEntries([1,2,3,4].map(i=>['9:geometry:'+i,{passed:true,score:4,total:5,at:Date.now()}])))));
+ await page.reload();await tap('Будівництво');
+ for(const name of ['Дім','Бібліотека','Лабораторія'])await tap('Збудувати · '+name);
+ await tap('Ніч');await tap('Сніг');
  await tap('Перевірити вхід');await tap('Зберегти в акаунті');
  await page.locator('.uv-sync [role=status]').filter({hasText:'Збережено'}).waitFor();
  await page.locator('.uv-sync').scrollIntoViewIfNeeded();await fit();await capture('detail-save');
@@ -64,12 +67,29 @@ for(const letter of ['a','b','c']){
  await other.goto(base+'/universe?grade=9');
  await click2('Перевірити вхід');await click2('Відновити');
  await other.locator('.uv-sync [role=status]').filter({hasText:'відновлено'}).waitFor();
+ await click2('Будівництво');
+ for(const name of ['Дім','Бібліотека','Лабораторія'])await other.getByRole('button',{name:'Прибрати · '+name,exact:true}).waitFor();
+ const climates=async()=>other.locator('.uv-town button[aria-pressed=true]').allTextContents();
+ assert.deepEqual(await climates(),['Ніч','Сніг']);
+ assert.equal(await other.locator('.uv-landscape').count(),2);
  const restored=await other.evaluate(()=>JSON.parse(localStorage.getItem('rz:universe:1:9')));
  assert.notEqual(restored.name,'Орбіта');assert.deepEqual({...restored,name:'Орбіта'},await profile());
  assert.equal(await other.evaluate(()=>JSON.parse(localStorage.getItem('rozumnyk-progress-v3'))?.['9:geometry:1']?.score),4);
  assert(await other.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  if(process.argv.includes('--screens'))await other.locator('.uv-sync').screenshot({path:'../detail-restore.png'});
- console.log('Island OK');
+ await click2('День');await click2('Дощ');await click2('Прибрати · Дім');
+ await other.getByRole('checkbox',{name:'Переносити будівлі, час доби й погоду'}).uncheck();
+ await click2('Відновити');
+ await other.locator('.uv-sync [role=status]').filter({hasText:'відновлено'}).waitFor();
+ assert.deepEqual(await climates(),['День','Дощ']);
+ await click2('Зберегти в акаунті');
+ await other.locator('.uv-sync [role=status]').filter({hasText:'Збережено'}).waitFor();
+ await other.reload();await click2('Перевірити вхід');await click2('Відновити');
+ await other.locator('.uv-sync [role=status]').filter({hasText:'відновлено'}).waitFor();
+ await click2('Будівництво');
+ assert.deepEqual(await climates(),['Ніч','Сніг']);
+ await other.getByRole('button',{name:'Прибрати · Дім'}).waitFor();
+ console.log('Island transfer, buildings, weather, opt-out OK');
  await open('/battle?grade=9');await tap('Українська мова');
  await page.evaluate(()=>{Math.random=()=>.1});await tap('Почати битву →');
  const bank=[],wrong=[];

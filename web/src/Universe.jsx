@@ -1,7 +1,7 @@
 import IslandSync from './IslandSync.jsx';
 import React,{useEffect,useState,useRef} from 'react';
 import {useSky} from './Atmosphere.jsx';
-import {heroes,pets,worlds,ranks,items,profile,profileKey,balance,buy,updateProfile} from './universe.js';
+import {heroes,pets,worlds,ranks,items,profile,profileKey,balance,buy,updateProfile,projects,weatherLabels,townKey,readTown} from './universe.js';
 import {pageUrl} from './state.js';
 import './universe.css';
 
@@ -77,7 +77,6 @@ function View({p,stage,mood,play}){
   </div>
  </div>
 }
-const projects=[['Дім','Лісова галявина',0,'/mentor'],['Бібліотека','Книжковий мис',30,'/offline'],['Лабораторія','Острів відкриттів',90,'/expeditions']];
 const tabs=['Профіль','Улюбленці','Світи','Крамниця','Будівництво'];
 function Choice({list,value,choose}){
  return <div className="uv-options">{list.map(([id,label,color,tint])=>
@@ -88,6 +87,7 @@ function Choice({list,value,choose}){
 }
 export default function Universe({grade,data,streak}){
  const [p,set]=useState(()=>profile(grade)),[draft,edit]=useState(p.name);
+ const [town,build]=useState(()=>readTown(grade)||{});
  const [tab,show]=useState(location.hash==='#shop'?3:0);
  const [preview,tryOn]=useState(null),[info,tell]=useState(''),[mood,play]=useState(0);
  const {xp,level}=data,crystals=balance(p,xp);
@@ -95,6 +95,7 @@ export default function Universe({grade,data,streak}){
  const pet=get(pets,p.pet),stage=level>=6?3:level>=2?2:1;
  useEffect(()=>{
   function sync(event){
+   if(event.type!=='storage'||!event.key||event.key===townKey(grade))build(readTown(grade)||{});
    if(event.type==='storage'&&event.key&&event.key!==profileKey(grade))return;
    const latest=profile(grade);set(latest);edit(latest.name);tryOn(null);
   }
@@ -108,11 +109,9 @@ export default function Universe({grade,data,streak}){
  }
  function select(key,v){change(last=>({...last,[key]:v}))}
  function greet(){play(n=>n+1);tell(pet[1]+[' знаходить зоряний пил!',' радісно ловить промінь!',' дарує тобі сердечко!'][mood%3])}
- const site='rz:site:'+grade;
- const [town,build]=useState(()=>{try{return JSON.parse(localStorage.getItem(site))||{}}catch{return {}}});
  function arrange(change){
   const next={...town,...change};build(next);
-  try{localStorage.setItem(site,JSON.stringify(next));tell('Збережено на пристрої.')}catch{tell('Зміни доступні до перезавантаження.')}
+  try{localStorage.setItem(townKey(grade),JSON.stringify(next));tell('Збережено на пристрої.')}catch{tell('Зміни доступні до перезавантаження.')}
  }
  const built=projects.map(([, ,goal],i)=>!!town[i]&&xp>=goal);
  const display={...p,worn:preview?[...p.worn,preview]:p.worn,built,night:town.night,weather:town.weather};
@@ -172,8 +171,8 @@ export default function Universe({grade,data,streak}){
     {built[i]&&<a href={pageUrl(path,grade)}>Увійти →</a>}</div>)}
     <h3>Час і погода</h3>
     {['День','Ніч'].map((n,i)=><button key={n} aria-pressed={!!town.night===!!i} onClick={()=>arrange({night:!!i})}>{n}</button>)}
-    <div>{['Ясно','Дощ','Сніг'].map((n,i)=><button key={n} aria-pressed={(town.weather||0)===i} onClick={()=>arrange({weather:i})}>{n}</button>)}</div>
-    <p>Забудова й погода зберігаються лише на цьому пристрої.</p></div>}
+    <div>{weatherLabels.map((n,i)=><button key={n} aria-pressed={(town.weather||0)===i} onClick={()=>arrange({weather:i})}>{n}</button>)}</div>
+    <p>Зміни зберігаються на пристрої. <a href="#island-sync">Перенести острів →</a></p></div>}
     <div role="status">{info}</div>
    </div>
   </div>
@@ -185,7 +184,7 @@ export default function Universe({grade,data,streak}){
    <a href={pageUrl('/league',grade)}>Ліга <span>Математичний тур →</span></a>
    <a href={pageUrl('/expeditions',grade)}>Експедиції <span>Від атома до міста →</span></a>
   </nav>
-  <IslandSync grade={grade} onApplied={result=>{set(result);tryOn(null);tell('');edit(result.name)}}/>
+  <IslandSync grade={grade} onApplied={result=>{build(readTown(grade)||{});set(result);tryOn(null);tell('');edit(result.name)}}/>
   <p>До збереження в акаунті твій острів живе в цьому браузері. Псевдонім завжди залишається на пристрої. Використовуй вигадане ім’я.</p>
  </section>
 }

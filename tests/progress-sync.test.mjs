@@ -50,6 +50,10 @@ test('island snapshots require the same session and grade, disallow private fiel
  assert.equal((await read()).snapshot,null);
  const base={hero:'nova',pet:'fox',world:'grove',owned:['bow'],worn:['bow'],wins:['words'],days:[[20325,1]],missions:['garden']};
  const post={proof,island:'merge',revision:0,snapshot:base};
+ const town={0:true,1:false,2:true,night:true,weather:2};
+ for(const invalid of [null,[],{}, {...town,name:'private'}, {...town,night:1},{...town,0:2},{...town,weather:-1},{...town,weather:'2'}]){
+  assert.equal((await call('a',{...post,snapshot:{...base,town:invalid}})).status,400);
+ }
  for(const patch of [{name:'private'},{xp:500},{wins:['bad']},{worn:['moon']},{days:[[2,4096]]},{owned:['bow','bow']},{hero:'invalid'},{missions:['x']}]){
   assert.equal((await call('a',{...post,snapshot:{...base,...patch}})).status,400);
  }
@@ -60,10 +64,15 @@ test('island snapshots require the same session and grade, disallow private fiel
  assert.deepEqual(parallel.map(r=>r.status).sort(),[200,409]);
  const saved=await read();
  assert.equal(saved.revision,1);assert.deepEqual(saved.snapshot,base);
- const newer={...base,pet:'cat',world:'ice',owned:['moon'],worn:[],days:[[20325,512],[20326,4]],wins:['math']};
+ const newer={...base,town,pet:'cat',world:'ice',owned:['moon'],worn:[],days:[[20325,512],[20326,4]],wins:['math']};
  const merged=await call('a',{...post,snapshot:newer,revision:1});
  assert.deepEqual(merged.snapshot,{...newer,days:[[20325,513],[20326,4]],wins:['math','words'],owned:['moon','bow']});
  assert.equal((await call('a',post)).status,409);
+ const legacy=await call('a',{...post,revision:2});
+ assert.deepEqual(legacy.snapshot.town,town);
+ const clear={0:false,1:false,2:false,night:false,weather:0};
+ const removed=await call('a',{...post,revision:3,snapshot:{...base,town:clear}});
+ assert.deepEqual(removed.snapshot.town,clear);
  for(const [letter,grade] of [['a',6],['b',5]]){
   const other=await call(letter,undefined,grade);
   assert.equal((await call(letter,{proof:other.proof,island:'view'},grade)).snapshot,null);
@@ -90,4 +99,26 @@ test('local island transfer keeps the nickname local and merges time independent
   assert.equal(rewards(6,[]).xp,0);
   assert.deepEqual(profile(6).wins,[]);
  }finally{delete globalThis.localStorage;delete globalThis.window}
+});
+
+test('layout transfer is optional and scoped to one grade, including older local data',async()=>{
+ const {snapshot,restore}=await import('../web/src/islandTransfer.js');
+ const {townKey,readTown}=await import('../web/src/universe.js');
+ const map=new Map();
+ globalThis.localStorage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
+ try{
+  const legacy=snapshot(5);
+  assert.equal(legacy.town,undefined);
+  const current={0:true,1:true,2:true,night:true,weather:2};
+  localStorage.setItem(townKey(5),JSON.stringify({...current,notes:'private'}));
+  assert.deepEqual(snapshot(5).town,current);
+  assert.equal(snapshot(5,false).town,undefined);
+  assert.equal(snapshot(6).town,undefined);
+  restore(5,legacy);assert.deepEqual(readTown(5),current);
+  const daytime={...current,night:false,weather:0};
+  restore(5,{...legacy,town:daytime},false);assert.deepEqual(readTown(5),current);
+  restore(5,{...legacy,town:daytime});assert.deepEqual(readTown(5),daytime);
+  localStorage.setItem(townKey(5),JSON.stringify({1:true,weather:1}));
+  assert.deepEqual(snapshot(5).town,{0:false,1:true,2:false,night:false,weather:1});
+ }finally{delete globalThis.localStorage}
 });
