@@ -1,3 +1,4 @@
+import {studyToday} from './streak.js';
 import React,{useState} from 'react';
 import {pageUrl} from './state.js';
 import './labs.css';
@@ -148,7 +149,46 @@ function Analyst({level,pass}){
 function Check({hint,onClick}){
  return <><button className="learn-main" onClick={onClick}>Перевірити рішення →</button><div className="job-hint" role="status">{hint}</div></>
 }
+function Architect({level,pass}){
+ const [w,width]=useState(3),[h,height]=useState(3),[hint,say]=useState('');
+ const [area,length,name]=[[24,20,'Читальна зала'],[35,24,'Майстерня'],[48,28,'Музична студія']][level];
+ const check=()=>w*h!==area?say('Спочатку знайди пари чисел із добутком '+area+'.'):2*(w+h)!==length?say('Площа підходить. Перевір суму довжин чотирьох стін.'):pass(w+' × '+h+' = '+area+' м². Довжина стін — '+length+' м.');
+ return <><div className="job-screen">
+ <svg viewBox="0 0 360 320" role="img" aria-label={'План кімнати '+w+' на '+h+' метрів'}>
+ <defs><pattern id="floorGrid" width="25" height="25" patternUnits="userSpaceOnUse"><rect width="25" height="25" stroke="#8db4e2" fill="#21508a"/></pattern></defs>
+ <g transform={'translate('+(180-w*12.5)+' '+(160-h*12.5)+')'}>
+ <rect width={25*w} height={25*h} fill="url(#floorGrid)" stroke="#89f9d4" strokeWidth="6"/>
+ <path stroke="#21508a" strokeWidth="8" d="M21 0h28"/><path d="M20 0V28A28 28 0 0 0 48 0" fill="none" stroke="white"/>
+ <g fill="white" fontSize="16" textAnchor="middle"><text x={12.5*w} y="-12">{w} м</text><text x={-25} y={12.5*h}>{h} м</text></g></g></svg>
+ <div className="job-stats"><span>Площа<b>{w*h} м²</b></span><span>Периметр<b>{2*(w+h)} м</b></span></div>
+ </div><div className="job-desk"><h2>{name}</h2><p>Спроєктуй прямокутну кімнату площею {area} м² і периметром {length} м. Одна клітинка — квадратний метр.</p>
+ {[[w,width,'Ширина'],[h,height,'Довжина']].map(([v,set,label])=><label key={label}>{label} · {v} м<input type="range" min="3" max="10" value={v} onChange={e=>{set(+e.target.value);say('')}}/></label>)}
+ <Check hint={hint} onClick={check}/></div></>
+}
+function Programmer({level,pass}){
+ const [code,write]=useState([]),[hint,say]=useState('');
+ const wall=[[6,11,18],[1,6,11,12,23],[5,6,7,13,16,17,18]][level];
+ const moves=[['↑',-5],['→',1],['↓',5],['←',-1]];
+ const path=[0];let problem='';
+ for(const i of code){
+  const at=path.at(-1),n=at+moves[i][1];
+  if(n<0||n>=25||Math.abs(n%5-at%5)>1||wall.includes(n)){problem='Команда '+path.length+' веде в перешкоду або за межі поля.';break}
+  path.push(n);
+ }
+ function edit(next){write(next);say('')}
+ return <><div className="job-screen"><svg viewBox="0 0 300 300" role="img" aria-label={'Маршрут від верхнього лівого кута до нижнього правого. Номери перешкод від 1 до 25 по рядках — '+wall.map(n=>n+1).join(', ')}>
+ {Array.from({length:25},(_,i)=><rect key={i} x={i%5*60+3} y={Math.floor(i/5)*60+3} rx="10" width="54" height="54" fill={wall.includes(i)?'#985165':i===24?'#ffc674':'#214066'}/>)}
+ <polyline points={path.map(n=>(30+n%5*60)+','+(30+Math.floor(n/5)*60)).join(' ')} fill="none" stroke="#73efcf" strokeWidth="6" strokeLinejoin="round"/>
+ <circle cx={path.at(-1)%5*60+30} cy={Math.floor(path.at(-1)/5)*60+30} r="16" fill="white" stroke="#53dbd5" strokeWidth="6"/></svg>
+ </div><div className="job-desk"><h2>Маршрут робота</h2><p>Доведи робота до жовтої клітинки. Червоні блоки перекриті. Склади програму з 8 команд.</p>
+ <div className="job-picks">{moves.map(([icon],i)=><button key={icon} aria-label={['Вгору','Праворуч','Вниз','Ліворуч'][i]} disabled={code.length>=8||!!problem} onClick={()=>edit([...code,i])}>{icon}</button>)}</div>
+ <p aria-live="polite">{code.map(i=>moves[i][0]).join(' ')} · {code.length}/8 {problem}</p>
+ <div className="job-picks"><button onClick={()=>edit(code.slice(0,-1))}>Скасувати крок</button><button onClick={()=>edit([])}>Очистити</button></div>
+ <Check hint={hint} onClick={()=>!problem&&path.at(-1)===24?pass('Алгоритм досяг мети за 8 кроків.'):say(problem||'До фінішу треба зміститися на чотири клітинки праворуч і чотири вниз.')}/></div></>
+}
 const jobs={
+ architecture:['Архітектор','Архітектура',Architect,'M2 11 12 2l10 9M5 9v12h14V9M10 21v-8h4v8'],
+ programming:['Програміст','Алгоритми',Programmer,'M7 6l-5 6 5 6m10-12 5 6-5 6m-3-15-4 18'],
  engineering:['Інженер з енергетики','Енергія',Solar,'M14 2 4 14h7l-1 8 10-13h-7Z'],
  logistics:['Логіст','Маршрути',Delivery,'M3 4h6v6H3z M15 14h6v6h-6z M9 7h8v4 M15 17H6v-4'],
  design:['UX-дизайнер','Дизайн',Design,'M3 3h18v18H3z M3 9h18 M10 9v12 M6 6h1'],
@@ -165,13 +205,14 @@ export default function Simulators({grade}){
   history.replaceState(null,'',pageUrl('/simulators?job='+k,grade));
  }
  function pass(message){
+  studyToday();
   const next=Array.from(new Set([...done,job+level]));
   set(next);tell(message);try{localStorage.setItem(key,JSON.stringify(next))}catch{warn(true)}
  }
- const ids=Object.keys(jobs),next=ids[(ids.indexOf(job)+1)%ids.length];
+ const ids=['engineering','logistics','design','digital','architecture','programming'],next=ids[(ids.indexOf(job)+1)%ids.length];
  return <section className="learn job">
  <header><div><small>ПРОФОРІЄНТАЦІЯ</small><h1>Симулятори професій</h1></div><a href={pageUrl('/career-guide',grade)}>Тест інтересів ↗</a></header>
- <nav className="job-list" aria-label="Професії">{ids.map(k=><button key={k} aria-pressed={job===k} onClick={()=>choose(k,0)}>
+ <nav style={{gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,190px),1fr))'}} className="job-list" aria-label="Професії">{ids.map(k=><button key={k} aria-pressed={job===k} onClick={()=>choose(k,0)}>
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={jobs[k][3]}/></svg>
  <span>{jobs[k][1]}<small>{[0,1,2].filter(n=>done.includes(k+n)).length} з 3 виконано</small></span></button>)}</nav>
  <div className="job-level"><h2>{name}</h2><div className="job-picks">{[0,1,2].map(i=><button key={i} aria-pressed={level===i} onClick={()=>choose(job,i)}>Задача {i+1}{done.includes(job+i)&&' ✓'}</button>)}</div></div>

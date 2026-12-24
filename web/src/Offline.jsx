@@ -1,3 +1,4 @@
+import {Reminders} from './Reminders.jsx';
 import React,{useState,useEffect} from 'react';
 import {pageUrl} from './state.js';
 
@@ -78,9 +79,9 @@ export function Offline({grade,catalog}){
  return <section className="rz shelf"><small>РОЗУМНИК</small><h1>Застосунок і офлайн-доступ</h1>
  <section className="rz-box"><h2>{installed?'Застосунок встановлено':'Розумник на головному екрані'}</h2>
  {!installed&&(ready?<button onClick={install}>Встановити застосунок</button>:<p>На iPhone відкрий сайт у Safari, натисни «Поділитися» й додай на початковий екран. На Android відкрий меню браузера та вибери встановлення або додавання на головний екран.</p>)}
- <p>Відкрий предмет з інтернетом і збережи його. Без мережі можна читати доступні теми, робити нотатки й повторювати картки. Для перевірки тестів, ШІ та спільних матеріалів потрібне з’єднання.</p>
+ <p>Відкрий предмет з інтернетом і збережи його. Після першого завантаження застосунку офлайн доступні нові 3D-експедиції. У збережених предметах можна читати доступні теми, робити нотатки й повторювати картки. Для перевірки тестів, ШІ та спільних матеріалів потрібне з’єднання.</p>
  <a href={pageUrl('/',grade)+'#subjects'}>До предметів →</a></section>
- <h2>Збережені предмети</h2>
+ <Reminders grade={grade}/><h2>Збережені предмети</h2>
  {error&&<p role="alert">{error}</p>}
  {files&&!books.length&&<p>Тут з’являться предмети, які ти збережеш у цьому браузері.</p>}
  {books.map(s=><article className="rz-box" key={s.grade+s.slug}><a href={pageUrl('/subject/'+s.slug,s.grade)}>{s.icon} {s.name} · {s.grade} клас →</a><SaveSubject slug={s.slug} grade={s.grade} onChange={refresh}/></article>)}

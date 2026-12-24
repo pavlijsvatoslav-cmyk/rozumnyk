@@ -138,5 +138,5 @@ export default function LessonTutor({grade,slug,lessonId,lessonTitle,initiallyOp
   </section>;
 }
 export function TutorPilotPage() {
-  return <section className="page-wrap tutor-pilot"><header className="tutor-intro"><p className="eyebrow">ЦІКАВІСТЬ БЕЗ МЕЖ ПРЕДМЕТА</p><h1>Твоє запитання.<br/><em>Зрозуміла відповідь.</em></h1><p>Пиши своїми словами. Не потрібно обирати тему зі списку — помічник відповідає на запитання з різних сфер і враховує уточнення в поточній розмові.</p><div className="tutor-intro-tags"><span>6 безкоштовних запитів на день</span><span>Вхід через пошту</span><a href="#professor">План «ПРОФЕСОР» ↓</a></div></header><LessonTutor initiallyOpen/><TutorPlans/></section>;
+  return <section className="page-wrap tutor-pilot"><header className="tutor-intro"><p className="eyebrow">ЦІКАВІСТЬ БЕЗ МЕЖ ПРЕДМЕТА</p><h1>Твоє запитання.<br/><em>Зрозуміла відповідь.</em></h1><p>Пиши своїми словами. Не потрібно обирати тему зі списку — помічник відповідає на запитання з різних сфер і враховує уточнення в поточній розмові.</p><div className="tutor-intro-tags"><span>6 безкоштовних запитів на день</span><span>Вхід через пошту</span><a href={"/mentor"+location.search}>Наставник · план на тиждень →</a><a href="#professor">План «ПРОФЕСОР» ↓</a></div></header><LessonTutor initiallyOpen/><TutorPlans/></section>;
 }

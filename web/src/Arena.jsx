@@ -59,7 +59,7 @@ export default function Arena({grade}){
   if(!duo)try{localStorage.setItem(key,String(Math.max(best(key),score(banks[0],next))))}catch{tell('Не вдалося зберегти рекорд у браузері.')}
  }
  return <section className="learn arena">
- <header><div><small>МАТЕМАТИКА · {grade} КЛАС</small><h1>Навчальні змагання</h1></div>
+ <header><div><small>МАТЕМАТИКА · {grade} КЛАС</small><h1>Навчальні змагання</h1><a href={'/league?grade='+grade}>Тижнева ліга ↗</a></div>
  {phase!=='lobby'&&<button onClick={()=>lobby(false)}>{phase==='results'?'Повторити набір':'Завершити без результату'}</button>}</header>
  <div id="arena-stage" tabIndex={-1} key={phase+index}>
  {phase==='lobby'?<div className="arena-lobby">

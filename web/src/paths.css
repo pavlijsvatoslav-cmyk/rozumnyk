@@ -1,0 +1,31 @@
+.paths{width:min(1120px,94%);margin:clamp(20px,5vw,70px) auto 80px;color:#ecf5ff;font-size:18px;line-height:1.55;overflow-wrap:anywhere}
+.paths h1{font-size:clamp(34px,5.6vw,68px);letter-spacing:-.04em;margin:6px 0 18px;line-height:1.05}
+.paths h2{font-size:clamp(23px,3vw,32px);line-height:1.22;margin:14px 0}
+.paths small{color:#85ead7;letter-spacing:.05em;font-weight:750;font-size:14px;display:block}
+.paths p{color:#c6d6ec;max-width:76ch}
+.paths a{color:#78ead4;text-underline-offset:5px;font-weight:700}
+.paths article,.path-medals{padding:clamp(16px,3vw,36px);border:1px solid #394d74;border-radius:24px;background:linear-gradient(140deg,#1e3055,#111d36 58%,#241e44);margin:18px 0;min-width:0}
+.paths select,.paths button:where(:not(.tutor-panel button)){font:inherit;font-weight:650;background:#182b48;color:#e6efff;border:1px solid #48628a;border-radius:14px;padding:11px 16px;margin:5px 6px 5px 0;max-width:100%;cursor:pointer;min-height:46px}
+.paths button:hover{border-color:#8ae6f0}
+.paths button:focus-visible,.paths a:focus-visible{outline:3px solid #ffda98;outline-offset:3px}
+.paths button.go,.paths button[aria-pressed=true]{background:#82ead8;color:#09273b}
+.paths button[aria-pressed=true] small{color:#134653}
+.paths button:disabled{cursor:default;opacity:.74}
+.paths article>div>.go{margin:20px 0 0}
+.path-grid{display:grid;grid-template-columns:minmax(225px,29%) 1fr;gap:20px;align-items:start;margin:18px 0}
+.path-grid nav button{width:100%;text-align:left;line-height:1.32}
+.path-grid nav small{margin-bottom:6px}
+.path-grid article{margin:4px 0}
+.path-practice{margin-top:18px;border-top:1px solid #4a5772}
+.path-medals{display:flex;gap:15px;flex-wrap:wrap;text-align:center}
+.path-medals div{flex:1 1 145px;display:grid;justify-items:center;gap:6px}
+.path-medals svg{filter:drop-shadow(0 4px 12px #090c33aa)}
+@media(max-width:740px){.path-grid{display:block}.path-grid nav{display:flex;overflow-x:auto;padding:5px;scroll-snap-type:x proximity}.path-grid nav button{flex:0 0 184px;scroll-snap-align:center;font-size:16px}.path-medals div{flex-basis:110px;font-size:16px}.paths{font-size:17px}.paths article{border-radius:18px}}
+
+.trip-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:26px}
+.trip-view{background:radial-gradient(ellipse at 50% 42%,#244170 0%,#151b40 54%,#0b1228 85%);border-radius:20px;text-align:center;overflow:hidden;padding-bottom:12px}
+.trip-view canvas{width:100%;height:clamp(315px,35vw,495px);touch-action:none}
+.trip-view button{padding:8px!important;min-width:40px}
+@media(max-width:800px){.trip-layout{grid-template-columns:1fr}.trip-view canvas{height:clamp(280px,66vw,400px)}}
+
+.paths .path-task{padding:16px 20px;border-radius:16px;background:#0c1a31;border-left:3px solid #67d4c7;margin:18px 0}.path-task summary{color:#a8ecdf;cursor:pointer}

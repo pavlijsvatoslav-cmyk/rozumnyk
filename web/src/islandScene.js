@@ -120,9 +120,36 @@ export function buildIsland(canvas,fail,ready){
   if(bow)ball(p,gold,0,.55,.42,.066);
   ball(p,dark,0,.857,.537,.067,.043,.039);
  }
- let buddy,wave,rocket,stars;
+ let buddy,wave,rocket,stars,wide;
+ function building(parent,i,night){
+  const roof=['#d96454','#8653d8','#3285bc'][i],wall=['#ffd49a','#f2e6c2','#c8eef9'][i],glass=night?'!#ffdc70':'#225071';
+  const box=(c,x,y,z,a,b,d)=>part(parent,T.BoxGeometry,[a,b,d],c,x,y,z);
+  box('#565675',0,.11,0,1.56,.22,1.26);
+  box(wall,0,.75,0,1.36,1.16,1.06);
+  box(roof,0,1.34,0,1.6,.14,1.35);
+  if(i===2){
+   ball(parent,'#53cfee',0,1.41,0,.69,.69,.69);
+   band(parent,0,1.49,0,.7,.045,white);
+   const scope=group(parent,0,1.77,.45);scope.rotation.x=1.13;scope.rotation.z=-.42;
+   cone(scope,'#263863',0,.15,0,.17,.14,.8);cone(scope,glass,0,.56,0,.138,.138,.04);
+  }else{
+   cone(parent,roof,0,1.75,0,0,1.19,.75,4).rotation.y=Math.PI/4;
+   if(!i)box('#8a4b50',.43,1.82,0,.23,.62,.29);
+   else for(const x of [-.61,-.31,.31,.61])cone(parent,white,x,.76,.67,.055,.075,1.11);
+  }
+  box('#483357',0,.55,.55,.36,.8,.08);
+  ball(parent,gold,.1,.54,.61,.044);
+  for(const k of [-1,1]){
+   box(glass,.44*k,.88,.55,.23,.33,.05);box(glass,k*.685,.88,0,.05,.35,.42);
+   box(white,.44*k,.88,.59,.25,.025,.025);
+  }
+ }
+ 
  function draw(p,stage){
   island.clear();rocket=null;stars=null;
+  wide=p.built?.[1]||p.built?.[2];
+  scene.children[1].intensity=p.night?.34:1.7;
+  scene.children[2].intensity=p.night?.49:2.25;
   const [grass,edge,rock,shade,leaf,tip]=biomes[p.world],wear=k=>p.worn.includes(k);
   cone(island,rock,0,-.79,0,2.83,2.21,1.08,15);
   cone(island,shade,0,-1.62,0,2.22,.4,.8,15);
@@ -146,11 +173,25 @@ export function buildIsland(canvas,fail,ready){
   for(let i=0;i<6;i++)ball(island,'#f8dec0',-.42+Math.sin(i*.93)*.265,.013,.84+i*.355,.312,.041,.138);
   for(let i=0;i<14;i++){
    const x=(i%2?1:-1)*(1.17+(i*31%13)*.084),z=.56+(i*17%11)*.131;
+   if(p.built?.[0]&&x<0)continue;
    ball(island,i%3?leaf:tip,x,.108,z,.194,.181,.177);
    if(i%3===0)ball(island,i%2?gold:'#fa7ca6',x,.303,z,.09);
   }
   for(const [x,z] of [[-1.84,1.29],[1.71,1.67],[.63,-1.37]]){
+   if(p.built?.[0]&&x<0)continue;
    for(let i=-1;i<=1;i++)gem(island,i===0?'#845bff':'#62dcff',x+.17*i,.26,z,.167,i===0?.57:.376).rotation.z=-.39*i;
+  }
+  if(p.built?.[0]){
+   const house=group(island,-1.85,.04,1.04);house.rotation.y=.45;house.scale.setScalar(.83);building(house,0,p.night);
+  }
+  for(const i of [1,2]){
+   if(!p.built?.[i])continue;
+   const side=i===1?-1:1;
+   const plot=group(island,side*4.55,0,.74);
+   cone(plot,rock,0,-.64,0,1.25,.31,1.1,9);
+   cone(plot,grass,0,-.08,0,1.29,1.29,.18,9);
+   for(let j=0;j<5;j++)part(island,T.BoxGeometry,[.15,.085,.58],'#dba879',side*(2.74+j*.16),.04,.74);
+   plot.rotation.y=-side*.4;building(plot,i,p.night);
   }
   const hero=group(island,-.449,.013,.16);hero.rotation.y=.12;
   explorer(hero,heroes.find(a=>a[0]===p.hero)[2],wear('crown'),p.hero);
@@ -195,7 +236,7 @@ export function buildIsland(canvas,fail,ready){
   const {clientWidth:w,clientHeight:h}=canvas;
   if(!w||!h)return;
   renderer.setSize(w,h,false);
-  const height=Math.max(6.51,7.9*h/w),width=height*w/h;
+  const height=wide?Math.max(8.7,12.5*h/w):Math.max(6.51,7.9*h/w),width=height*w/h;
   Object.assign(cam,{left:-width/2,right:width/2,top:height/2,bottom:-height/2});
   cam.updateProjectionMatrix();request();
  }

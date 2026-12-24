@@ -22,7 +22,7 @@ function icon(n){
 }
 export default function appFiles(){
  return {name:'rozumnyk-app',apply:'build',enforce:'post',generateBundle(_,bundle){
-  const assets=Object.keys(bundle).filter(k=>/^assets\/.*\.(js|css)$/.test(k)&&!/^assets\/(pdf|three|scene-|atlasScene-)/.test(k)).sort().map(k=>'/'+k);
+  const assets=Object.keys(bundle).filter(k=>/^assets\/.*\.(js|css)$/.test(k)&&!/^assets\/(pdf|scene-|atlasScene-)/.test(k)).sort().map(k=>'/'+k);
   for(const size of [180,192,512])this.emitFile({type:'asset',fileName:'app-'+size+'.png',source:icon(size)});
   const worker=readFileSync(new URL('./offline-worker.js',import.meta.url),'utf8');
   const tag=createHash('sha256').update(assets.join('|')).update(worker).digest('hex').slice(0,14);

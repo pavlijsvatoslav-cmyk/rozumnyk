@@ -57,7 +57,7 @@ function View({p,stage,mood,play}){
  useEffect(()=>{engine.current?.play(!calm&&!pause)},[loaded,calm,pause]);
  useEffect(()=>{if(mood&&!calm&&!pause)engine.current?.bounce()},[mood]);
  const ready=loaded==='ready';
- return <div className="uv-view" data-world={p.world} style={{'--biome':get(worlds,p.world)[2]}}>
+ return <div className="uv-view" data-world={p.world} data-night={p.night?'on':'off'} style={{'--biome':get(worlds,p.world)[2]}}>
   <div className="uv-dust" aria-hidden="true">{Array.from({length:76},(_,i)=><i key={i} style={{left:(i*31.73%99)+'%',top:(i*i*43.34%96)+'%',opacity:.25+i%6*.13}}/>)}</div>
   <i className={'uv-planet'+(p.worn.includes('ring')?' rings':'')}/>{p.worn.includes('moon')&&<i className="uv-moon"/>}
   <span className="uv-location">{get(worlds,p.world)[1]} · {ready?'3D':loaded!=='flat'?'Завантаження…':'Ілюстрація'}</span>
@@ -66,6 +66,8 @@ function View({p,stage,mood,play}){
    onPointerDown={e=>{drag.current=e.clientX;e.currentTarget.setPointerCapture(e.pointerId)}}
    onLostPointerCapture={()=>drag.current=null}
    onPointerMove={e=>{if(drag.current!==null){engine.current?.move((e.clientX-drag.current)*.013);drag.current=e.clientX}}}/>
+  {p.weather>0&&<div className="uv-weather" data-still={pause||calm} data-rain={p.weather===1} aria-hidden="true">{Array.from({length:50},(_,i)=><i key={i} style={{left:(i*31%101)+'%',top:(i*17%98)+'%',animationDelay:-i*.31+'s'}}/>)}</div>}
+  {!ready&&<div className="uv-mini">{projects.map(([name],i)=>p.built[i]&&<span key={name}>{name} ✓ </span>)}</div>}
   {mood>0&&<span key={mood} className="uv-hearts" aria-hidden="true">♥</span>}
   <div className="uv-controls">
    {ready&&<button aria-label="Повернути ліворуч" onClick={()=>engine.current.move(-.48)}>↶</button>}
@@ -75,7 +77,8 @@ function View({p,stage,mood,play}){
   </div>
  </div>
 }
-const tabs=['Профіль','Улюбленці','Світи','Крамниця'];
+const projects=[['Дім','Лісова галявина',0,'/mentor'],['Бібліотека','Книжковий мис',30,'/offline'],['Лабораторія','Острів відкриттів',90,'/expeditions']];
+const tabs=['Профіль','Улюбленці','Світи','Крамниця','Будівництво'];
 function Choice({list,value,choose}){
  return <div className="uv-options">{list.map(([id,label,color,tint])=>
   <button key={id} aria-pressed={id===value} onClick={()=>choose(id)}>
@@ -105,7 +108,14 @@ export default function Universe({grade,data,streak}){
  }
  function select(key,v){change(last=>({...last,[key]:v}))}
  function greet(){play(n=>n+1);tell(pet[1]+[' знаходить зоряний пил!',' радісно ловить промінь!',' дарує тобі сердечко!'][mood%3])}
- const display=preview?{...p,worn:[...p.worn,preview]}:p;
+ const site='rz:site:'+grade;
+ const [town,build]=useState(()=>{try{return JSON.parse(localStorage.getItem(site))||{}}catch{return {}}});
+ function arrange(change){
+  const next={...town,...change};build(next);
+  try{localStorage.setItem(site,JSON.stringify(next));tell('Збережено на пристрої.')}catch{tell('Зміни доступні до перезавантаження.')}
+ }
+ const built=projects.map(([, ,goal],i)=>!!town[i]&&xp>=goal);
+ const display={...p,worn:preview?[...p.worn,preview]:p.worn,built,night:town.night,weather:town.weather};
  return <section className="uv">
   <header className="uv-head">
    <div><small>{grade} КЛАС · ОСОБИСТИЙ ПРОСТІР</small><h1>Мій всесвіт</h1></div>
@@ -154,6 +164,16 @@ export default function Universe({grade,data,streak}){
      })}</div>
      <p>Натисни назву для примірки, потім ціну для обміну. Кристали можна лише заробити.</p>
     </>}
+    {tab===4&&<div className="uv-town">
+    <h2>Розбудуй острів</h2><p>Заробляй XP, щоб відкривати нові землі. Будівництво не витрачає балів.</p>
+    {projects.map(([name,land,goal,path],i)=><div key={name}>
+    <strong>{land}</strong>
+    <button disabled={xp<goal} onClick={()=>arrange({[i]:!built[i]})}>{built[i]?'Прибрати':'Збудувати'} · {name}{xp<goal?' · ще '+(goal-xp)+' XP':''}</button>
+    {built[i]&&<a href={pageUrl(path,grade)}>Увійти →</a>}</div>)}
+    <h3>Час і погода</h3>
+    {['День','Ніч'].map((n,i)=><button key={n} aria-pressed={!!town.night===!!i} onClick={()=>arrange({night:!!i})}>{n}</button>)}
+    <div>{['Ясно','Дощ','Сніг'].map((n,i)=><button key={n} aria-pressed={(town.weather||0)===i} onClick={()=>arrange({weather:i})}>{n}</button>)}</div>
+    <p>Забудова й погода зберігаються лише на цьому пристрої.</p></div>}
     <div role="status">{info}</div>
    </div>
   </div>
@@ -161,6 +181,9 @@ export default function Universe({grade,data,streak}){
    <a href={pageUrl('/battle',grade)}>Битва знань <span>{p.wins.length}/3 перемог за напрямами →</span></a>
    <a href={pageUrl('/daily-practice',grade)}>Завдання дня <span>Заробити XP →</span></a>
    <a href={pageUrl('/tutor',grade)}>ШІ-помічник <span>Картки й план навчання →</span></a>
+   <a href={pageUrl('/mentor',grade)}>Наставник <span>Твій план тижня →</span></a>
+   <a href={pageUrl('/league',grade)}>Ліга <span>Математичний тур →</span></a>
+   <a href={pageUrl('/expeditions',grade)}>Експедиції <span>Від атома до міста →</span></a>
   </nav>
   <IslandSync grade={grade} onApplied={result=>{set(result);tryOn(null);tell('');edit(result.name)}}/>
   <p>До збереження в акаунті твій острів живе в цьому браузері. Псевдонім завжди залишається на пристрої. Використовуй вигадане ім’я.</p>

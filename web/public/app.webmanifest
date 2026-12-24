@@ -24,6 +24,7 @@
     }
   ],
   "shortcuts": [
+    {"name":"План тижня","url":"/mentor"},
     {
       "name": "Мій поступ",
       "url": "/progress"

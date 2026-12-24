@@ -53,6 +53,7 @@ export function recordMistakes(grade, questions, result) {
         question: question.question || "Запитання до теми",
         options: Array.isArray(question.options) ? question.options : [],
         correctIndex: review.correctOption,
+        chosenIndex: Number.isInteger(item.chosenIndex) ? item.chosenIndex : undefined,
       });
     });
     localStorage.setItem(MISTAKES_KEY, JSON.stringify(remaining));

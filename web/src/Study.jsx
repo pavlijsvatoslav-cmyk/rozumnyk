@@ -65,7 +65,7 @@ export function Dashboard({grade,catalog}){
  const active=new Set(done.map(([k])=>k.split(':')[1])).size;
  const edit=delta=>{const v={...profile,...delta};save(v);fail(!write(key,v))};
  const stars=read(starKey(grade),[]);
- return <div className="rz"><section className="rz-box"><div className="rz-actions"><button onClick={()=>window.dispatchEvent(new Event('rz-open-calendar'))}>Календар</button><a href={pageUrl('/achievements',grade)}>Мої досягнення →</a></div><small>ОСОБИСТИЙ КАБІНЕТ · НА ЦЬОМУ ПРИСТРОЇ</small><h2>{profile.avatar} Мій план на сьогодні</h2>
+ return <div className="rz"><section className="rz-box"><div className="rz-actions"><button onClick={()=>window.dispatchEvent(new Event('rz-open-calendar'))}>Календар</button><a href={pageUrl('/mentor',grade)}>Мій тиждень із наставником →</a><a href={pageUrl('/achievements',grade)}>Мої досягнення →</a></div><small>ОСОБИСТИЙ КАБІНЕТ · НА ЦЬОМУ ПРИСТРОЇ</small><h2>{profile.avatar} Мій план на сьогодні</h2>
  <div className="rz-actions"><label>Аватар <select value={profile.avatar} onChange={e=>edit({avatar:e.target.value})}>{['🦉','🐈','🐼','🦊','🐬','🚀'].map(x=><option key={x}>{x}</option>)}</select></label>
  <label>Ціль на день <select value={profile.goal} onChange={e=>edit({goal:+e.target.value})}>{[1,2,3,5,7].map(x=><option key={x} value={x}>{x} {x===1?'тема':x<5?'теми':'тем'}</option>)}</select></label></div>
  <progress max={profile.goal} value={n} aria-label="Виконання цілі"/> {n} / {profile.goal}

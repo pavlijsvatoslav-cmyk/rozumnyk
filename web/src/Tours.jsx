@@ -89,6 +89,7 @@ export default function Tours({grade}){
  const initial=new URLSearchParams(location.search).get('route');
  const [kind,select]=useState(Object.hasOwn(routes,initial)?initial:'museum');
  return <article className={'ax tr ax-'+kind}><header className="ax-header"><h1>Віртуальні екскурсії</h1><a href={pageUrl('/'+kind,grade)}>До 3D-досліджень →</a></header>
+ <p><a href={pageUrl('/expeditions',grade)} style={{color:'#85ebdd'}}>Нові 3D-експедиції · кровообіг, античне місто й атоми →</a></p>
  <nav className="tr-list" aria-label="Маршрути">{Object.entries(routes).map(([k,[title,image]])=><button key={k} aria-pressed={kind===k} onClick={()=>{select(k);history.replaceState(null,'',pageUrl('/tours?route='+k,grade))}}>
  <img src={'/atlas/'+image+'-view.webp'} alt=""/><span><small>{{museum:'ІСТОРІЯ',globe:'ГЕОГРАФІЯ',space:'АСТРОНОМІЯ'}[k]}</small>{title}</span></button>)}</nav>
  <Journey key={kind} {...{kind,grade}}/>

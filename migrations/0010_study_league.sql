@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS study_league (
+ user_id TEXT NOT NULL REFERENCES tutor_users(id) ON DELETE CASCADE,
+ grade INTEGER NOT NULL CHECK (grade BETWEEN 5 AND 11),
+ week TEXT NOT NULL,
+ alias TEXT NOT NULL,
+ visible INTEGER NOT NULL DEFAULT 1,
+ score INTEGER CHECK(score BETWEEN 0 AND 10),
+ PRIMARY KEY (user_id,grade,week)
+);
