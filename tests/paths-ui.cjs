@@ -68,12 +68,12 @@ for(const letter of ['a','b','c']){
  await page.locator('.uv-view').scrollIntoViewIfNeeded();await capture('path-town');await page.reload();await tap('Будівництво');await btn('Прибрати · Лабораторія').waitFor();
  console.log('Town OK');
  await open('/expeditions?grade=9');
- for(const name of ['Кровообіг','Античне місто','Атоми та молекули']){
+ for(const name of ['Організм','Стародавні міста','Атоми та молекули','Космос']){
   await tap(name);
-  for(let i=0;i<3;i++){
+  for(let i=0;i<4;i++){
    await tap('Наблизити');await tap('Повернути праворуч');await fit();
    if(i===0)await capture('path-trip-'+name.slice(0,2));
-   if(i<2)await tap('Наступна зупинка →');
+   if(i<3)await tap('Наступна зупинка →');
   }
  }
  console.log('Expeditions OK');

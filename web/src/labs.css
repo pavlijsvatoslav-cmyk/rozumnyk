@@ -73,3 +73,13 @@
 @media(max-width:600px){.learn{font-size:16px}.learn :is(button,a){font-size:15px;padding:11px}.job-list{gap:7px;margin:15px 0}.job-list button{gap:8px;padding:11px 8px}.job-list svg{width:23px}.job-list small{font-size:12px}.job-level{gap:0}.job-level .job-picks button{padding:10px 7px;font-size:14px}.job-stats{padding:12px;gap:7px;font-size:14px}.job-stats b{font-size:16px}.arena-score{display:block}.arena-score .cup{width:115px;margin:auto}.arena-choices{gap:8px}.arena-choices button{gap:9px;font-size:21px}.arena-choices span{padding:5px 8px}.arena-share{gap:0}.job-chart>div{font-size:14px}.learn .learn-main{width:100%}}
 @media(max-width:370px){.job-list svg{display:none}.job-stats{display:grid}.arena-choices button{font-size:18px}}
 @media(prefers-reduced-motion:no-preference){.job-chart i{transition:width .3s ease}.arena-cup .cup{animation:cupIn .55s ease-out}@keyframes cupIn{from{transform:translateY(10px) scale(.92);opacity:.45}}}
+
+@media(min-width:961px){.job .job-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.job .job-list button{overflow-wrap:anywhere;min-width:0}
+.lib-preview{padding:clamp(14px,3vw,36px);color:#edf2ff}
+.lib-preview code{display:block;background:#222d50;border-radius:14px;padding:12px;color:#ffda95;font-size:clamp(16px,2.3vw,26px)}
+.lib-row{display:flex;justify-content:space-between;gap:12px;margin-top:18px;border-top:1px solid #334967;padding-top:12px}
+.lib-row strong{color:#99eedc}
+.lib-phone{max-width:296px;margin:22px auto;padding:18px;border:5px solid #475777;border-radius:28px;background:#1c2844}
+.lib-phone hr{margin:20px 0;border:0;border-top:1px solid #516288}
+.lib-cta{display:grid;place-items:center;background:#9df4de;color:#0a2235;border-radius:9px;font-weight:740;font-size:17px;text-align:center}

@@ -1,3 +1,4 @@
+import './mobileStudy.css';
 import {Reminders} from './Reminders.jsx';
 import React,{useState,useEffect} from 'react';
 import {pageUrl} from './state.js';
@@ -57,9 +58,36 @@ export function SaveSubject({grade,slug,onChange}){
 }
 export function OfflineBanner({grade}){
  const online=useOnline();
- return online?null:<div className="rz offline-note" role="status">Без інтернету доступні збережені предмети. Для ШІ, синхронізації та перевірки тестів потрібне з’єднання. <a href={pageUrl('/offline',grade)}>Відкрити збережене →</a></div>
+ return online?null:<div className="rz offline-note" role="status">Без інтернету доступні збережені предмети, 3D-екскурсії та симулятори. Для ШІ, синхронізації та перевірки тестів потрібне з’єднання. <a href={pageUrl('/offline',grade)}>Відкрити збережене →</a></div>
+}
+function useStudyStatus(){
+ const [state,set]=useState('Підготовка до роботи офлайн…');
+ useEffect(()=>{
+  const sw=navigator.serviceWorker;
+  if(!sw){set('Для офлайн-доступу потрібен браузер із підтримкою вебзастосунків.');return}
+  let closed=false,port,timer;
+  function check(){
+   port?.close();clearTimeout(timer);
+   timer=setTimeout(()=>set('Закрий усі вкладки «Розумника» й відкрий сайт з інтернетом ще раз, щоб завершити підготовку.'),30000);
+   if(!sw.controller)return;
+   const channel=new MessageChannel();
+   port=channel.port1;
+   port.onmessage=e=>{
+    clearTimeout(timer);
+    set(e.data?'✓ Екскурсії та симулятори готові до роботи офлайн':'Закрий усі вкладки «Розумника» й відкрий сайт з інтернетом для оновлення.');
+   };
+   const entry=document.querySelector('script[type="module"][src*="/assets/index-"]');
+   sw.controller.postMessage({type:'study-ready',entry:entry&&new URL(entry.src).pathname},[channel.port2]);
+  }
+  sw.addEventListener('controllerchange',check);check();
+  sw.ready.then(()=>{if(!closed)check()});
+  return()=>{closed=true;clearTimeout(timer);port?.close();sw.removeEventListener('controllerchange',check)}
+ },[]);
+ return state
 }
 export function Offline({grade,catalog}){
+ const status=useStudyStatus(),online=useOnline();
+ const [slug,pick]=useState('');
  const [files,fill]=useState(null),[ready,change]=useState(!!promptEvent);
  const [installed,finish]=useState(()=>matchMedia('(display-mode: standalone)').matches||!!navigator.standalone);
  const [error,fail]=useState('');
@@ -76,14 +104,20 @@ export function Offline({grade,catalog}){
   try{await prompt.prompt();await prompt.userChoice}catch{fail('Скористайся меню браузера для встановлення.')}
  }
  const books=Object.entries(catalog).flatMap(([g,items])=>items.filter(s=>files?.includes(address(g,s.slug))).map(s=>({...s,grade:g})));
+ const available=catalog[grade].filter(s=>!files?.includes(address(grade,s.slug)));
+ const choice=available.find(s=>s.slug===slug)||available[0];
  return <section className="rz shelf"><small>РОЗУМНИК</small><h1>Застосунок і офлайн-доступ</h1>
  <section className="rz-box"><h2>{installed?'Застосунок встановлено':'Розумник на головному екрані'}</h2>
  {!installed&&(ready?<button onClick={install}>Встановити застосунок</button>:<p>На iPhone відкрий сайт у Safari, натисни «Поділитися» й додай на початковий екран. На Android відкрий меню браузера та вибери встановлення або додавання на головний екран.</p>)}
- <p>Відкрий предмет з інтернетом і збережи його. Після першого завантаження застосунку офлайн доступні нові 3D-експедиції. У збережених предметах можна читати доступні теми, робити нотатки й повторювати картки. Для перевірки тестів, ШІ та спільних матеріалів потрібне з’єднання.</p>
- <a href={pageUrl('/',grade)+'#subjects'}>До предметів →</a></section>
- <Reminders grade={grade}/><h2>Збережені предмети</h2>
+ <p className="study-status" role="status">{status}</p>
+ <div className="rz-actions"><a href={pageUrl('/expeditions',grade)}>3D-екскурсії →</a> <a href={pageUrl('/simulators',grade)}>Симулятори професій →</a></div></section>
+ {online&&files&&choice&&<section className="rz-box mobile-study"><h2>Візьми уроки із собою</h2>
+ <label>Предмет · {grade} клас<select value={choice.slug} onChange={e=>pick(e.target.value)}>{available.map(s=><option key={s.slug} value={s.slug}>{s.name}</option>)}</select></label>
+ <SaveSubject key={grade+choice.slug} grade={grade} slug={choice.slug} onChange={refresh}/>
+ <p>Без мережі можна читати збережені теми, робити нотатки й повторювати картки. Для перевірки тестів, ШІ та спільних матеріалів потрібне з’єднання.</p></section>}
+ <h2>Збережені предмети</h2>
  {error&&<p role="alert">{error}</p>}
  {files&&!books.length&&<p>Тут з’являться предмети, які ти збережеш у цьому браузері.</p>}
  {books.map(s=><article className="rz-box" key={s.grade+s.slug}><a href={pageUrl('/subject/'+s.slug,s.grade)}>{s.icon} {s.name} · {s.grade} клас →</a><SaveSubject slug={s.slug} grade={s.grade} onChange={refresh}/></article>)}
- <p>Копії зберігаються на цьому пристрої. Очищення даних браузера може видалити їх. Видалення копії предмета з цього списку залишає нотатки й поступ.</p></section>
+ <p>Копії зберігаються на цьому пристрої. Очищення даних браузера може видалити їх. Видалення копії предмета з цього списку залишає нотатки й поступ.</p><Reminders grade={grade}/></section>
 }

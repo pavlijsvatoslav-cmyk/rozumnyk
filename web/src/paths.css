@@ -29,3 +29,10 @@
 @media(max-width:800px){.trip-layout{grid-template-columns:1fr}.trip-view canvas{height:clamp(280px,66vw,400px)}}
 
 .paths .path-task{padding:16px 20px;border-radius:16px;background:#0c1a31;border-left:3px solid #67d4c7;margin:18px 0}.path-task summary{color:#a8ecdf;cursor:pointer}
+
+.paths .trip-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.paths .trip-picker button{margin:0;text-align:left;padding:13px;line-height:1.25}
+.trip-picker small{margin-top:6px;letter-spacing:0}
+.paths .trip-stops{display:flex;gap:8px;margin-top:11px;scroll-margin-top:96px}
+.paths .trip-stops button{margin:0;min-width:54px}
+@media(max-width:760px){.paths .trip-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.paths .trip-picker button{padding:10px;font-size:16px}.trip-view button{margin:3px 1px!important}}

@@ -1,3 +1,4 @@
+import {extraScene} from './extraScene.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 export function scene(canvas,trip,step,paused){
@@ -22,7 +23,9 @@ export function scene(canvas,trip,step,paused){
  const cyl=(x,y,z,r,h,c)=>object(T.CylinderGeometry,[r,r*1.04,h,24],c,x,y,z);
  let move=()=>{};
  camera.position.set(0,2,8.6);
- if(trip===0){
+ if(trip===3||step===3){
+  move=extraScene({trip,step,object,cyl,box,ball,group,camera,controls,geom,paint});
+ }else if(trip===0){
   const curve=new T.CatmullRomCurve3([-1,-.5,0,.5,1].map(x=>new T.Vector3(x*2.97,step===1?Math.cos(x*3)*.76:0,.38*Math.sin(x*3))));
   const radius=step===2?.54:1.23;
   const tube=object(T.TubeGeometry,[curve,60,radius,32,false],0xff567a);
@@ -121,5 +124,5 @@ export function scene(canvas,trip,step,paused){
   camera.position.sub(controls.target).applyAxisAngle(new T.Vector3(0,1,0),n).add(controls.target);controls.update();render()
  },zoom(f){camera.zoom=T.MathUtils.clamp(camera.zoom*f,.72,2.4);camera.updateProjectionMatrix();render()},
  dispose(){cancelAnimationFrame(id);size.disconnect();watch.disconnect();document.removeEventListener('visibilitychange',sync);controls.dispose();
- for(const obj of [...geom.values(),...paint.values()])obj.dispose();renderer.dispose()}}
+ for(const obj of [...geom.values(),...paint.values()])obj.dispose();renderer.dispose();renderer.forceContextLoss()}}
 }

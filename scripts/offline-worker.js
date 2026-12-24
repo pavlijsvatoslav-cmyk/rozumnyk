@@ -38,3 +38,12 @@ self.addEventListener('fetch',event=>{
  const book=/^\/data\/(subjects\/(?:[5-9]|10|11)\/[a-z0-9-]+|search-(?:[5-9]|10|11))\.json$/.test(path);
  if(nav||book||core.has(path))event.respondWith(load(req,path,nav,book));
 });
+
+self.addEventListener('message',event=>{
+ if(event.data?.type!=='study-ready'||!event.ports[0])return;
+ event.waitUntil((async()=>{
+  const cache=await caches.open(SHELL);
+  const saved=new Set((await cache.keys()).map(req=>new URL(req.url).pathname));
+  event.ports[0].postMessage(ASSETS.includes(event.data.entry)&&[...core].every(path=>saved.has(path)));
+ })());
+});

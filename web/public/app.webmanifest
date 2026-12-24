@@ -24,7 +24,22 @@
     }
   ],
   "shortcuts": [
-    {"name":"План тижня","url":"/mentor"},
+    {
+      "name": "3D-екскурсії",
+      "url": "/expeditions"
+    },
+    {
+      "name": "Симулятори професій",
+      "url": "/simulators"
+    },
+    {
+      "name": "Збережені предмети",
+      "url": "/offline"
+    },
+    {
+      "name": "План тижня",
+      "url": "/mentor"
+    },
     {
       "name": "Мій поступ",
       "url": "/progress"
@@ -32,10 +47,6 @@
     {
       "name": "Змагання",
       "url": "/arena"
-    },
-    {
-      "name": "Збережені предмети",
-      "url": "/offline"
     }
   ]
 }

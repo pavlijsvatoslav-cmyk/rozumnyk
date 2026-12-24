@@ -1,0 +1,17 @@
+.study-doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px auto 30px}
+.study-doors a{--tone:#79f2d8;display:flex;align-items:center;gap:clamp(10px,1.25vw,20px);padding:clamp(15px,1.8vw,29px);border:1px solid #405775;border-radius:22px;color:#f3f7ff;text-decoration:none;font-size:clamp(18px,1.45vw,23px);line-height:1.23;font-weight:760;background:linear-gradient(124deg,#172d47,#191e38)}
+.study-doors a:nth-child(2){--tone:#c3afff;background:linear-gradient(120deg,#302852,#1b2040)}
+.study-doors a:nth-child(3){--tone:#ffd389}
+.study-doors a:is(:focus-visible,:hover){border-color:var(--tone)}
+.study-doors svg{flex:none;width:clamp(36px,4.2vw,68px);color:var(--tone);filter:drop-shadow(0 4px 10px #6d87da55)}
+.study-doors b{margin-left:auto;color:var(--tone)}
+.study-doors small{display:block;font-weight:500;font-size:16px;color:#c4d3ea;margin-top:6px}
+.mobile-study .study-fields{display:grid;grid-template-columns:1fr 2fr;gap:16px}
+.mobile-study label{min-width:0}
+.shelf .mobile-study :is(input[type=time],select){display:block;width:100%;max-width:100%;min-height:50px;color-scheme:dark;margin:9px 0;padding:8px 12px;background:#0a1529;color:#edf4ff;border:1px solid #61769a;border-radius:12px;font-size:17px}
+.study-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:4px 0 20px}
+.shelf .study-days button{min-width:0;min-height:46px;padding:0;font-size:16px;background:#0b192b;border:1px solid #526887;color:#eef5ff;border-radius:12px}
+.shelf .study-days button[aria-pressed=true]{background:#86ecdb;color:#09233a}
+.shelf .study-status{padding:14px 0;color:#8bf3db;font-weight:700;border-top:1px solid #476081}
+@media(max-width:960px){.study-doors{grid-template-columns:1fr;gap:8px}.study-doors a{padding:12px 17px;border-radius:16px}.study-doors small{margin-top:3px;font-size:15px}}
+@media(max-width:550px){.mobile-study .study-fields{display:block}.study-days{gap:3px}.shelf .study-days button{font-size:14px;border-radius:8px}.shelf .rz-box{padding:16px}.shelf .rz-actions{gap:12px;flex-wrap:wrap}.shelf .mobile-study button{white-space:normal;max-width:100%}}

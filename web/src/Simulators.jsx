@@ -1,3 +1,4 @@
+import LibraryProject,{levelsFor} from './LibraryProject.jsx';
 import {studyToday} from './streak.js';
 import React,{useState} from 'react';
 import {pageUrl} from './state.js';
@@ -198,27 +199,27 @@ export default function Simulators({grade}){
  const raw=new URLSearchParams(location.search).get('job'),key='rz:sim1:'+grade;
  const [job,select]=useState(Object.hasOwn(jobs,raw)?raw:'engineering');
  const [done,set]=useState(()=>{try{const a=JSON.parse(localStorage.getItem(key));return Array.isArray(a)?a:[]}catch{return []}});
- const [level,go]=useState(0),[result,tell]=useState(''),[error,warn]=useState(false);
- const [name,,Task]=jobs[job];
+ const [level,go]=useState(()=>{const n=Number(new URLSearchParams(location.search).get("level"))-1;return levelsFor(job).includes(n)?n:0}),[result,tell]=useState(''),[error,warn]=useState(false);
+ const [name,,Task]=jobs[job],levels=levelsFor(job),more=level<levels.length-1;
  function choose(k,n){
   go(n);select(k);tell('');
-  history.replaceState(null,'',pageUrl('/simulators?job='+k,grade));
+  history.replaceState(null,'',pageUrl('/simulators?job='+k+'&level='+(n+1),grade));
  }
  function pass(message){
   studyToday();
   const next=Array.from(new Set([...done,job+level]));
   set(next);tell(message);try{localStorage.setItem(key,JSON.stringify(next))}catch{warn(true)}
  }
- const ids=['engineering','logistics','design','digital','architecture','programming'],next=ids[(ids.indexOf(job)+1)%ids.length];
+ const ids=['architecture','programming','engineering','design','logistics','digital'],next=ids[(ids.indexOf(job)+1)%ids.length];
  return <section className="learn job">
  <header><div><small>ПРОФОРІЄНТАЦІЯ</small><h1>Симулятори професій</h1></div><a href={pageUrl('/career-guide',grade)}>Тест інтересів ↗</a></header>
- <nav style={{gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,190px),1fr))'}} className="job-list" aria-label="Професії">{ids.map(k=><button key={k} aria-pressed={job===k} onClick={()=>choose(k,0)}>
+ <nav className="job-list" aria-label="Професії">{ids.map(k=><button key={k} aria-pressed={job===k} onClick={()=>choose(k,0)}>
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={jobs[k][3]}/></svg>
- <span>{jobs[k][1]}<small>{[0,1,2].filter(n=>done.includes(k+n)).length} з 3 виконано</small></span></button>)}</nav>
- <div className="job-level"><h2>{name}</h2><div className="job-picks">{[0,1,2].map(i=><button key={i} aria-pressed={level===i} onClick={()=>choose(job,i)}>Задача {i+1}{done.includes(job+i)&&' ✓'}</button>)}</div></div>
- <div key={job+level} className="job-grid" onClickCapture={e=>{if(result&&!e.target.closest('.job-success')&&e.target.closest('button,svg'))tell('')}} onChangeCapture={()=>result&&tell('')}><Task level={level} pass={pass}/>
+ <span>{jobs[k][0]}<small>{levelsFor(k).filter(n=>done.includes(k+n)).length} з {levelsFor(k).length} виконано</small></span></button>)}</nav>
+ <div className="job-level"><h2>{name}</h2><div className="job-picks">{levels.map(i=><button key={i} aria-pressed={level===i} onClick={()=>choose(job,i)}>{i===3?"Проєкт":"Задача "+(i+1)}{done.includes(job+i)&&' ✓'}</button>)}</div></div>
+ <div key={job+level} className="job-grid" onClickCapture={e=>{if(result&&!e.target.closest('.job-success')&&e.target.closest('button,svg'))tell('')}} onChangeCapture={()=>result&&tell('')}>{level===3?<LibraryProject job={job} pass={pass}/>:<Task level={level} pass={pass}/>}
  {result&&<div className="job-success" role="status"><div><strong>Задачу виконано ✓</strong><p>{result}</p></div>
- <button className="learn-main" onClick={()=>level<2?choose(job,level+1):choose(next,0)}>{level<2?'Наступна задача →':'Далі · '+jobs[next][0]+' →'}</button></div>}</div>
+ <button className="learn-main" onClick={()=>more?choose(job,level+1):choose(next,0)}>{more?(level===2?'До проєкту →':'Наступна задача →'):'Далі · '+jobs[next][0]+' →'}</button></div>}</div>
  <p className="learn-foot">{error?'Браузер не зберіг результат.':'Виконані задачі зберігаються в цьому браузері.'} Умови й дані навчальні.</p>
  </section>
 }
