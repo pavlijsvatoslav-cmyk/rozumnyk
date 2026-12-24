@@ -1,3 +1,4 @@
+import {makePet} from './petModel.js';
 import * as T from 'three';
 import {heroes,pets} from './universe.js';
 
@@ -91,36 +92,26 @@ export function buildIsland(canvas,fail,ready){
    gem(p,light,0,2.74,.376,.07,.105);
   }
  }
- function companion(p,id,bow){
-  const tone=pets.find(v=>v[0]===id)[3],panda=id==='panda',fox=id==='fox';
-  ball(p,dark,0,.02,0,.55,.044,.35);
-  ball(p,tone,0,.4,0,.39,.462,.352);
-  ball(p,white,0,.4,.213,.31,.34,.166);
-  if(!panda){
-   const tail=group(p,.195,.23,-.15);tail.rotation.z=-1;
-   ball(tail,tone,0,.39,0,fox?.195:.109,.448,.146);
-   ball(tail,white,0,.74,0,fox?.146:.1,.19,.125);
-  }
-  ball(p,tone,0,.94,0,.588,.519,.49);
-  for(const k of [-1,1]){
-   ball(p,panda?dark:tone,k*.218,.113,.17,.151,.127,.185);
-   if(panda)ball(p,dark,k*.41,1.324,0,.207);
-   else{
-    const ear=group(p,k*.38,1.38,0);ear.rotation.z=-k*.29;
-    cone(ear,tone,0,0,0,.018,.21,.51,12);
-    cone(ear,'#ffabb7',0,-.015,.087,.01,.131,.339,10);
-   }
-   if(panda)ball(p,dark,k*.223,.994,.432,.146,.182,.077).rotation.z=k*.4;
-   ball(p,'#11172e',k*.223,.99,panda?.499:.443,.072,.09,.058);
-   ball(p,'!#ffffff',k*.223-.021,1.025,panda?.55:.489,.025);
-   ball(p,'#ff9b99',k*.355,.844,.378,.076,.045,.047);
-   ball(p,white,k*.094,.814,.456,.14,.108,.077);
-   if(bow)ball(p,'#ed385d',k*.128,.55,.37,.145,.098,.055).rotation.z=k*.33;
-  }
-  if(bow)ball(p,gold,0,.55,.42,.066);
-  ball(p,dark,0,.857,.537,.067,.043,.039);
+ let pose,portrait=false,action=0;
+ function companion(p,id,bow,stage){
+  pose=makePet(p,id,stage,bow,{group,ball,cone,band,gem,dark,white,gold,light,tone:pets.find(v=>v[0]===id)[3]});
  }
- let buddy,wave,rocket,stars,wide;
+ function showcase(p,stage){
+  const tint=p.pet==='panda'?'!#77ffcb':p.pet==='fox'?'!#ffba75':'!#d7b4ff';
+  cone(island,'#484789',0,-.19,0,1.29,1.13,.27,56);
+  cone(island,'#8073be',0,-.044,0,1.32,1.29,.1,56);
+  cone(island,'#383c77',0,.001,0,1.26,1.26,.019,56);
+  band(island,0,-.066,0,1.306,.019,tint);
+  band(island,0,.015,0,1.068,.008,tint);
+  for(let j=0;j<24;j++){
+   const a=j*Math.PI/12;
+   gem(island,j%3?'#9292d4':tint,1.215*Math.sin(a),-.192,1.215*Math.cos(a),.03,.058);
+  }
+  buddy=group(island,0,.018,0);
+  buddy.scale.setScalar(.906+(stage-1)*.052);
+  companion(buddy,p.pet,p.worn.includes('bow'),stage);
+ }
+  let buddy,wave,rocket,stars,wide;
  function building(parent,i,night){
   const roof=['#d96454','#8653d8','#3285bc'][i],wall=['#ffd49a','#f2e6c2','#c8eef9'][i],glass=night?'!#ffdc70':'#225071';
   const box=(c,x,y,z,a,b,d)=>part(parent,T.BoxGeometry,[a,b,d],c,x,y,z);
@@ -145,11 +136,18 @@ export function buildIsland(canvas,fail,ready){
   }
  }
  
- function draw(p,stage){
-  island.clear();rocket=null;stars=null;
+ function draw(p,stage,focus){
+  if(portrait!==focus)angle=0;
+  portrait=focus;
+  island.clear();rocket=null;stars=null;wave=null;jump=0;action=0;
   wide=p.built?.[1]||p.built?.[2];
   scene.children[1].intensity=p.night?.34:1.7;
   scene.children[2].intensity=p.night?.49:2.25;
+  if(portrait){
+   scene.children[1].intensity=1.78;
+   scene.children[2].intensity=2.03;
+   showcase(p,stage);return;
+  }
   const [grass,edge,rock,shade,leaf,tip]=biomes[p.world],wear=k=>p.worn.includes(k);
   cone(island,rock,0,-.79,0,2.83,2.21,1.08,15);
   cone(island,shade,0,-1.62,0,2.22,.4,.8,15);
@@ -195,10 +193,9 @@ export function buildIsland(canvas,fail,ready){
   }
   const hero=group(island,-.449,.013,.16);hero.rotation.y=.12;
   explorer(hero,heroes.find(a=>a[0]===p.hero)[2],wear('crown'),p.hero);
-  buddy=group(island,.853,.018,.684);buddy.rotation.y=-.22;
-  buddy.scale.setScalar(.77+stage*.093);
-  companion(buddy,p.pet,wear('bow'));
-  if(stage>=2)gem(buddy,stage>=3?gold:light,0,1.92,0,.094,.158);
+  buddy=group(island,stage===4?1.02:.853,.018,.684);buddy.rotation.y=-.22;
+  buddy.scale.setScalar(.77+stage*.078);
+  companion(buddy,p.pet,wear('bow'),stage);
   if(wear('rocket')){
    rocket=group(island,-2.62,1.43,.31);rocket.rotation.z=.3;
    ball(rocket,white,0,0,0,.257,.535,.257);
@@ -220,23 +217,24 @@ export function buildIsland(canvas,fail,ready){
   if(playing)t+=Math.min(50,now-last)*.001;
   last=now;
   island.rotation.y=angle+.083*Math.sin(t*.5);
-  island.position.y=-.28+.074*Math.sin(t*1.3);
-  const leap=jump?Math.max(0,1-(now-jump)/1100):0;
-  buddy.position.y=.018+Math.abs(Math.sin(leap*Math.PI*2))*.63+Math.abs(Math.sin(t*1.7))*.05;
-  buddy.rotation.z=.055*Math.sin(t*2)+leap*.19;
-  wave.rotation.z=2.08+Math.sin(t*3)*.205;
+  island.position.y=portrait?-1.07:-.28+.074*Math.sin(t*1.3);
+  const duration=[0,900,1450,2080,2350][action];
+  const phase=jump?Math.min(1,Math.max(0,(now-jump)/duration)):0;
+  pose(t,action,phase);
+  if(phase>=1)jump=0;
+  if(wave)wave.rotation.z=2.08+Math.sin(t*3)*.205;
   if(rocket)rocket.position.y=1.58+.23*Math.sin(t*2);
   if(stars)stars.rotation.y=t*.26;
   renderer.render(scene,cam);
   if(ready){ready();ready=null}
-  if(playing||leap)request();
+  if(playing||jump)request();
  }
  function request(){if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(paint)}
  function resize(){
   const {clientWidth:w,clientHeight:h}=canvas;
   if(!w||!h)return;
   renderer.setSize(w,h,false);
-  const height=wide?Math.max(8.7,12.5*h/w):Math.max(6.51,7.9*h/w),width=height*w/h;
+  const height=portrait?Math.max(3.68,3.75*h/w):wide?Math.max(8.7,12.5*h/w):Math.max(6.51,7.9*h/w),width=height*w/h;
   Object.assign(cam,{left:-width/2,right:width/2,top:height/2,bottom:-height/2});
   cam.updateProjectionMatrix();request();
  }
@@ -245,10 +243,10 @@ export function buildIsland(canvas,fail,ready){
  document.addEventListener('visibilitychange',request);
  canvas.addEventListener('webglcontextlost',fail);
  return {
-  customize(p,stage){draw(p,stage);resize()},
+  customize(p,stage,focus=false){draw(p,stage,focus);resize()},
   move(value){angle+=value;request()},
   play(value){playing=value;if(!playing)jump=0;request()},
-  bounce(){jump=performance.now();request()},
+  perform(trick){action=trick;jump=performance.now();request()},
   dispose(){
    size.disconnect();view.disconnect();cancelAnimationFrame(frame);
    document.removeEventListener('visibilitychange',request);

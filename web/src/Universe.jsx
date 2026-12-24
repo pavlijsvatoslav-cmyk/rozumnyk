@@ -1,3 +1,4 @@
+import {FlatPet,PetGrowth,stageFor,trickFor,forms} from './PetGrowth.jsx';
 import IslandSync from './IslandSync.jsx';
 import React,{useEffect,useState,useRef} from 'react';
 import {useSky} from './Atmosphere.jsx';
@@ -41,7 +42,7 @@ function Poster({p}){
    {worn('halo')&&<text fill="#ffe4aa" x="237" y="56" fontSize="24">✧ ✦ ✧</text>}
   </svg></div>
 }
-function View({p,stage,mood,play}){
+function View({p,stage,action,play,portrait,grade}){
  const {calm}=useSky();
  const canvas=useRef(null),engine=useRef(null),drag=useRef(null);
  const [loaded,set]=useState('loading'),[pause,toggle]=useState(false);
@@ -53,25 +54,44 @@ function View({p,stage,mood,play}){
   }).catch(fail);
   return ()=>{alive=false;engine.current?.dispose();engine.current=null};
  },[]);
- useEffect(()=>{engine.current?.customize(p,stage)},[p,stage,loaded==='loading']);
+ useEffect(()=>{engine.current?.customize(p,stage,portrait)},[p,stage,portrait,loaded==='loading']);
  useEffect(()=>{engine.current?.play(!calm&&!pause)},[loaded,calm,pause]);
- useEffect(()=>{if(mood&&!calm&&!pause)engine.current?.bounce()},[mood]);
+ useEffect(()=>{if(action.count&&!calm&&!pause)engine.current?.perform(action.trick)},[action]);
  const ready=loaded==='ready';
- return <div className="uv-view" data-world={p.world} data-night={p.night?'on':'off'} style={{'--biome':get(worlds,p.world)[2]}}>
+ const [unlocked,announce]=useState('');
+ useEffect(()=>{
+  if(!portrait||(!ready&&loaded!=='flat'))return;
+  const key='rz:pet-seen:'+grade+':'+p.pet;
+  if(stage<=1)return;
+  try{
+   if(Number(localStorage.getItem(key))>=stage)return;
+   localStorage.setItem(key,String(stage));
+  }catch{return}
+  announce('Новий трюк · '+trickFor(p.pet,stage));
+  if(!pause&&!calm)engine.current?.perform(stage);
+ },[portrait,ready,loaded,p.pet,grade,stage]);
+ useEffect(()=>{
+  if(!unlocked)return;
+  const timer=setTimeout(()=>announce(''),3600);
+  return()=>clearTimeout(timer);
+ },[unlocked]);
+ useEffect(()=>{if(!portrait)announce('')},[portrait]);
+ return <div className="uv-view" data-portrait={portrait} data-still={calm||pause} data-world={p.world} data-night={p.night?'on':'off'} style={{'--biome':get(worlds,p.world)[2]}}>
   <div className="uv-dust" aria-hidden="true">{Array.from({length:76},(_,i)=><i key={i} style={{left:(i*31.73%99)+'%',top:(i*i*43.34%96)+'%',opacity:.25+i%6*.13}}/>)}</div>
   <i className={'uv-planet'+(p.worn.includes('ring')?' rings':'')}/>{p.worn.includes('moon')&&<i className="uv-moon"/>}
-  <span className="uv-location">{get(worlds,p.world)[1]} · {ready?'3D':loaded!=='flat'?'Завантаження…':'Ілюстрація'}</span>
-  {!ready&&<Poster p={p}/>}
-  <canvas ref={canvas} role="img" aria-label={'Острів, '+get(heroes,p.hero)[1]+' та '+get(pets,p.pet)[1]} hidden={loaded==='flat'}
+  <span className="uv-location">{portrait?get(pets,p.pet)[1]+' · '+forms[stage-1].title:get(worlds,p.world)[1]} · {ready?'3D':loaded!=='flat'?'Завантаження…':'Ілюстрація'}</span>
+  {!ready&&(portrait?<FlatPet id={p.pet} color={get(pets,p.pet)[3]} stage={stage} bow={p.worn.includes("bow")} Face={Face} action={action}/>:<Poster p={p}/>)}
+  <canvas ref={canvas} role="img" aria-label={portrait?get(pets,p.pet)[1]+' · '+forms[stage-1].title:'Острів, '+get(heroes,p.hero)[1]+' та '+get(pets,p.pet)[1]} hidden={loaded==='flat'}
    onPointerDown={e=>{drag.current=e.clientX;e.currentTarget.setPointerCapture(e.pointerId)}}
    onLostPointerCapture={()=>drag.current=null}
    onPointerMove={e=>{if(drag.current!==null){engine.current?.move((e.clientX-drag.current)*.013);drag.current=e.clientX}}}/>
   {p.weather>0&&<div className="uv-weather" data-still={pause||calm} data-rain={p.weather===1} aria-hidden="true">{Array.from({length:50},(_,i)=><i key={i} style={{left:(i*31%101)+'%',top:(i*17%98)+'%',animationDelay:-i*.31+'s'}}/>)}</div>}
-  {!ready&&<div className="uv-mini">{projects.map(([name],i)=>p.built[i]&&<span key={name}>{name} ✓ </span>)}</div>}
-  {mood>0&&<span key={mood} className="uv-hearts" aria-hidden="true">♥</span>}
+  {!portrait&&!ready&&<div className="uv-mini">{projects.map(([name],i)=>p.built[i]&&<span key={name}>{name} ✓ </span>)}</div>}
+  {action.count>0&&!calm&&!pause&&<span key={action.count} className="uv-hearts" aria-hidden="true">{['','♥','✦','✧','★'][action.trick]}</span>}
+  {portrait&&unlocked&&<span className="uv-new-trick" role="status">{unlocked}</span>}
   <div className="uv-controls">
    {ready&&<button aria-label="Повернути ліворуч" onClick={()=>engine.current.move(-.48)}>↶</button>}
-   <button onClick={play}>Погратися</button>
+   <button onClick={()=>play()}>Погратися</button>
    {ready&&!calm&&<button onClick={()=>toggle(v=>!v)}>{pause?'Продовжити':'Пауза'}</button>}
    {ready&&<button aria-label="Повернути праворуч" onClick={()=>engine.current.move(.48)}>↷</button>}
   </div>
@@ -88,11 +108,11 @@ function Choice({list,value,choose}){
 export default function Universe({grade,data,streak}){
  const [p,set]=useState(()=>profile(grade)),[draft,edit]=useState(p.name);
  const [town,build]=useState(()=>readTown(grade)||{});
- const [tab,show]=useState(location.hash==='#shop'?3:0);
- const [preview,tryOn]=useState(null),[info,tell]=useState(''),[mood,play]=useState(0);
+ const [tab,show]=useState(location.hash==='#pets'?1:location.hash==='#shop'?3:0);
+ const [preview,tryOn]=useState(null),[info,tell]=useState(''),[action,play]=useState({count:0,trick:1});
  const {xp,level}=data,crystals=balance(p,xp);
  const rank=ranks.filter(([n])=>n<=level).at(-1),next=ranks.find(([n])=>n>level);
- const pet=get(pets,p.pet),stage=level>=6?3:level>=2?2:1;
+ const pet=get(pets,p.pet),stage=stageFor(xp);
  useEffect(()=>{
   function sync(event){
    if(event.type!=='storage'||!event.key||event.key===townKey(grade))build(readTown(grade)||{});
@@ -108,25 +128,33 @@ export default function Universe({grade,data,streak}){
   set(result);tryOn(null);tell(message);
  }
  function select(key,v){change(last=>({...last,[key]:v}))}
- function greet(){play(n=>n+1);tell(pet[1]+[' знаходить зоряний пил!',' радісно ловить промінь!',' дарує тобі сердечко!'][mood%3])}
+ function seePet(){
+  if(matchMedia('(max-width:920px)').matches)document.querySelector('.uv-view')?.scrollIntoView({block:'center'});
+ }
+ function greet(n){
+  const trick=n||1+action.count%stage;
+  play({count:action.count+1,trick});
+  tell(pet[1]+' · '+trickFor(p.pet,trick)+'!');
+  if(n)seePet();
+ }
  function arrange(change){
   const next={...town,...change};build(next);
   try{localStorage.setItem(townKey(grade),JSON.stringify(next));tell('Збережено на пристрої.')}catch{tell('Зміни доступні до перезавантаження.')}
  }
  const built=projects.map(([, ,goal],i)=>!!town[i]&&xp>=goal);
- const display={...p,worn:preview?[...p.worn,preview]:p.worn,built,night:town.night,weather:town.weather};
+ const display=React.useMemo(()=>({...p,worn:preview?[...p.worn,preview]:p.worn,built,night:town.night,weather:town.weather}),[p,preview,town,xp]);
  return <section className="uv">
   <header className="uv-head">
    <div><small>{grade} КЛАС · ОСОБИСТИЙ ПРОСТІР</small><h1>Мій всесвіт</h1></div>
    <div className="uv-wallet"><a href={pageUrl('/achievements',grade)}>{xp} XP</a><button onClick={()=>{show(3);tell('')}} aria-label={'Крамниця. Кристалів '+crystals}><Crystal/><strong>{crystals}</strong></button></div>
   </header>
   <div className="uv-layout">
-   <View p={display} stage={stage} mood={mood} play={greet}/>
+   <View grade={grade} p={display} stage={stage} action={action} play={greet} portrait={tab===1}/>
    <div className="uv-panel">
     <div className="uv-id"><Face color={get(heroes,p.hero)[2]}/><div><h2>{p.name}</h2><span>{rank[1]} · Рівень {level}</span></div></div>
     <progress max="100" value={xp%100} aria-label="До наступного рівня"/>
     <div className="uv-hint">Ще {100-xp%100} XP до рівня {level+1} · Відзнаки {data.earned.length}/{data.badges.length}</div>
-    <div className="uv-tabs">{tabs.map((label,i)=><button key={label} aria-pressed={tab===i} onClick={()=>{show(i);tell('');tryOn(null)}}>{label}</button>)}</div>
+    <div className="uv-tabs">{tabs.map((label,i)=><button key={label} aria-pressed={tab===i} onClick={()=>{show(i);tell('');tryOn(null);play({count:0,trick:1});if(i===1)seePet()}}>{label}</button>)}</div>
     {tab===0&&<>
      <form onSubmit={e=>{e.preventDefault();if(draft.trim()){select('name',draft.trim());edit(draft.trim())}}}>
       <label htmlFor="uv-name">Псевдонім</label>
@@ -138,9 +166,8 @@ export default function Universe({grade,data,streak}){
     </>}
     {tab===1&&<>
      <h3>{pet[2]} · {pet[1]}</h3>
-     <Choice list={pets} value={p.pet} choose={v=>select('pet',v)}/>
-     <h3>Етап росту {stage} з 3</h3>
-     <p>На другому рівні твій друг підросте та отримає блакитний кристал. На шостому кристал стане золотим. Змінюй друзів у будь-який момент — їхній ріст зберігається.</p>
+     <Choice list={pets} value={p.pet} choose={v=>{select('pet',v);play({count:0,trick:1});seePet()}}/>
+     <PetGrowth {...{pet,xp,stage,grade}} onTrick={greet}/>
     </>}
     {tab===2&&<>
      <h3>Обери краєвид</h3>

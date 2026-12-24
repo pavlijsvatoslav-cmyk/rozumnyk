@@ -119,3 +119,48 @@
 .uv-sync .uv-include{display:flex;align-items:center;gap:12px;min-height:46px;margin:15px 0 0;font-weight:700;color:#eef7ff;cursor:pointer}
 .uv-include input[type=checkbox]{width:21px;height:21px;flex-shrink:0;accent-color:#76e9d1;cursor:pointer}
 .uv-sync{scroll-margin-top:20px}
+
+.uv-view[data-portrait=true]{background:radial-gradient(ellipse at 50% 55%,#6152ac,#20295c 55%,#0c1636 90%)}
+.uv-view[data-portrait=true] .uv-planet{width:9%;right:8%}
+.uv-view[data-portrait=true] .uv-location{font-size:clamp(13px,1.3vw,17px);z-index:1;pointer-events:none}
+.uv-view[data-portrait=true] .uv-hearts{top:31%;right:28%}
+.uv-growth{margin:20px 0 0}
+.uv-growth-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.uv-growth-title h3{margin:0}
+.uv-growth-title b{color:var(--pet-hue);font-size:16px}
+.uv-growth progress{margin:12px 0 0}
+.uv-growth p{margin:5px 0 12px}
+.uv-growth ol{padding:0;margin:10px 0;list-style:none}
+.uv-growth li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px solid #334465;line-height:1.3}
+.uv-growth li svg{width:100%;color:var(--pet-hue)}
+.uv-growth li span{display:block;font-size:14px;color:#bccae2;margin-top:3px}
+.uv-growth li[data-state=locked] svg{color:#a2afd5}
+.uv-growth li[data-state=current]{background:#26375b;border-radius:13px;border-color:transparent}
+.uv-growth li button{font-size:15px;color:#85eadc;padding:7px 10px;max-width:118px}
+.uv-growth li[data-state=current] button{background:#87e9d6;color:#12243b}
+.uv-growth li b{font-size:16px}
+.uv-flat-pet>svg{width:100%;height:100%}
+.uv-flat-pet>svg g[class]{transform-box:fill-box;transform-origin:center bottom}
+@media(prefers-reduced-motion:no-preference){
+ .uv-view[data-still=false] .uv-act-1{animation:uv-hop .85s ease-in-out}
+ .uv-view[data-still=false] .uv-act-2{animation:uv-flip 1.35s ease-in-out}
+ .uv-view[data-still=false] .uv-act-3{animation:uv-sway .6s ease-in-out 3}
+ .uv-view[data-still=false] .uv-act-4{animation:uv-float 2s ease-in-out}
+ @keyframes uv-hop{45%{transform:translateY(-35px)}}
+ @keyframes uv-flip{50%{transform:scaleX(-1)}}
+ @keyframes uv-sway{25%{transform:rotate(9deg)}75%{transform:rotate(-9deg)}}
+ @keyframes uv-float{40%,60%{transform:translateY(-30px) rotate(6deg)}}
+}
+@media(max-width:450px){
+ .uv-growth li{grid-template-columns:30px minmax(0,1fr);gap:5px 10px}
+ .uv-growth li>button,.uv-growth li>span{grid-column:2;max-width:none;justify-self:start}
+ .uv-growth-title b{font-size:14px}
+ .uv-view[data-portrait=true] .uv-controls button{padding-inline:6px}
+}
+
+.uv-new-trick{position:absolute;left:50%;transform:translateX(-50%);bottom:78px;padding:6px 15px;color:#fff1bb;background:#202448f5;border:1px solid #ffda9b91;border-radius:24px;text-align:center;max-width:95%;width:max-content;pointer-events:none;font-size:16px;font-weight:700;box-shadow:0 7px 26px #0b113e55}
+@media(max-width:530px){.uv-new-trick{bottom:58px;font-size:14px;padding:4px 10px}}
+@media(prefers-reduced-motion:no-preference){
+ .uv-view[data-still=false] .uv-new-trick{animation:uv-new .44s ease-out}
+ @keyframes uv-new{from{opacity:0;transform:translate(-50%,12px)}}
+}
