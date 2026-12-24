@@ -1,19 +1,6 @@
 import React,{useState} from 'react';
 import TutorEmailLogin from './TutorEmailLogin.jsx';
-import {PROGRESS_KEY,readProgress,topicKey} from './state.js';
-
-async function mail(body){
- const r=await fetch('/api/tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
- return {...await r.json(),status:r.status};
-}
-function localRows(grade){
- const rows=[];
- for(const [key,item] of Object.entries(readProgress())){
-   const [g,s,id]=key.split(':');
-   if(+g===grade&&item?.passed)rows.push([s,+id,item.score,item.total,item.at]);
- }
- return rows;
-}
+import {mail,localRows,transferLessons} from './transferLessons.js';
 export default function ProgressSync({grade}){
  const [state,set]=useState(null),[open,expand]=useState(false);
  const [busy,wait]=useState(false),[notice,say]=useState('');
@@ -31,24 +18,9 @@ export default function ProgressSync({grade}){
   if(!state?.proof||busy)return;
   wait(true);say('');
   try{
-   const rows=upload?localRows(grade):[];
-   let cloud=[];
-   for(let i=0;i<Math.max(1,rows.length);i+=400){
-     const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({proof:state.proof,passed:rows.slice(i,i+400)})});
-     if(!r.ok){set(null);say((await r.json()).error||'Повтори синхронізацію.');return}
-     cloud=(await r.json()).passed;
-   }
-   const local=readProgress();let added=0;
-   for(const [slug,id,score,total,at] of cloud){
-     const key=topicKey(grade,slug,id),old=local[key];
-     if(!old?.passed||score*old.total>old.score*total||score*old.total===old.score*total&&at>old.at){
-       local[key]={passed:true,score,total,at};added++;
-     }
-   }
-   if(added)localStorage.setItem(PROGRESS_KEY,JSON.stringify(local));
-   window.dispatchEvent(new Event('rozumnyk-progress'));
-   set({...state,count:cloud.length});say('Готово. На пристрої оновлено тем — '+added+'.');
-  }catch{say('Не вдалося завершити перенесення. Перевір інтернет та вільне місце і спробуй ще раз.')}finally{wait(false)}
+   const {count,added}=await transferLessons(grade,state.proof,upload);
+   set({...state,count});say('Готово. На пристрої оновлено тем — '+added+'.');
+  }catch{set(null);say('Не вдалося завершити перенесення. Перевір інтернет та вільне місце і спробуй ще раз.')}finally{wait(false)}
  }
  return <section className="rz-box">
  <small>МІЙ ПОСТУП · {grade} КЛАС</small><h3>Продовжити на іншому пристрої</h3>

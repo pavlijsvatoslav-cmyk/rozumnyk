@@ -1,3 +1,4 @@
+import IslandSync from './IslandSync.jsx';
 import React,{useEffect,useState,useRef} from 'react';
 import {useSky} from './Atmosphere.jsx';
 import {heroes,pets,worlds,ranks,items,profile,profileKey,balance,buy,updateProfile} from './universe.js';
@@ -161,6 +162,7 @@ export default function Universe({grade,data,streak}){
    <a href={pageUrl('/daily-practice',grade)}>Завдання дня <span>Заробити XP →</span></a>
    <a href={pageUrl('/tutor',grade)}>ШІ-помічник <span>Картки й план навчання →</span></a>
   </nav>
-  <p>Псевдонім, вибір персонажа й колекція зберігаються тільки в цьому браузері для {grade} класу. На спільному пристрої їх можуть бачити інші. Використовуй вигадане ім’я.</p>
+  <IslandSync grade={grade} onApplied={result=>{set(result);tryOn(null);tell('');edit(result.name)}}/>
+  <p>До збереження в акаунті твій острів живе в цьому браузері. Псевдонім завжди залишається на пристрої. Використовуй вигадане ім’я.</p>
  </section>
 }

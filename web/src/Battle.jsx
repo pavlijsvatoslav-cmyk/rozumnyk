@@ -31,14 +31,58 @@ const earth=[
  ['Яка тварина вигодовує малят молоком?','Дельфін','Акула','Форель','Дельфін належить до ссавців.'],
  ['Що утримує Місяць на орбіті Землі?','Земне тяжіння','Вітер','Тиск хмар','Сила тяжіння постійно змінює напрям руху Місяця.']
 ];
-function shuffle(list){
- const a=list.slice();
- for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
- return a;
+// A versioned seed makes the same six questions available without storing a room or identity.
+function invite(grade){
+ const parts=/^#duel=1\.(5|6|7|8|9|10|11)\.(math|earth|words)\.([1-9]\d{5})\.([0-6])$/.exec(location.hash);
+ return parts&&Number(parts[1])===grade?{kind:parts[2],seed:Number(parts[3]),score:Number(parts[4])}:null;
 }
-function race(grade,kind,target){
- const bank=kind==='math'?rounds(grade,Math.floor(Math.random()*900000)+100000):shuffle(kind==='words'?words:earth).slice(0,6).map(([question,answer,a,b,why])=>({question,answer,why,options:shuffle([answer,a,b])}));
- return {bank,opponent:shuffle([0,1,2,3,4,5]).slice(0,target)};
+function race(grade,kind,target,challenge){
+ const seed=challenge?.seed??Math.floor(Math.random()*900000)+100000;
+ let value=seed;
+ function shuffle(list){
+  const a=list.slice();
+  for(let i=a.length-1;i>0;i--){
+   value=(Math.imul(value,1664525)+1013904223)>>>0;
+   const j=Math.floor(value/4294967296*(i+1));
+   [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+ }
+ const bank=kind==='math'?rounds(grade,seed):shuffle(kind==='words'?words:earth).slice(0,6).map(([question,answer,a,b,why])=>({question,answer,why,options:shuffle([answer,a,b])}));
+ return {seed,bank,opponent:shuffle([0,1,2,3,4,5]).slice(0,target)};
+}
+
+function ShareRound({kind,grade,seed,points}){
+ const [message,tell]=useState('');
+ const link=location.origin+'/battle?grade='+grade+'#duel=1.'+grade+'.'+kind+'.'+seed+'.'+points;
+ async function copy(){
+  try{await navigator.clipboard.writeText(link);tell('Скопійовано. Надішли посилання другові.')}
+  catch{tell('Виділи посилання нижче й скопіюй вручну.')}
+ }
+ return <div className="duel-share">
+  <h3>Кинь виклик другу</h3>
+  <p>За посиланням можна пройти ті самі запитання й порівняти бали. У ньому є клас, предмет, номер набору й твій результат. Імені та відповідей немає.</p>
+  <div><input readOnly value={link} aria-label="Посилання на виклик" onFocus={e=>e.target.select()}/><button onClick={copy}>Скопіювати виклик</button></div>
+  <span role="status">{message}</span>
+ </div>
+}
+
+function Retry({rows,close}){
+ const [queue,change]=useState(rows);
+ const [choice,pick]=useState(null);
+ const q=queue[0];
+ function next(){
+  const other=queue.slice(1);
+  change(choice===q.answer?other:[...other,q]);pick(null);
+ }
+ return <div className="duel-retry">
+  <small>ПОВТОРЕННЯ · ЗАЛИШИЛОСЯ {queue.length} З {rows.length}</small>
+  {q?<><h2>{q.question}</h2>
+   <div className="duel-row">{q.options.map(a=><button key={a} disabled={choice!==null} data-result={choice===null?'':a===q.answer?'yes':choice===a?'no':''} onClick={()=>pick(a)}>{a}</button>)}</div>
+   {choice!==null&&<><p role="status">{choice===q.answer?'Правильно!':'Спробуєш ще раз. Відповідь — '+q.answer+'.'} {q.why}</p>
+    <button className="uv-primary" onClick={next}>Далі →</button></>}</>:<><h2>Тепер усе правильно!</h2><p>Усі складні запитання пройдено. Початковий рахунок битви зберігся.</p></>}
+  <button onClick={close}>До результату</button>
+ </div>
 }
 function LaunchArt(){
  return <svg viewBox="0 0 400 340" className="duel-art" aria-hidden="true">
@@ -75,17 +119,19 @@ function Track({name,score}){
  </div></div>
 }
 export default function Battle({grade}){
- const [kind,choose]=useState('math'),[target,level]=useState(3),[game,set]=useState(null);
+ const [challenge,accept]=useState(()=>invite(grade)),[retry,repeat]=useState(false);
+ const [kind,choose]=useState(challenge?.kind||'math'),[target,level]=useState(3),[game,set]=useState(null);
  const [answers,save]=useState([]),[notice,say]=useState(''),[index,step]=useState(0);
  const focus=useRef(null);
  const points=game&&answers.filter((a,i)=>a===game.bank[i].answer).length;
- const bot=game?.opponent.filter(i=>i<answers.length).length||0;
+ const bot=challenge?.score??(game?.opponent.filter(i=>i<answers.length).length||0);
+ const wrong=game?.bank.filter((row,i)=>row.answer!==answers[i]);
  const q=game?.bank[index],locked=index<answers.length;
  function advance(n){step(n);requestAnimationFrame(()=>focus.current?.focus())}
- function begin(){set(race(grade,kind,target));save([]);say('');advance(0)}
+ function begin(){set(race(grade,kind,target,challenge));save([]);say('');advance(0)}
  function finish(){
   studyToday();
-  if(points>bot){
+  if(!challenge&&points>bot){
    let first=false;
    const saved=updateProfile(grade,p=>{first=!p.wins.includes(kind);return first?{...p,wins:[...p.wins,kind]}:p});
    say(!saved?'Не вдалося зберегти перемогу.':first?'+3 кристали за першу перемогу в цьому напрямі.':'Нагороду за цей напрям уже отримано.');
@@ -94,20 +140,26 @@ export default function Battle({grade}){
  }
  return <section className="duel" id="battle" ref={focus} tabIndex={-1}>
   <small>БИТВА ЗНАНЬ · {grade} КЛАС</small>
-  {!game?<><LaunchArt/><h1>Випереди Оріона</h1>
+  {!game?challenge?<><LaunchArt/><h1>Виклик від друга</h1>
+   <p>{categories[kind]} · 6 запитань. {challenge.score===6?'Друг набрав 6 із 6. Спробуй теж відповісти без помилок!':'Твоя ціль — перевершити результат друга ('+challenge.score+' із 6).'} Це дружня гра за посиланням. Рахунок вказаний у посиланні, додаткових кристалів за гру немає.</p>
+   <button className="uv-primary" onClick={begin}>Прийняти виклик →</button>
+   <button onClick={()=>{history.replaceState(null,'',location.pathname+location.search);accept(null)}}>До звичайної битви</button>
+  </>:<><LaunchArt/><h1>Випереди Оріона</h1>
    <p>Шість запитань без таймера. Кожна правильна відповідь дає один бал. Набери більше балів, ніж обрано для віртуального суперника. За першу перемогу в кожному напрямі отримаєш 3 кристали.</p>
    <div className="duel-row">{Object.entries(categories).map(([k,v])=><button key={k} aria-pressed={kind===k} onClick={()=>choose(k)}>{v}</button>)}</div>
    <div className="duel-row"><b>Сила Оріона</b>{[2,3,5].map(n=><button key={n} aria-pressed={n===target} onClick={()=>level(n)}>{n} з 6</button>)}</div>
    <button className="uv-primary" onClick={begin}>Почати битву →</button> <a href={pageUrl('/universe',grade)}>Мій всесвіт</a></>:
-  <>
-   <div aria-live="polite"><Track name="Ти" score={points}/><Track name="Оріон" score={bot}/></div>
+  retry?<Retry rows={wrong} close={()=>{repeat(false);advance(6)}}/>:<>
+   <div aria-live="polite"><Track name="Ти" score={points}/><Track name={challenge?'Друг':'Оріон'} score={bot}/></div>
    {q?<><small>{categories[kind]} · {index+1} / 6</small><h2>{q.question}</h2>
     <div className="duel-row">{q.options.map(a=><button key={a} disabled={locked} data-result={locked?a===q.answer?'yes':a===answers[index]?'no':'':undefined} onClick={()=>save([...answers,a])}>{a}</button>)}</div>
     {locked&&<><p role="status">{answers[index]===q.answer?'Правильно!':'Правильна відповідь — '+q.answer+'.'} {q.why}</p>
      <button className="uv-primary" onClick={()=>index===5?finish():advance(index+1)}>{index===5?'Результат':'Далі →'}</button></>}
     <button onClick={()=>set(null)}>Вийти з битви</button></>:
-    <><h2>{points>bot?'Твоя перемога!':points===bot?'Нічия!':'Оріон попереду'} {points} : {bot}</h2><p role="status">{notice}</p>
-    <button onClick={begin}>Зіграти ще</button><button onClick={()=>set(null)}>Інший напрям</button><a href={pageUrl('/universe',grade)+'#shop'}>Крамниця →</a>
+    <><h2>{points>bot?'Твоя перемога!':points===bot?'Нічия!':challenge?'Друг попереду':'Оріон попереду'} {points} : {bot}</h2><p role="status">{notice}</p>
+    <button onClick={begin}>Зіграти ще</button><button onClick={()=>{set(null);if(challenge){history.replaceState(null,'',location.pathname+location.search);accept(null)}}}>Інший напрям</button><a href={pageUrl('/universe',grade)+'#shop'}>Крамниця →</a>
+    {wrong.length>0&&<button className="uv-primary" onClick={()=>{repeat(true);focus.current?.focus()}}>Повторити помилки ({wrong.length})</button>}
+    <ShareRound grade={grade} kind={kind} seed={game.seed} points={points}/>
     {points<6&&<h3>Попрацюй над помилками</h3>}
     {game.bank.map((row,i)=>answers[i]!==row.answer&&<article key={i}><b>{row.question}</b><p>Твоя відповідь — {answers[i]}. Правильна — {row.answer}. {row.why}</p><Explain grade={grade} question={row.question} choice={answers[i]} correct={row.answer}/></article>)}</>}
   </>}

@@ -6,7 +6,7 @@ import {progress} from '../server/progress.js';
 import {hash,COOKIE} from '../server/tutor.js';
 const db=new DatabaseSync(':memory:');
 for(const file of ['0001_tutor','0007_study_progress'])db.exec(readFileSync('migrations/'+file+'.sql','utf8'));
-const env={TUTOR_DB:{prepare(q){return {bind(...vals){return {async first(){return db.prepare(q).get(...vals)},async run(){return {meta:db.prepare(q).run(...vals)}}}}}}}};
+const env={TUTOR_DB:{prepare(q){return {async run(){return {meta:db.prepare(q).run()}},bind(...vals){return {async first(){return db.prepare(q).get(...vals)},async run(){return {meta:db.prepare(q).run(...vals)}}}}}}}};
 const now=Date.now(),origin='https://study.local',keys={5:{math:[{},{}]},6:{math:[{}]}};
 for(const letter of ['a','b','c']){
  const id=letter==='c'?'guest':'email:'+letter;
@@ -43,4 +43,51 @@ test('merge keeps best, stays separate by account and grade, supports concurrent
  assert.deepEqual((await send([])).passed,res.passed);
  assert.equal((await call('b')).count,0);
  assert.equal((await call('a',undefined,6)).count,0);
+});
+test('island snapshots require the same session and grade, disallow private fields, and preserve awards',async()=>{
+ const {proof}=await call('a');
+ const read=async()=>call('a',{proof,island:'view'});
+ assert.equal((await read()).snapshot,null);
+ const base={hero:'nova',pet:'fox',world:'grove',owned:['bow'],worn:['bow'],wins:['words'],days:[[20325,1]],missions:['garden']};
+ const post={proof,island:'merge',revision:0,snapshot:base};
+ for(const patch of [{name:'private'},{xp:500},{wins:['bad']},{worn:['moon']},{days:[[2,4096]]},{owned:['bow','bow']},{hero:'invalid'},{missions:['x']}]){
+  assert.equal((await call('a',{...post,snapshot:{...base,...patch}})).status,400);
+ }
+ assert.equal((await call('b',post)).status,409);
+ assert.equal((await call('a',post,6)).status,409);
+ assert.equal((await call('a',post,5,'https://other.local')).status,403);
+ const parallel=await Promise.all([call('a',post),call('a',post)]);
+ assert.deepEqual(parallel.map(r=>r.status).sort(),[200,409]);
+ const saved=await read();
+ assert.equal(saved.revision,1);assert.deepEqual(saved.snapshot,base);
+ const newer={...base,pet:'cat',world:'ice',owned:['moon'],worn:[],days:[[20325,512],[20326,4]],wins:['math']};
+ const merged=await call('a',{...post,snapshot:newer,revision:1});
+ assert.deepEqual(merged.snapshot,{...newer,days:[[20325,513],[20326,4]],wins:['math','words'],owned:['moon','bow']});
+ assert.equal((await call('a',post)).status,409);
+ for(const [letter,grade] of [['a',6],['b',5]]){
+  const other=await call(letter,undefined,grade);
+  assert.equal((await call(letter,{proof:other.proof,island:'view'},grade)).snapshot,null);
+ }
+});
+test('local island transfer keeps the nickname local and merges time independent award ids',async()=>{
+ const {snapshot,restore}=await import('../web/src/islandTransfer.js');
+ const {profile,updateProfile}=await import('../web/src/universe.js');
+ const {credit,rewards}=await import('../web/src/rewards.js');
+ const data=new Map();
+ globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ globalThis.window=new EventTarget();
+ try{
+  updateProfile(5,p=>({...p,name:'Private',world:'ice',wins:['words'],owned:['crown'],worn:['crown']}));
+  credit(5,['daily:20100:uk:1','daily:20100:geo:2','mission:garden','plan:2025-02-15'],false);
+  const original=rewards(5,[]).xp;
+  const saved=snapshot(5);
+  assert(!JSON.stringify(saved).includes('Private'));
+  data.clear();
+  restore(5,saved);restore(5,saved);
+  assert.deepEqual(profile(5).owned,['crown']);
+  assert.equal(profile(5).name,'Комета');
+  assert.equal(rewards(5,[]).xp,original);
+  assert.equal(rewards(6,[]).xp,0);
+  assert.deepEqual(profile(6).wins,[]);
+ }finally{delete globalThis.localStorage;delete globalThis.window}
 });

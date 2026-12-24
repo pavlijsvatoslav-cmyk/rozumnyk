@@ -85,3 +85,19 @@
 .uv-ranks summary{font-size:16px;font-weight:700;color:#93e7d5;cursor:pointer}
 .uv-ranks div{display:flex;gap:8px;justify-content:space-between;font-size:15px;padding:7px 0;border-bottom:1px solid #364567}
 .uv-ranks b{flex:none;color:#a8f1da}
+
+.uv-sync{margin-top:20px;padding:clamp(17px,2.4vw,32px);border:1px solid #465684;border-radius:24px;background:radial-gradient(ellipse at 0 0,#333967,transparent 60%),#101c30}
+.uv-sync header,.uv-sync-actions{display:flex;align-items:center;flex-wrap:wrap;gap:16px}
+.uv-sync header>div{flex:1 1 420px}
+.uv-sync h2{font-size:clamp(21px,2vw,29px)}
+.uv-sync header p{margin:8px 0 0}
+.uv-sync [role=status]:not(:empty){margin-top:15px;color:#83ecd8}
+.uv-copies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.uv-copy{display:grid;gap:5px;align-content:start;padding:18px;background:#0b162b;border-radius:16px;border:1px solid #415a80}
+.uv-copy strong{color:#8de7d5}
+.uv-copy:last-child strong{color:#c8baff}
+.uv-copy small{font-size:15px;font-weight:500;letter-spacing:0;color:#c3d3ed}
+.uv-sync .tutor-email-login{margin-top:18px}
+.uv-sync .tutor-login{max-width:540px}
+.uv-sync .tutor-login input{max-width:100%}
+@media(max-width:720px){.uv-copies{grid-template-columns:1fr}.uv-sync header>svg{width:41px}.uv-sync button{font-size:15px}.uv-sync-actions{gap:8px}}

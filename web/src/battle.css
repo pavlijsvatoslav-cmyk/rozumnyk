@@ -29,3 +29,12 @@
  .duel h1{max-width:calc(100% - 100px);margin-bottom:25px}
 }
 @media(max-width:485px){.duel-art{top:18px;width:109px}.duel h1{max-width:calc(100% - 75px)}.duel small{font-size:11px}}
+
+.duel-share{margin:23px 0;background:linear-gradient(120deg,#183849,#282348);padding:clamp(15px,2.4vw,26px);border:1px solid #44617e;border-radius:20px}
+.duel-share h3{margin:0;font-size:23px}
+.duel-share p{font-size:16px;margin:9px 0}
+.duel-share>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.duel-share input{min-width:0;width:100%;flex:1 1 260px;background:#0b172e;color:#c0d1ff;border:1px solid #496181;border-radius:13px;padding:14px;font:inherit;font-size:16px}
+.duel-share button{margin:0;font-size:16px}
+.duel-share span{font-size:15px;color:#8ef2d4}
+.duel-retry{padding:10px 0}

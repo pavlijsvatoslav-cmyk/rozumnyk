@@ -1,3 +1,4 @@
+import {syncIsland} from './island.js';
 import {session,readBody,hash,json} from './tutor.js';
 
 function valid(record,gradeKeys,now){
@@ -34,6 +35,7 @@ export async function progress(request,env,keys,now=Date.now()){
  const {body,error}=await readBody(request);
  if(error)return error;
  if(body.proof!==proof)return fail(409,'Вхід або клас змінився. Онови сторінку.');
+ if(Object.hasOwn(body,'island'))return syncIsland(db,user.id,g,body,now);
  const rows=body.passed;
  if(!Array.isArray(rows)||rows.length>400||!rows.every(x=>valid(x,keys[g],now)))return fail(400,'Некоректні результати.');
  for(let attempt=0;attempt<4;attempt++){

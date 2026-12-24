@@ -37,7 +37,7 @@ function completed(flags){
  return missions.filter((mission,i)=>mission.steps.every((_,j)=>flags[i+'-'+j]===true)).map(m=>'mission:'+m.id);
 }
 // Store completion identifiers only. No dates of birth, notes, answers or task text.
-function receipts(grade){
+export function receipts(grade){
  const saved=read(ledgerKey(grade));
  const ids=new Set(Object.keys(saved).filter(k=>saved[k]===true&&/^(daily:\d+:(numbers|uk|geo):[0-2]|plan:\d{4}-\d{2}-\d{2}|mission:[a-z-]+)$/.test(k)));
  for(const id of completed(read('rz:missions:'+grade)))ids.add(id);

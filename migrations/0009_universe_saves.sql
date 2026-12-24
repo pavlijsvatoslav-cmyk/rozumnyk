@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS universe_saves (
+ user_id TEXT NOT NULL REFERENCES tutor_users(id) ON DELETE CASCADE,
+ grade INTEGER NOT NULL CHECK(grade BETWEEN 5 AND 11),
+ revision INTEGER NOT NULL DEFAULT 1,
+ snapshot TEXT NOT NULL,
+ updated_at INTEGER NOT NULL,
+ PRIMARY KEY(user_id,grade)
+);
