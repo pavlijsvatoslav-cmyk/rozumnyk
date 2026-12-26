@@ -1,0 +1,28 @@
+.uv .room-view{background:radial-gradient(ellipse at 51% 74%,#7466b7,#293961 58%,#141d39 95%)}
+.uv .room-view[data-night=true]{background:radial-gradient(ellipse at 50% 62%,#533c8b,#141739 63%,#09142b)}
+.room-view::before,.room-view::after{display:none}
+.uv .room-view :is(canvas,.room-flat){position:absolute;width:100%;height:calc(100% - 117px);left:0;top:52px;touch-action:pan-y}
+.uv .room-sky{position:absolute;right:12px;top:8px;font-size:15px;min-height:40px;padding:6px 14px}
+.uv .room-decor h2{font-size:26px}
+.room-slots{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:12px}
+.uv .room-slots button{padding:8px 4px;font-size:16px}
+.room-product{display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #354b6d}
+.room-product strong,.room-product span{display:block;line-height:1.28}
+.room-product span{font-size:14px;color:#c8d7f1;margin-top:4px}
+.uv .room-product button{padding:8px 10px;font-size:15px}
+.room-offer{position:absolute;bottom:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:8px;background:#0c152eed;border:1px solid #596b96;border-radius:18px}
+.room-offer>div{display:flex;gap:7px}
+.uv .room-offer button{font-size:15px;padding:7px 10px}
+.uv .room-offer button:disabled{opacity:1;background:#303a59;color:#fbd088}
+.uv .room-decor a{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:530px){
+ .uv .room-view{height:clamp(380px,110vw,465px)}
+ .uv .room-view:has(.room-offer) :is(canvas,.room-flat){height:calc(100% - 156px)}
+ .uv .room-view .uv-location{font-size:13px;left:12px}
+ .uv .room-view .uv-controls button{font-size:14px;padding:5px;min-width:40px}
+ .uv .room-view .uv-controls button[aria-label]{font-size:18px;width:39px}
+ .uv .room-offer{display:grid;gap:5px;font-size:15px;text-align:center}
+ .room-product{font-size:15px;gap:6px;grid-template-columns:26px 1fr auto}
+ .room-product svg{width:25px}
+ .uv .room-product button{padding:7px;font-size:14px}
+}

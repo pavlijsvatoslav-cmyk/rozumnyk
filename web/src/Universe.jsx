@@ -1,8 +1,9 @@
+import {RoomView,RoomDecor} from './Room.jsx';
 import {FlatPet,PetGrowth,stageFor,trickFor,forms} from './PetGrowth.jsx';
 import IslandSync from './IslandSync.jsx';
 import React,{useEffect,useState,useRef} from 'react';
 import {useSky} from './Atmosphere.jsx';
-import {heroes,pets,worlds,ranks,items,profile,profileKey,balance,buy,updateProfile,projects,weatherLabels,townKey,readTown} from './universe.js';
+import {heroes,pets,worlds,ranks,items,furnish,profile,profileKey,balance,buy,updateProfile,projects,weatherLabels,townKey,readTown} from './universe.js';
 import {pageUrl} from './state.js';
 import './universe.css';
 
@@ -97,7 +98,7 @@ function View({p,stage,action,play,portrait,grade}){
   </div>
  </div>
 }
-const tabs=['Профіль','Улюбленці','Світи','Крамниця','Будівництво'];
+const tabs=['Профіль','Улюбленці','Світи','Крамниця','Будівництво','Моя кімната'];
 function Choice({list,value,choose}){
  return <div className="uv-options">{list.map(([id,label,color,tint])=>
   <button key={id} aria-pressed={id===value} onClick={()=>choose(id)}>
@@ -108,7 +109,7 @@ function Choice({list,value,choose}){
 export default function Universe({grade,data,streak}){
  const [p,set]=useState(()=>profile(grade)),[draft,edit]=useState(p.name);
  const [town,build]=useState(()=>readTown(grade)||{});
- const [tab,show]=useState(location.hash==='#pets'?1:location.hash==='#shop'?3:0);
+ const [tab,show]=useState(location.hash==='#room'?5:location.hash==='#pets'?1:location.hash==='#shop'?3:location.hash==='#worlds'?2:location.hash==='#build'?4:0);
  const [preview,tryOn]=useState(null),[info,tell]=useState(''),[action,play]=useState({count:0,trick:1});
  const {xp,level}=data,crystals=balance(p,xp);
  const rank=ranks.filter(([n])=>n<=level).at(-1),next=ranks.find(([n])=>n>level);
@@ -127,6 +128,27 @@ export default function Universe({grade,data,streak}){
   if(!result){tell('Не вдалося зберегти зміни. Перевір доступ до сховища браузера.');return}
   set(result);tryOn(null);tell(message);
  }
+ function tabTo(i){
+  show(i);tell('');tryOn(null);play({count:0,trick:1});
+  const hash=['','#pets','#worlds','#shop','#build','#room'][i];
+  history.replaceState(null,'',location.pathname+location.search+hash);
+  if(i===1||i===5)seePet();
+ }
+ function previewRoom(id){
+  tryOn(id);tell('');
+  if(id)seePet();
+ }
+ function roomChange(id,mode){
+  const current=profile(grade);
+  if(mode==='buy'&&!current.owned.includes(id)&&buy(current,xp,id)===current){
+   set(current);tell('Бракує кристалів для покупки.');return;
+  }
+  change(last=>{
+   if(mode==='buy')return buy(last,xp,id);
+   if(!last.owned.includes(id))return last;
+   return {...last,worn:mode==='hide'?last.worn.filter(k=>k!==id):furnish(last.worn,id)}
+  },mode==='buy'?'Придбано й розміщено в кімнаті.':mode==='hide'?'Річ повернуто до колекції.':'Річ розміщено в кімнаті.');
+ }
  function select(key,v){change(last=>({...last,[key]:v}))}
  function seePet(){
   if(matchMedia('(max-width:920px)').matches)document.querySelector('.uv-view')?.scrollIntoView({block:'center'});
@@ -142,19 +164,20 @@ export default function Universe({grade,data,streak}){
   try{localStorage.setItem(townKey(grade),JSON.stringify(next));tell('Збережено на пристрої.')}catch{tell('Зміни доступні до перезавантаження.')}
  }
  const built=projects.map(([, ,goal],i)=>!!town[i]&&xp>=goal);
- const display=React.useMemo(()=>({...p,worn:preview?[...p.worn,preview]:p.worn,built,night:town.night,weather:town.weather}),[p,preview,town,xp]);
+ const display=React.useMemo(()=>({...p,worn:preview?furnish(p.worn,preview):p.worn,built,night:town.night,weather:town.weather}),[p,preview,town,xp]);
  return <section className="uv">
   <header className="uv-head">
    <div><small>{grade} КЛАС · ОСОБИСТИЙ ПРОСТІР</small><h1>Мій всесвіт</h1></div>
-   <div className="uv-wallet"><a href={pageUrl('/achievements',grade)}>{xp} XP</a><button onClick={()=>{show(3);tell('')}} aria-label={'Крамниця. Кристалів '+crystals}><Crystal/><strong>{crystals}</strong></button></div>
+   <div className="uv-wallet"><a href={pageUrl('/achievements',grade)}>{xp} XP</a><button onClick={()=>tabTo(3)} aria-label={'Крамниця. Кристалів '+crystals}><Crystal/><strong>{crystals}</strong></button></div>
   </header>
   <div className="uv-layout">
-   <View grade={grade} p={display} stage={stage} action={action} play={greet} portrait={tab===1}/>
+   {tab===5?<RoomView key={p.pet+stage+p.worn.includes("bow")} {...{stage,preview,crystals}} p={display} cancel={()=>previewRoom(null)} confirm={roomChange} night={()=>arrange({night:!town.night})}/>:<View grade={grade} p={display} stage={stage} action={action} play={greet} portrait={tab===1}/>}
    <div className="uv-panel">
     <div className="uv-id"><Face color={get(heroes,p.hero)[2]}/><div><h2>{p.name}</h2><span>{rank[1]} · Рівень {level}</span></div></div>
     <progress max="100" value={xp%100} aria-label="До наступного рівня"/>
     <div className="uv-hint">Ще {100-xp%100} XP до рівня {level+1} · Відзнаки {data.earned.length}/{data.badges.length}</div>
-    <div className="uv-tabs">{tabs.map((label,i)=><button key={label} aria-pressed={tab===i} onClick={()=>{show(i);tell('');tryOn(null);play({count:0,trick:1});if(i===1)seePet()}}>{label}</button>)}</div>
+    <div className="uv-tabs">{tabs.map((label,i)=><button key={label} aria-pressed={tab===i} onClick={()=>tabTo(i)}>{label}</button>)}</div>
+    {tab===5&&<RoomDecor {...{p,crystals,preview,grade}} examine={previewRoom} change={roomChange}/>}
     {tab===0&&<>
      <form onSubmit={e=>{e.preventDefault();if(draft.trim()){select('name',draft.trim());edit(draft.trim())}}}>
       <label htmlFor="uv-name">Псевдонім</label>
@@ -177,7 +200,7 @@ export default function Universe({grade,data,streak}){
     </>}
     {tab===3&&<>
      <p>На старті маєш 3 кристали. Кожні 10 XP дають ще 1. Перша перемога в кожному напрямі битви дає 3. Витрати в крамниці не зменшують XP.</p>
-     <div className="uv-shop">{items.map(([id,label,price,color])=>{
+     <div className="uv-shop">{items.filter(row=>!row[4]).map(([id,label,price,color])=>{
       const owned=p.owned.includes(id),on=p.worn.includes(id),selected=preview===id;
       return <div key={id}>
        <button style={{'--paint':color}} disabled={owned} aria-label={owned?label:'Приміряти — '+label} aria-pressed={selected} onClick={()=>{tryOn(selected?null:id);tell(selected?'':'Примірка · '+label)}}>{label}</button>
@@ -188,6 +211,7 @@ export default function Universe({grade,data,streak}){
        }}>{owned?on?'Зняти':'Вдягти':<>{selected&&crystals>=price?'Взяти за ':''}{price}<Crystal/></>}</button>
       </div>
      })}</div>
+     <button onClick={()=>tabTo(5)}>Облаштувати кімнату →</button>
      <p>Натисни назву для примірки, потім ціну для обміну. Кристали можна лише заробити.</p>
     </>}
     {tab===4&&<div className="uv-town">
@@ -195,7 +219,7 @@ export default function Universe({grade,data,streak}){
     {projects.map(([name,land,goal,path],i)=><div key={name}>
     <strong>{land}</strong>
     <button disabled={xp<goal} onClick={()=>arrange({[i]:!built[i]})}>{built[i]?'Прибрати':'Збудувати'} · {name}{xp<goal?' · ще '+(goal-xp)+' XP':''}</button>
-    {built[i]&&<a href={pageUrl(path,grade)}>Увійти →</a>}</div>)}
+    {built[i]&&<a href={pageUrl(path,grade)}>Увійти →</a>}{i===0&&built[i]&&<button onClick={()=>tabTo(5)}>До кімнати →</button>}</div>)}
     <h3>Час і погода</h3>
     {['День','Ніч'].map((n,i)=><button key={n} aria-pressed={!!town.night===!!i} onClick={()=>arrange({night:!!i})}>{n}</button>)}
     <div>{weatherLabels.map((n,i)=><button key={n} aria-pressed={(town.weather||0)===i} onClick={()=>arrange({weather:i})}>{n}</button>)}</div>

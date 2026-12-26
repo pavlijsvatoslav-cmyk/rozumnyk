@@ -7,13 +7,30 @@ export const pets=[
 export const worlds=[
  ['grove','Зоряний гай','#61eac1'],['ice','Крижані піки','#80cdff'],['rose','Сад сакур','#ff99c6']
 ];
+export const furniture=[
+ ['orbitRug','Орбіти',2,'#9882ff','Килим'],
+ ['flowerRug','Ромашка',3,'#ffab80','Килим'],
+ ['mushroom','Грибний ліхтар',2,'#ff796c','Стіл'],
+ ['prism','Кристал світла',4,'#76fcff','Стіл'],
+ ['palm','Монстера',3,'#63eca4','Куточок'],
+ ['scope','Телескоп',6,'#a6c5ff','Куточок'],
+ ['sunset','Захід сонця',3,'#ffa568','Картина'],
+ ['saturn','Сатурн',5,'#d2abff','Картина']
+];
+const slot=id=>furniture.find(row=>row[0]===id)?.[4];
+// Replacing a decoration never removes it from the collection.
+export function furnish(worn,id){
+ const place=slot(id);
+ return place?[...worn.filter(k=>slot(k)!==place),id]:[...worn,id];
+}
 export const items=[
  ['crown','Сонячна корона',3,'#ffd16a'],
  ['bow','Бант улюбленця',3,'#ff799f'],
  ['ring','Кільце планети',5,'#7de8ff'],
  ['rocket','Ракета',7,'#fb9252'],
  ['moon','Другий місяць',9,'#ceb1ff'],
- ['halo','Сузір’я над островом',12,'#75f3cc']
+ ['halo','Сузір’я над островом',12,'#75f3cc'],
+ ...furniture
 ];
 export const ranks=[[1,'Мандрівник'],[2,'Шукач зірок'],[4,'Навігатор'],[7,'Капітан'],[12,'Дослідник галактик'],[20,'Зоряний майстер']];
 export const categories={math:'Математика',words:'Українська мова',earth:'Природознавство'};
@@ -21,7 +38,7 @@ export const profileKey=grade=>'rz:universe:1:'+grade;
 const pick=(list,id)=>list.find(row=>row[0]===id)?.[0]||list[0][0];
 export function normalize(p){
  const owned=items.map(i=>i[0]).filter(id=>Array.isArray(p?.owned)&&p.owned.includes(id));
- const worn=owned.filter(id=>Array.isArray(p?.worn)&&p.worn.includes(id));
+ const worn=owned.filter(id=>Array.isArray(p?.worn)&&p.worn.includes(id)).reduce(furnish,[]);
  const wins=Object.keys(categories).filter(id=>Array.isArray(p?.wins)&&p.wins.includes(id));
  return {name:typeof p?.name==='string'&&p.name.trim()?p.name.trim().slice(0,20):'Комета',
   hero:pick(heroes,p?.hero),pet:pick(pets,p?.pet),world:pick(worlds,p?.world),owned,worn,wins};
@@ -42,7 +59,7 @@ export function updateProfile(grade,action){
 export function buy(p,xp,id){
  const item=items.find(row=>row[0]===id);
  if(!item||p.owned.includes(id)||item[2]>balance(p,xp))return p;
- return {...p,owned:[...p.owned,id],worn:[...p.worn,id]};
+ return {...p,owned:[...p.owned,id],worn:furnish(p.worn,id)};
 }
 
 export const projects=[['Дім','Лісова галявина',0,'/mentor'],['Бібліотека','Книжковий мис',30,'/offline'],['Лабораторія','Острів відкриттів',90,'/expeditions']];

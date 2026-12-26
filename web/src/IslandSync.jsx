@@ -41,7 +41,7 @@ function Summary({title,value,count,stamp}){
  const find=(list,id)=>list.find(row=>row[0]===id)?.[1];
  return <div className="uv-copy"><strong>{title}</strong>
   {value?<><span>{[find(heroes,value.hero),find(pets,value.pet),find(worlds,value.world)].join(' · ')}</span>
-   <small>Прикраси {value.owned.length}/{items.length} · Перемоги {value.wins.length}/3 · Теми {count}</small>
+   <small>Колекція {value.owned.length}/{items.length} · Перемоги {value.wins.length}/3 · Теми {count}</small>
    {value.town?<TownPreview town={value.town} world={value.world}/>:<small>{stamp?'У цій копії немає даних про забудову.':'Забудову й погоду ще не налаштовано.'}</small>}
    {stamp&&<small>Збережено {new Date(stamp).toLocaleString('uk-UA',{dateStyle:'medium',timeStyle:'short'})}</small>}</>:
    <span>Острів ще не збережено. Пройдених тем — {count}.</span>}
@@ -104,7 +104,7 @@ export default function IslandSync({grade,onApplied}){
    </div>
    <label className="uv-include"><input type="checkbox" checked={includeTown} disabled={busy} onChange={e=>toggle(e.target.checked)}/>Переносити будівлі, час доби й погоду</label>
    <p>{includeTown?'Якщо в обраній копії є забудова, вона замінить поточну. Копія без цих даних залишить будівлі та погоду без змін.':'Забудова й погода залишаться окремими на кожному пристрої.'}</p>
-   <p>«Зберегти» скопіює вигляд острова в акаунт. «Відновити» поверне збережений вигляд на цей пристрій. Прикраси, перемоги, бали за днями й найкращі результати уроків із датами об’єднаються без повторів.</p>
+   <p>«Зберегти» скопіює вигляд острова й кімнати в акаунт. «Відновити» поверне збережений вигляд на цей пристрій. Прикраси, перемоги, бали за днями й найкращі результати уроків із датами об’єднаються без повторів.</p>
    <p>На спільному пристрої інші люди бачать місцеві дані навіть після виходу. Перевір, що це твій поступ. Псевдонім, зміст нотаток і справ залишаться тут.</p>
    <div className="uv-sync-actions"><button disabled={busy} className="uv-primary" onClick={()=>run('merge')}>Зберегти в акаунті</button>
    <button disabled={busy||!state.snapshot} onClick={()=>run('restore')}>Відновити</button>
