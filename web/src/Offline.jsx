@@ -1,3 +1,4 @@
+import OfflinePractice from './OfflinePractice.jsx';
 import './mobileStudy.css';
 import {Reminders} from './Reminders.jsx';
 import React,{useState,useEffect} from 'react';
@@ -58,7 +59,7 @@ export function SaveSubject({grade,slug,onChange}){
 }
 export function OfflineBanner({grade}){
  const online=useOnline();
- return online?null:<div className="rz offline-note" role="status">Без інтернету доступні збережені предмети, 3D-екскурсії та симулятори. Для ШІ, синхронізації та перевірки тестів потрібне з’єднання. <a href={pageUrl('/offline',grade)}>Відкрити збережене →</a></div>
+ return online?null:<div className="rz offline-note" role="status">Без інтернету доступні збережені предмети, 3D-екскурсії та симулятори. Можна пройти тест. Оцінка з’явиться після перевірки з інтернетом. <a href={pageUrl('/offline',grade)}>Відкрити збережене →</a></div>
 }
 function useStudyStatus(){
  const [state,set]=useState('Підготовка до роботи офлайн…');
@@ -114,7 +115,8 @@ export function Offline({grade,catalog}){
  {online&&files&&choice&&<section className="rz-box mobile-study"><h2>Візьми уроки із собою</h2>
  <label>Предмет · {grade} клас<select value={choice.slug} onChange={e=>pick(e.target.value)}>{available.map(s=><option key={s.slug} value={s.slug}>{s.name}</option>)}</select></label>
  <SaveSubject key={grade+choice.slug} grade={grade} slug={choice.slug} onChange={refresh}/>
- <p>Без мережі можна читати збережені теми, робити нотатки й повторювати картки. Для перевірки тестів, ШІ та спільних матеріалів потрібне з’єднання.</p></section>}
+ <p>Без мережі можна читати збережені теми, робити нотатки й повторювати картки. Нові відповіді зберігаються тут до перевірки з інтернетом. Для ШІ та спільних матеріалів потрібне з’єднання.</p></section>}
+ <OfflinePractice key={grade} {...{grade,catalog,files,online}}/>
  <h2>Збережені предмети</h2>
  {error&&<p role="alert">{error}</p>}
  {files&&!books.length&&<p>Тут з’являться предмети, які ти збережеш у цьому браузері.</p>}

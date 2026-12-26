@@ -15,3 +15,19 @@
 .shelf .study-status{padding:14px 0;color:#8bf3db;font-weight:700;border-top:1px solid #476081}
 @media(max-width:960px){.study-doors{grid-template-columns:1fr;gap:8px}.study-doors a{padding:12px 17px;border-radius:16px}.study-doors small{margin-top:3px;font-size:15px}}
 @media(max-width:550px){.mobile-study .study-fields{display:block}.study-days{gap:3px}.shelf .study-days button{font-size:14px;border-radius:8px}.shelf .rz-box{padding:16px}.shelf .rz-actions{gap:12px;flex-wrap:wrap}.shelf .mobile-study button{white-space:normal;max-width:100%}}
+
+#practice{scroll-margin-top:92px}
+.pocket-review,.pocket-drafts,.quiz-pending{overflow-wrap:anywhere}
+.pocket-drafts>div{padding:15px 0;display:grid;gap:7px;border-top:1px solid #46567c}
+.pocket-review h3{margin:16px 0;line-height:1.4;font-size:clamp(19px,3vw,25px)}
+.pocket-options{display:grid;gap:10px}
+.shelf .pocket-options button{display:block;width:100%;text-align:left;white-space:normal;background:#0f1b36;border:1px solid #516693;min-height:48px;color:#eff5ff;line-height:1.45}
+.shelf .pocket-options button:disabled{opacity:1;cursor:default}
+.shelf .pocket-options button.right{border-color:#75f0d1;background:#15443f;color:#abffe7}
+.shelf .pocket-options button.wrong{border-color:#ff9cb5;background:#50263d;color:#ffe5eb}
+.pocket-check,.quiz-pending{padding:18px;margin:18px 0 0;background:#0a162b;border-radius:15px;line-height:1.55;color:#ecf4ff}
+.pocket-check strong{display:block;margin-bottom:12px}
+.quiz-pending a{color:#85eed9;text-decoration:underline}
+.shelf .pocket-review button.pocket-exit{background:transparent;color:#c7d4ec;margin-top:16px}
+.shelf .pocket-review button:focus-visible{outline:3px solid #ffda8e;outline-offset:3px}
+.pocket-drafts .draft-delete{justify-self:start;background:transparent;color:#ffcbcb;font-size:15px;margin-top:6px}
