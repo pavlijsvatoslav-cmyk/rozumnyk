@@ -1,0 +1,65 @@
+.art-electron{offset-path:ellipse(40px 15px at 50px 50px);offset-anchor:center}
+@media(prefers-reduced-motion:no-preference){
+ [data-still=false] .course-art[data-visible]{
+  & .course-symbol :not([transform]){transform-box:fill-box;transform-origin:center}
+  &[data-course=physics] .art-electron{animation:art-orbit 5s linear infinite}
+  &[data-course=chemistry] circle{animation:art-bubble 3.2s ease-in-out infinite}
+  &[data-course=chemistry] circle:nth-of-type(2){animation-delay:-1s}
+  &[data-course=chemistry] circle:nth-of-type(3){animation-delay:-2.1s}
+  &[data-course=chemistry] circle:last-child{animation-duration:4.7s}
+  &[data-course=technology] .course-symbol>g{transform-origin:50px 50px;animation:art-spin 14s linear infinite}
+  &[data-course=pe] .course-symbol{transform-origin:50px 50px;animation:art-ball 5.3s ease-in-out infinite}
+  &[data-course=geography] .course-symbol>path:nth-last-child(2){transform-origin:51px 45px;transform-box:view-box;animation:art-globe 7s ease-in-out infinite}
+  &[data-course=biology] .course-symbol path:nth-child(-n+7){animation:art-dna 4s ease-in-out infinite}
+  &[data-course=biology] .course-symbol path:nth-child(odd):nth-child(-n+7){animation-delay:-.5s}
+  &[data-course=health] .course-symbol>path:first-child{animation:art-heart 3.6s ease-in-out infinite}
+  &[data-course=history] .course-symbol>g{transform-origin:50px 50px;animation:art-clock 8s ease-in-out infinite}
+  &[data-course=world-history] circle{animation:art-dawn 8s ease-in-out infinite}
+  &[data-course=history-ukraine] .course-symbol>path:is(:nth-child(2),:nth-child(3)){transform-origin:left;animation:art-flag 3.6s ease-in-out infinite}
+  &[data-course=law] .balance{transform-box:view-box;transform-origin:50px 27px;animation:art-balance 6s ease-in-out infinite}
+  &[data-course=civics] .course-symbol>g path{animation:art-column 5s ease-in-out infinite}
+  &[data-course=geometry] .course-symbol g>g{animation:art-pencil 6s ease-in-out infinite}
+  &[data-course=algebra] .course-symbol circle:last-child{animation:art-parabola 6s linear infinite}
+  &[data-course=math] .course-symbol g path{animation:art-count 5s ease-in-out infinite}
+  &[data-course=informatics] .course-symbol path:nth-of-type(2){animation:art-cursor 2.6s ease-in-out infinite}
+  &[data-course=art] .course-symbol circle{animation:art-paint 4.6s ease-in-out infinite}
+  &[data-course=finance] .course-symbol rect{transform-origin:bottom;animation:art-grow 5s ease-in-out infinite}
+  &[data-course=ethics] .course-symbol circle{animation:art-nod 5s ease-in-out infinite}
+  &[data-course=science] .course-symbol path:nth-child(-n+2){transform-origin:bottom;animation:art-leaf 5.5s ease-in-out infinite}
+  &[data-course=english] .course-symbol path:first-child{animation:art-chat 4s ease-in-out infinite}
+  &[data-course=ukr-mova] .course-symbol path:last-child,
+  &[data-course=defense] .course-symbol path:last-child{stroke-dasharray:100;animation:art-ink 6s ease-in-out infinite}
+  &[data-course=ukr-lit] .course-symbol path:last-child{animation:art-ribbon 5s ease-in-out infinite}
+  &[data-course=world-lit] .course-symbol path:last-child{transform-box:view-box;transform-origin:31px 33px;animation:art-spin 16s linear infinite}
+  &:is([data-course=art],[data-course=finance],[data-course=civics],[data-course=ethics],[data-course=science]) .course-symbol>:nth-child(2) {animation-delay:-.5s}
+  &:is([data-course=art],[data-course=finance]) .course-symbol>:nth-child(3){animation-delay:-1s}
+  &[data-course=art] .course-symbol>:nth-child(4){animation-delay:-1.5s}
+ }
+}
+@keyframes art-orbit{from{offset-distance:0%}to{offset-distance:100%}}
+@keyframes art-spin{to{rotate:360deg}}
+@keyframes art-bubble{0%,100%{opacity:0;translate:0 4px;scale:.6}30%,65%{opacity:1;scale:1}85%,100%{opacity:0;translate:2px -14px}}
+@keyframes art-ball{15%,68%{translate:0;rotate:0deg}35%{translate:0 -8px;rotate:32deg}49%{translate:0 1px;rotate:14deg}}
+@keyframes art-globe{25%{rotate:12deg}75%{rotate:-12deg}}
+@keyframes art-dna{45%{scale:.6 1;filter:brightness(1.45)}}
+@keyframes art-heart{9%,25%{scale:1.11}17%,36%{scale:1}}
+@keyframes art-clock{38%{rotate:0deg}54%,91%{rotate:180deg}100%{rotate:360deg}}
+@keyframes art-dawn{50%{translate:-12px -9px;filter:brightness(1.25)}}
+@keyframes art-flag{50%{scale:.8 1;rotate:5deg}}
+@keyframes art-balance{45%{rotate:14deg}72%{rotate:5deg}}
+@keyframes art-column{40%{opacity:.2}}
+@keyframes art-pencil{24%{translate:-8px 7px}50%{translate:8px -7px}}
+@keyframes art-parabola{
+ 15%,85%{translate:0 .12px}23%,77%{translate:-4px 8.37px}
+ 31%,69%{translate:-8px 14.43px}39%,61%{translate:-12px 18.28px}
+ 50%{translate:-17px 20px}
+}
+@keyframes art-count{30%{scale:.87}43%{scale:1.05}55%{scale:1}}
+@keyframes art-cursor{45%,65%{opacity:.12}}
+@keyframes art-paint{20%{scale:1.35}36%{scale:1}}
+@keyframes art-grow{25%{scale:1 .56}55%{scale:1 1}}
+@keyframes art-nod{30%{translate:0 4px}45%{translate:0}}
+@keyframes art-leaf{30%{rotate:8deg}70%{rotate:-6deg}}
+@keyframes art-chat{35%{translate:5px 3px}}
+@keyframes art-ink{0%,12%{stroke-dashoffset:100}48%,88%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
+@keyframes art-ribbon{50%{translate:0 7px}}

@@ -53,7 +53,9 @@ function Emblem({slug,paint}){
  case 'physics':return <>
   {[0,60,120].map((a,i)=><ellipse key={a} rx="40" ry="15" cx="50" cy="50" fill="none" stroke={[sky,lilac,leaf][i]} strokeWidth="3" transform={'rotate('+a+' 50 50)'}/>)}
   <circle cx="50" cy="50" r="10" fill={gold}/><circle cx="47" cy="47" r="3" fill={ice}/>
-  <circle cx="14" cy="44" r="5" fill={sky}/><circle cx="70" cy="84" r="5" fill={lilac}/><circle cx="70" cy="16" r="5" fill={leaf}/>
+  {[sky,lilac,leaf].map((color,i)=><g key={color} transform={'rotate('+60*i+' 50 50)'}>
+   <circle className="art-electron" cx="0" cy="0" r="5" fill={color} style={{offsetDistance:[56,2,48][i]+'%',animationDelay:-i*1.3+'s'}}/>
+  </g>)}
  </>;
  case 'geography':return <>
   {line('M29 13C-20 61 41 115 80 73M50 85V90M34 91H66',gold,5)}
@@ -105,9 +107,9 @@ function Emblem({slug,paint}){
   <path fill={ink} d="M30 31L50 20L70 31Z"/><circle cx="50" cy="27" r="3" fill={sky}/>
  </>;
  case 'law':return <>
-  {line('M50 17V78M29 82H71M15 32L85 23',gold,5)}
+  {line('M50 17V78M29 82H71',gold,5)}<g className="balance">{line('M15 32L85 23',gold,5)}
   <circle cx="50" cy="27" r="6" fill={ice}/>
-  {[[23,31],[77,24]].map(([x,y])=><g key={x} transform={'translate('+x+' '+y+')'}>{line('M-15 29L0 1L15 29',ice,2)}<path d="M-17 29Q0 57 17 29Z" fill={paint}/></g>)}
+  {[[23,31],[77,24]].map(([x,y])=><g key={x} transform={'translate('+x+' '+y+')'}>{line('M-15 29L0 1L15 29',ice,2)}<path d="M-17 29Q0 57 17 29Z" fill={paint}/></g>)}</g>
  </>;
  case 'informatics':return <>
   <rect x="9" y="17" width="82" height="59" rx="9" fill={paint}/>
@@ -148,7 +150,7 @@ function Emblem({slug,paint}){
 }
 export default function CourseArt({slug}){
  const id=React.useId();
- return <svg className="course-art" style={courseTone(slug)} viewBox="-8 -8 116 116" aria-hidden="true" focusable="false">
+ return <svg className="course-art" data-course={slug} style={courseTone(slug)} viewBox="-8 -8 116 116" aria-hidden="true" focusable="false">
   <defs><linearGradient id={id} x1="20%" y1="0%" x2="80%" y2="100%">
    <stop stopColor="#f1faff"/><stop offset=".34" stopColor="var(--course)"/><stop offset="1" stopColor="var(--course)" stopOpacity=".69"/>
   </linearGradient></defs>

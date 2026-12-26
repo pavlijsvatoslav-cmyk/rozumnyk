@@ -1,30 +1,36 @@
 import React, { useEffect, useRef } from "react";
 import "./lesson-drawing.css";
+import {useSky} from "./Atmosphere.jsx";
+import {seedOf,watchCanvas} from "./visualMotion.js";
 import { drawUpper, upperCaptions } from "./UpperDiagrams.js";
 import { drawNine, nineCaptions } from "./NineDiagrams.js";
 
 const ink="#243453", blue="#2166a5", green="#26765b", amber="#bc611d", pale="#d2e6ed";
-function render(canvas, painter, width, height) {
+function render(canvas, painter, width, height, motion) {
   const ratio = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = width * ratio;
-  canvas.height = height * ratio;
+  if(canvas.width!==Math.floor(width*ratio))canvas.width=width*ratio;
+  if(canvas.height!==Math.floor(height*ratio))canvas.height=height*ratio;
   const c = canvas.getContext("2d");
   if (!c) return;
-  c.scale(ratio,ratio);
+  c.setTransform(ratio,0,0,ratio,0,0);
+  c.clearRect(0,0,width,height);
   c.lineCap="round"; c.lineJoin="round";
   const line=(pts,color=ink,w=2,closed=false)=>{
     c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
     c.strokeStyle=color;c.lineWidth=w;
+    if(motion&&color!==pale&&!closed&&w>=1.5)motion.path(pts,color,w);
     if(closed){c.closePath();c.fillStyle=color;c.fill();}else c.stroke();
   };
   const oval=(x,y,rx,ry,color,fill=true)=>{
+    motion?.oval(x,y,rx,ry,color,fill);
     c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);
     if(fill){c.fillStyle=color;c.fill();}else{c.strokeStyle=color;c.lineWidth=2;c.stroke();}
   };
   const label=(s,x,y,size=14,color=ink)=>{
     c.fillStyle=color;c.font="600 "+size+"px system-ui";c.textAlign="center";c.fillText(s,x,y);
   };
-  const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
+  const rect=(x,y,w,h,color)=>{motion?.rect(x,y,w,h,color);
+    c.fillStyle=color;c.fillRect(x,y,w,h);};
   const arrow=(x,y,X,Y,color=blue)=>{
     line([[x,y],[X,Y]],color,3);const a=Math.atan2(Y-y,X-x);
     for(const v of [-.52,.52])line([[X,Y],[X-9*Math.cos(a+v),Y-9*Math.sin(a+v)]],color,3);
@@ -88,7 +94,7 @@ const captions={
   diameter:"Діаметр з’єднує дві точки кола й проходить через його центр."
 };
 
-function drawDiagram(p,key){
+function drawDiagram(p,key,t=0){
   if (nineCaptions[key]) {
     drawNine(p,key);
     return;
@@ -148,13 +154,15 @@ function drawDiagram(p,key){
       for(let i=0;i<(key==="gas"?9:28);i++){
         const x=key==="gas"?117+(i*41%86):120+i%7*13+(key==="liquid"?Math.sin(i)*3:0);
         const y=key==="gas"?25+(i*29%83):104-Math.floor(i/7)*13+(key==="liquid"?Math.cos(i)*3:0);
-        oval(x,y,4.5,4.5,blue);
+        const d=key==="gas"?9:key==="liquid"?2.6:.8;
+        const rate=key==="solid"?9:2.3;
+        oval(x+d*Math.sin(t*rate)*Math.cos(i*7+t),y+d*Math.sin(t*rate)*Math.sin(i*7+t),4.5,4.5,blue);
       }
     }
   }else if(key==="filter"){
     line([[96,22],[152,75],[152,86],[168,86],[168,75],[222,22]],ink);
     for(let i=0;i<12;i++)oval(135+i%5*9+(i%2)*3,36+Math.floor(i/5)*9,3,3,amber);
-    line([[114,87],[114,128],[204,128],[204,87]],ink);rect(116,114,86,12,"#a6d7e8");oval(160,99,3,5,blue);
+    line([[114,87],[114,128],[204,128],[204,87]],ink);rect(116,114,86,12,"#a6d7e8");oval(160,t?90+19*((t*1.1)%1)**2:99,3,5,blue);
   }else if(key==="rails"){
     line([[0,43],[320,43]],blue);line([[26,133],[158,43],[289,133]],ink,3);
     for(const y of [50,59,75,98,125])line([[158-(y-43)*1.44,y],[158+(y-43)*1.44,y]],amber,3);oval(158,43,3,3,ink);
@@ -168,11 +176,95 @@ function drawDiagram(p,key){
   }
 }
 
+// Reuse the actual paths of the diagram, including the upper-grade drawings.
+// Highlight geometry in reading order without changing the labels or values.
+function highlights(value){
+ const strokes=[],points=[],cells=[];
+ return {
+  path(pts,color,w){
+   let length=0;
+   const path=new Path2D();
+   pts.forEach(([x,y],i)=>{
+    if(!i)return path.moveTo(x,y);
+    path.lineTo(x,y);
+    length+=Math.hypot(x-pts[i-1][0],y-pts[i-1][1]);
+   });
+   if(length>13)strokes.push({path,length,color,w});
+  },
+  oval(x,y,rx,ry,color,fill){
+   if(fill&&['gas','liquid','solid','filter'].includes(value))return;
+   const path=new Path2D();
+   path.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+   const length=2*Math.PI*Math.sqrt((rx*rx+ry*ry)/2);
+   points.push({path,length,color,w:2});
+  },
+  rect(x,y,w,h,color){
+   if(color===pale||w<2||h<2)return;
+   const path=new Path2D();
+   path.rect(x,y,w,h);
+   cells.push({path,length:2*(w+h),color,w:2});
+  },
+  sequence(){
+   if(value==='river')return strokes.slice(1);
+   if(value==='circuit')return strokes.slice(0,2);
+   if(value.startsWith('angle:'))return strokes.slice(-1);
+   if(value.startsWith('point:')||value.startsWith('line:'))return points;
+   if(['gas','liquid','solid','filter'].includes(value))return [];
+   const traces=strokes.filter(s=>s.color!==ink);
+   return [...(traces.length?traces:strokes),...points,...cells].slice(0,64);
+  }
+ };
+}
+
+function illuminate(c,items,u){
+ const phase=u*items.length,item=items[Math.floor(phase)];
+ if(!item)return;
+ const {path,length,color,w}=item;
+ const progress=phase%1;
+ c.save();
+ c.globalAlpha=.88*Math.sin(progress*Math.PI);
+ c.lineWidth=w+2;c.strokeStyle=color;c.stroke(path);
+ c.setLineDash([Math.min(28,length*.35),length+8]);
+ c.lineDashOffset=-length*progress;
+ c.strokeStyle='#fff3a1';c.lineWidth=Math.max(1.6,w-1);c.stroke(path);
+ c.restore();
+}
+
 function CanvasPicture({kind, value, alt}){
   const ref=useRef(null);
   const full=kind==="diagram";
-  useEffect(()=>{render(ref.current,p=>(full?drawDiagram:drawMark)(p,value),full?320:140,full?140:76);},[full,value]);
-  return <canvas ref={ref} role="img" aria-label={alt} className={full?"lesson-diagram":"lesson-mark"}>{alt}</canvas>;
+  const sky=useSky(),still=sky?.calm||sky?.paused;
+  useEffect(()=>{
+    const canvas=ref.current,track=still?null:highlights(value);
+    const draw=(t,motion)=>render(canvas,p=>(full?drawDiagram:drawMark)(p,value,t),full?320:140,full?140:76,motion);
+    draw(0,track);
+    if(still)return;
+    const c=canvas.getContext('2d');
+    if(!c)return;
+    const dynamic=['gas','liquid','solid','filter'].includes(value);
+    const items=track.sequence();
+    if(!items.length&&!dynamic)return;
+    const base=document.createElement('canvas');
+    base.width=canvas.width;base.height=canvas.height;
+    base.getContext('2d').drawImage(canvas,0,0);
+    const duration=Math.min(8,2.1+items.length*.46)+(seedOf(value)%87)/100;
+    let elapsed=0,resting=false;
+    return watchCanvas(canvas,dt=>{
+      elapsed+=dt;
+      if(dynamic){draw(elapsed);return;}
+      const u=(elapsed%(duration+2))/duration;
+      if(u>=1&&resting)return;
+      resting=u>=1;
+      c.save();c.resetTransform();c.clearRect(0,0,base.width,base.height);c.drawImage(base,0,0);c.restore();
+      illuminate(c,items,u);
+      if(value==='circuit'){
+        c.save();c.globalAlpha=.2+.24*Math.sin(Math.PI*Math.min(u,1));
+        c.fillStyle='#ffba23';c.shadowColor='#ffc330';c.shadowBlur=20;
+        c.beginPath();c.arc(160,37,19,0,2*Math.PI);c.fill();c.restore();
+      }
+    });
+  },[full,value,still]);
+  return <canvas ref={ref} data-picture={value} role="img" aria-label={alt} className={full?"lesson-diagram":"lesson-mark"}>{alt}</canvas>;
 }
 
 export default function LessonDrawing({lesson}){

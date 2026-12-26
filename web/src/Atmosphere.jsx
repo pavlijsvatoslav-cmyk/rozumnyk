@@ -1,3 +1,4 @@
+import {watchPictures} from './pictureMotion.js';
 import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {read,write} from './Study.jsx';
@@ -86,6 +87,9 @@ export function Atmosphere({children}){
   set(value);
   if(!write(key,value))warn(true);
  }
+ useEffect(()=>{
+  if(!calm&&!paused&&root.current)return watchPictures(root.current);
+ },[calm,paused]);
  const value={phase,season,setting,time,automatic:local.phase,calm,reduced,paused,pause,temporary,
   choose:v=>save('season',setSeason,v),light:v=>save('lighting',setTime,v),relax:v=>save('calm',setQuiet,v)};
  return <Sky.Provider value={value}>
@@ -122,7 +126,7 @@ export function Appearance({english}){
     <label className="sky-quiet"><span>{english?'Calm mode':'Спокійний режим'}</span>
      <input type="checkbox" role="switch" checked={calm} disabled={reduced} onChange={e=>relax(e.target.checked)} aria-describedby="sky-help"/>
     </label>
-    <p id="sky-help">{reduced?(english?'Reduced motion is enabled on this device.':'На пристрої ввімкнено зменшення руху.'):(english?'Keep the sky and landscape still and skip page transitions.':'Зупиняє рух неба й пейзажу та вимикає переходи між сторінками.')}</p>
+    <p id="sky-help">{reduced?(english?'Reduced motion is enabled on this device.':'На пристрої ввімкнено зменшення руху.'):(english?'Pause the sky, landscape, pictures and AI effects. Skip page transitions.':'Зупиняє рух неба, пейзажу, ілюстрацій і сфери ШІ та вимикає переходи між сторінками.')}</p>
     {temporary&&<p role="status">{english?'Storage unavailable. Changes only apply to this page.':'Зберегти вибір не вдалося. Зміни діють на цій сторінці.'}</p>}
     <button type="button" className="sky-done" onClick={()=>dialog.current.close()}>{english?'Done':'Готово'}</button>
    </div>

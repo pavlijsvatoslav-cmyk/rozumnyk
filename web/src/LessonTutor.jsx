@@ -1,5 +1,6 @@
 import React, {useEffect,useId,useRef,useState} from "react";
 import "./tutor.css";
+import TutorStar from "./TutorStar.jsx";
 import TutorEmailLogin from "./TutorEmailLogin.jsx";
 import TutorPlans from "./TutorPlans.jsx";
 
@@ -32,14 +33,16 @@ function resetText(value) {
   return new Intl.DateTimeFormat("uk-UA",{timeZone:"Europe/Kyiv",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}).format(new Date(value))+" за Києвом";
 }
 function Thinking(){
-  return <div className="tutor-thinking" role="status" aria-live="polite"><div className="tutor-thinking-orb" aria-hidden="true"><span>✦</span><i/><i/><i/></div><div><strong>Готую відповідь<span className="tutor-thinking-dots" aria-hidden="true"><i/><i/><i/></span></strong><p>Це може зайняти кілька десятків секунд.</p></div></div>;
+  return <div className="tutor-thinking" role="status" aria-live="polite"><TutorStar className="tutor-thinking-orb" mode="thinking"/><div><strong>Готую відповідь<span className="tutor-thinking-dots" aria-hidden="true"><i/><i/><i/></span></strong><p>Це може зайняти кілька десятків секунд.</p></div></div>;
 }
-export default function LessonTutor({grade,slug,lessonId,lessonTitle,initiallyOpen=false,initialMessage="",review=false}) {
+export default function LessonTutor({grade,slug,lessonId,lessonTitle,initiallyOpen=false,initialMessage="",review=false,onPhase}) {
   const uid=useId(),[open,setOpen]=useState(initiallyOpen),[account,setAccount]=useState(null);
   const [code,setCode]=useState(""),[message,setMessage]=useState(initialMessage),[style,setStyle]=useState(review?"steps":"auto"),[conversation,setConversation]=useState([]);
   const [error,setError]=useState(""),[busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(false),[asking,setAsking]=useState(false);
   const hasLesson=grade!==undefined&&slug!==undefined&&lessonId!==undefined;
   const pending=useRef(null),lock=useRef(false),answerRef=useRef(null);
+  const phase=asking?'thinking':message.trim()?'writing':conversation.length&&!error?'answer':'idle';
+  useEffect(()=>{onPhase?.(phase);},[onPhase,phase]);
   useEffect(()=>{window.dispatchEvent(new Event('rozumnyk-tutor-auth'));},[account?.authenticated]);
   useEffect(()=>{
     if(!open)return;
@@ -97,7 +100,7 @@ export default function LessonTutor({grade,slug,lessonId,lessonTitle,initiallyOp
   }
   const exhausted=account?.remaining===0;
   return <section className="tutor-panel" aria-labelledby={uid+"-title"}>
-    <div className="tutor-heading"><div><p className="eyebrow">РОЗУМНИК · ШІ-ПОМІЧНИК</p><h2 id={uid+"-title"}>{review?"Перевірмо відповідь":hasLesson?"Розберімося разом":"Про що хочеш запитати?"}</h2><p>{review?"Запитання та варіанти відповідей уже в чернетці.":hasLesson?"Можеш запитати про цей урок або перейти до іншого питання.":"Навчання, ідеї, програмування та все, що тобі цікаво."}</p></div><button className="button button-outline" type="button" aria-expanded={open} aria-controls={uid+"-body"} onClick={()=>setOpen(v=>!v)}>{open?"Згорнути":"Запитати ШІ"}</button></div>
+    <div className="tutor-heading"><div>{!onPhase&&<TutorStar className="tutor-lesson-star" mode={phase}/>}<p className="eyebrow">РОЗУМНИК · ШІ-ПОМІЧНИК</p><h2 id={uid+"-title"}>{review?"Перевірмо відповідь":hasLesson?"Розберімося разом":"Про що хочеш запитати?"}</h2><p>{review?"Запитання та варіанти відповідей уже в чернетці.":hasLesson?"Можеш запитати про цей урок або перейти до іншого питання.":"Навчання, ідеї, програмування та все, що тобі цікаво."}</p></div><button className="button button-outline" type="button" aria-expanded={open} aria-controls={uid+"-body"} onClick={()=>setOpen(v=>!v)}>{open?"Згорнути":"Запитати ШІ"}</button></div>
     <p className="tutor-disclaimer">ШІ може помилятися, перевіряйте важливу інформацію</p>
     {open&&<div id={uid+"-body"} className="tutor-body">
       {hasLesson&&<p className="tutor-context-label">Контекст уроку: {lessonTitle||"поточна тема"}. Запитання може стосуватися й іншої теми.</p>}
@@ -128,7 +131,7 @@ export default function LessonTutor({grade,slug,lessonId,lessonTitle,initiallyOp
           {style==='cards'&&<p className="coach-note">Укажи тему. ШІ запропонує п’ять карток. Відкривай відповіді та повторюй складні картки без додаткових запитів.</p>}
           {style==='coach'&&<p className="coach-note">ШІ ставить по одному запитанню й пояснює помилки. Кожна надіслана репліка використовує один запит.</p>}
           {style==='plan'&&<p className="coach-note">Укажи тему, клас і що саме складно. Отримаєш план з вправами та самоперевіркою на три дні.</p>}
-          <div className="tutor-form-bottom"><small>{message.length}/2000</small><button className="button button-primary" disabled={busy||(!message.trim()&&!uncertain)} type={uncertain?"button":"submit"} onClick={uncertain?()=>submit():undefined}>{asking?"Готую відповідь…":uncertain?"Перевірити відповідь":"Надіслати запитання"}</button></div>
+          <div className="tutor-form-bottom"><small>{!asking&&<TutorStar className="tutor-pen-star" mode={phase}/>}{message.length}/2000</small><button className="button button-primary" disabled={busy||(!message.trim()&&!uncertain)} type={uncertain?"button":"submit"} onClick={uncertain?()=>submit():undefined}>{asking?"Готую відповідь…":uncertain?"Перевірити відповідь":"Надіслати запитання"}</button></div>
           <p id={uid+"-privacy"} className="tutor-privacy">Для відповіді Cloudflare отримує запитання, до трьох попередніх пар запитань і відповідей та, за наявності, матеріал уроку. Не вводь приватних даних. Розмова зникне після оновлення сторінки або виходу. Запитання не записуємо в базу; відповіді зберігаємо до 24 годин для відновлення після збою. Пошук в інтернеті та завантаження файлів поки недоступні.</p>
         </form>}
       </>}
@@ -138,5 +141,6 @@ export default function LessonTutor({grade,slug,lessonId,lessonTitle,initiallyOp
   </section>;
 }
 export function TutorPilotPage() {
-  return <section className="page-wrap tutor-pilot"><header className="tutor-intro"><p className="eyebrow">ЦІКАВІСТЬ БЕЗ МЕЖ ПРЕДМЕТА</p><h1>Твоє запитання.<br/><em>Зрозуміла відповідь.</em></h1><p>Пиши своїми словами. Не потрібно обирати тему зі списку — помічник відповідає на запитання з різних сфер і враховує уточнення в поточній розмові.</p><div className="tutor-intro-tags"><span>6 безкоштовних запитів на день</span><span>Вхід через пошту</span><a href={"/mentor"+location.search}>Наставник · план на тиждень →</a><a href="#professor">План «ПРОФЕСОР» ↓</a></div></header><LessonTutor initiallyOpen/><TutorPlans/></section>;
+  const [mode,setMode]=useState("idle");
+  return <section className="page-wrap tutor-pilot"><header className="tutor-intro"><TutorStar className="tutor-hero-star" mode={mode}/><p className="eyebrow">ЦІКАВІСТЬ БЕЗ МЕЖ ПРЕДМЕТА</p><h1>Твоє запитання.<br/><em>Зрозуміла відповідь.</em></h1><p>Пиши своїми словами. Не потрібно обирати тему зі списку — помічник відповідає на запитання з різних сфер і враховує уточнення в поточній розмові.</p><div className="tutor-intro-tags"><span>6 безкоштовних запитів на день</span><span>Вхід через пошту</span><a href={"/mentor"+location.search}>Наставник · план на тиждень →</a><a href="#professor">План «ПРОФЕСОР» ↓</a></div></header><LessonTutor initiallyOpen onPhase={setMode}/><TutorPlans/></section>;
 }
