@@ -17,12 +17,19 @@ export function pendingTests(){
 export function signature(questions){
  return JSON.stringify(questions.map(q=>[q.question,q.options]));
 }
-export function loadDraft(key,version,questions){
+export function loadDraft(key,version,questions,raw=questions){
  const draft=pendingTests().find(d=>d.key===key);
  if(!draft)return null;
- if(draft.version!==version||draft.signature!==signature(questions)
-   ||draft.total!==questions.length||!draft.answers.every((n,i)=>Number.isInteger(n)&&n>=0&&n<questions[i].options.length))
+ const old=draft.total===raw.length&&draft.signature===signature(raw);
+ const sequence=old?raw:questions;
+ if(draft.version!==version||draft.signature!==signature(sequence)
+   ||draft.total!==sequence.length||!draft.answers.every((n,i)=>Number.isInteger(n)&&n>=0&&n<sequence[i].options.length))
   return {invalid:true};
+ // Drafts saved before filtering still reference the complete original test.
+ if(old&&questions.length!==raw.length){
+  const answers=questions.filter(q=>q.sourceIndex<draft.answers.length).map(q=>draft.answers[q.sourceIndex]);
+  return {...draft,answers,total:questions.length,signature:signature(questions)};
+ }
  return draft;
 }
 export function saveDraft(test){
@@ -35,7 +42,7 @@ export function clearDraft(key,stamp){
 export function rememberReview({grade,slug,lessonId,title,questions,review,rule}){
  const lesson=topicKey(grade,slug,lessonId);
  const batch=questions.map((q,i)=>({
-  grade,lesson,subjectSlug:slug,lessonId,title,id:lesson+':'+i,question:q.question,
+  grade,lesson,subjectSlug:slug,lessonId,title,id:lesson+':'+(q.sourceIndex??i),question:q.question,
   options:q.options,correctIndex:review[i].correctOption,explanation:review[i].explanation||rule||''
  }));
  return write(reviews,[...batch,...read(reviews).filter(row=>row?.lesson!==lesson)].slice(0,120));

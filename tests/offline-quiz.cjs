@@ -12,7 +12,7 @@ const server=http.createServer(async(req,res)=>{
   assert.equal(version,'review2');
   const review=items.map(({subjectSlug,lessonId,questionIndex,choiceIndex})=>{
    const lesson=bank[subjectSlug][lessonId-1],correctOption=lesson.control[questionIndex];
-   return {correctOption,correct:correctOption===choiceIndex,explanation:lesson.explanations[questionIndex]};
+   return {correctOption,correct:correctOption===choiceIndex,explanation:lesson.explanations?.[questionIndex]};
   });
   const score=review.filter(t=>t.correct).length;
   res.setHeader('Content-Type','application/json');
@@ -101,6 +101,33 @@ const server=http.createServer(async(req,res)=>{
  for(let i=0;i<bank.control.length;i++)await answer(i,bank.control[i]);
  await page.locator('.score-medallion').waitFor();assert.equal(calls,2);
  assert.equal(await page.locator('.score-medallion strong').innerText(),'6');
+ // A repeated set in another order must not shift scoring of the following question.
+ const physics=require('../dist/data/subjects/9/physics.json').lessons[0].control_work;
+ const keys=require('../functions/data/answers.json')['9'].physics[0].control;
+ const {lessonQuestions}=await import('../web/src/lessonChoices.js');
+ const shown=lessonQuestions(physics);
+ assert(shown.length<physics.length);
+ assert(shown.at(-1).sourceIndex>shown.length-1);
+ const posted=page.waitForRequest(r=>r.url()===base+'/api/quiz');
+ await open('/lesson/physics/1?grade=9#quiz');
+ const sets=new Set();
+ for(let i=0;i<shown.length;i++){
+  await page.locator('#quiz .quiz-count').filter({hasText:'Запитання '+(i+1)+' з'}).waitFor();
+  const labels=await page.locator('#quiz .quiz-options label').allTextContents();
+  assert.deepEqual(labels,shown[i].options);
+  const set=JSON.stringify([...labels].sort());
+  assert(!sets.has(set));sets.add(set);
+  await fit();
+  if(i===1){
+   assert.equal(await page.locator('#quiz .quiz-options b').count(),2);
+   await capture('lesson-options');
+  }
+  await answer(i,keys[shown[i].sourceIndex]);
+ }
+ assert.deepEqual((await posted).postDataJSON().items.map(it=>it.questionIndex),shown.map(q=>q.sourceIndex));
+ await page.locator('#quiz .score-medallion').waitFor();
+ assert.equal(await page.locator('#quiz .score-medallion strong').innerText(),String(shown.length));
+ console.log('No repeated option sets and full score after skipped items OK');
  assert.deepEqual(errors,[]);console.log('Stale draft rejected, ordinary online quiz OK');
  }finally{await browser?.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

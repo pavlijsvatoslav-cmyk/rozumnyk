@@ -1,3 +1,5 @@
+import {uniqueSets} from './lessonChoices.js';
+import {useOptionText} from './OptionText.jsx';
 import React,{useEffect,useState} from 'react';
 import {pageUrl} from './state.js';
 import {pendingTests,practiceItems,clearDraft} from './quizStorage.js';
@@ -10,14 +12,20 @@ function shuffled(list){
  }
  return copy;
 }
+function PracticeOptions({current,choice,answer}){
+ const {group,render}=useOptionText(current.options);
+ return <div ref={group} className="pocket-options">{current.order.map(i=><button key={i} disabled={choice!==null} onClick={()=>answer(i)}
+  className={choice===null?'':i===current.correctIndex?'right':i===choice?'wrong':''}>
+  {choice!==null&&(i===current.correctIndex?'✓ ':i===choice?'✕ ':'')}{render(i)}</button>)}</div>
+}
 function Practice({grade,items,name}){
  const [subject,select]=useState('');
  const [round,start]=useState([]),[step,go]=useState(0),[choice,pick]=useState(null),[again,miss]=useState([]);
- const pool=items.filter(q=>!subject||q.subjectSlug===subject);
+ const pool=items.filter(q=>(!subject||q.subjectSlug===subject)&&uniqueSets([q]).length);
  const mistakes=pool.filter(q=>q.missed);
  const current=round[step];
  function begin(list){
-  start(shuffled(list).slice(0,8).map(q=>({...q,order:shuffled(q.options.map((_,i)=>i))})));
+  start(uniqueSets(shuffled(list)).slice(0,8).map(q=>({...q,order:shuffled(q.options.map((_,i)=>i))})));
   go(0);pick(null);miss([]);
  }
  function answer(index){
@@ -35,14 +43,12 @@ function Practice({grade,items,name}){
  {[...new Set(items.map(q=>q.subjectSlug))].map(slug=><option key={slug} value={slug}>{name(slug)}</option>)}
  </select></label>
  <div className="rz-actions"><button onClick={()=>begin(pool)}>Почати тренування</button>
- {!!mistakes.length&&<button onClick={()=>begin(mistakes)}>Лише помилки · {mistakes.length}</button>}</div>
+ {!!mistakes.length&&<button onClick={()=>begin(mistakes)}>Лише помилки · {Math.min(8,uniqueSets(mistakes).length)}</button>}</div>
  </>}</>:current?<div key={step} aria-live="polite">
  <small>{name(current.subjectSlug)} · {step+1} з {round.length}</small>
  <progress value={step+Number(choice!==null)} max={round.length} aria-label="Поступ тренування"/>
  <h3>{current.question}</h3>
- <div className="pocket-options">{current.order.map(i=><button key={i} disabled={choice!==null} onClick={()=>answer(i)}
-  className={choice===null?'':i===current.correctIndex?'right':i===choice?'wrong':''}>
-  {choice!==null&&(i===current.correctIndex?'✓ ':i===choice?'✕ ':'')}{current.options[i]}</button>)}</div>
+ <PracticeOptions {...{current,choice,answer}}/>
  {choice!==null&&<div className="pocket-check" role="status">
  <strong>{choice===current.correctIndex?'Правильно!':'Правильна відповідь — '+current.options[current.correctIndex]}</strong>
  {current.explanation&&<p>{current.explanation}</p>}
