@@ -45,7 +45,7 @@ function Thinking(){
     });
     return ()=>cancelAnimationFrame(frame);
   },[]);
-  return <div ref={status} className="tutor-thinking" role="status" aria-live="polite"><TutorStar className="tutor-thinking-orb" mode="thinking"/><div><strong>Готую відповідь<span className="tutor-thinking-dots" aria-hidden="true"><i/><i/><i/></span></strong><p>Це може зайняти кілька десятків секунд.</p></div></div>;
+  return <div ref={status} className="tutor-thinking" role="status" aria-live="polite"><TutorStar className="tutor-thinking-orb" mode="thinking"/><div><strong>Готую відповідь<span className="tutor-thinking-dots" aria-hidden="true"><i/><i/><i/></span></strong><p>Це може зайняти кілька десятків секунд.</p><span aria-hidden="true" className="tutor-wave">{Array.from({length:26},(_,i)=><i key={i} style={{animationDelay:(-i*.09)+'s'}}/>)}</span></div></div>;
 }
 export default function LessonTutor({grade,slug,lessonId,lessonTitle,initiallyOpen=false,initialMessage="",review=false,onPhase}) {
   const uid=useId(),[open,setOpen]=useState(initiallyOpen),[account,setAccount]=useState(null);

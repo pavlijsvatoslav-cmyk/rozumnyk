@@ -39,6 +39,7 @@ function Scene({slug,paint,alloy,glass,accent}){
  case 'science':return <>
   {path('M124 48C190 31 194 124 123 124',alloy,15)}
   {box(72,121,102,11,5,alloy)}{box(71,97,66,7,3,paint)}
+  <path className="ca-beam" d="M106 64L78 92H132L117 64Z" fill={mint} opacity=".33"/>
   <g className="ca-lens">
    <path d="M110 47L94 94L120 94L119 50Z" fill={accent} opacity=".22"/>
    <g transform="rotate(26 122 50)">{box(114,13,16,58,4,alloy)}{box(106,28,32,42,6,paint)}{box(108,63,28,9,3,glass)}{box(110,12,24,7,3,dark)}</g>
@@ -90,6 +91,7 @@ function Scene({slug,paint,alloy,glass,accent}){
   {path('M60 78L98 45L128 54L181 20M157 20H181V43',gold,5,'ca-trend')}
  </>;
  case 'logistics':return <>
+  {times(4,i=><path key={i} className="ca-speed" d={'M6 '+(55+i*14)+'h27'} stroke={sky} strokeWidth="3" style={delay(i)}/> )}
   <g className="ca-rail">{times(10,i=><path key={i} d={'M'+(30+i*20)+' 120l-8 9'} stroke={white} strokeWidth="4"/>)}</g>
   {path('M23 118H217',sky,4)}
   <g className="ca-train">
@@ -103,6 +105,7 @@ function Scene({slug,paint,alloy,glass,accent}){
  case 'agriculture':return <>
   <ellipse cx="120" cy="121" rx="62" ry="14" fill={glass}/>
   {path('M120 120Q115 83 127 48',mint,6)}
+  <circle className="ca-sun" cx="73" cy="24" r="12" fill={gold}/>
   <g className="ca-sprout">
    <path fill={paint} d="M121 75Q120 21 182 22Q176 75 121 75M120 94Q61 93 56 43Q115 44 120 94"/>
    {path('M78 61L118 93M122 74L164 38','#fffd',3)}
@@ -126,6 +129,7 @@ function Scene({slug,paint,alloy,glass,accent}){
   <path className="ca-spark" d="M69 77L55 70M70 91L53 94M78 66L73 51" stroke={gold} strokeWidth="4"/>
  </>;
  case 'sport':return <>
+  {times(12,i=><rect key={i} className="ca-confetti" x={i%2?182+i*3:55-i*3} y={24+i*13%70} width="4" height="8" rx="1" style={delay(i)} fill={[mint,gold,sky,'#f695df'][i%4]}/>)}
   <path fill={alloy} d="M74 24H166V78Q120 115 74 78Z"/>
   {path('M88 39H53Q53 77 94 77M152 39H187Q187 77 146 77',gold,7)}
   <path fill={paint} d="M76 24H164Q163 89 126 92V110H146V123H94V110H114V92Q77 89 76 24"/>
@@ -156,16 +160,88 @@ export default function CareerArt({direction}){
  const {slug}=direction,id=useId().replace(/:/g,'');
  const accent=palette[slug]||sky;
  const ref=name=>'url(#'+id+name+')';
- return <svg className="ca-scene" viewBox="0 0 240 154" fill="none" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true" style={{'--hue':accent}}>
+ return <svg data-field={slug} className="ca-scene" viewBox="0 0 240 154" fill="none" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true" style={{'--hue':accent,'--lag':(-.48*Object.keys(palette).indexOf(slug))+'s'}}>
   <defs>
    {[['paint',white,accent,'#6260bf'],['alloy',white,'#dce8ff','#828adf'],['glass','#464e93','#27305c','#101933']].map(([key,a,b,c])=>
     <linearGradient id={id+key} key={key} x1="12%" y1="0%" x2="75%" y2="100%"><stop stopColor={a}/><stop offset=".44" stopColor={b}/><stop offset="1" stopColor={c}/></linearGradient>)}
    <radialGradient id={id+'light'}><stop stopColor={accent} stopOpacity=".36"/><stop offset="1" stopColor={accent} stopOpacity="0"/></radialGradient>
   </defs>
   <ellipse cx="120" cy="77" rx="119" ry="77" fill={ref('light')}/>
-  <ellipse cx="120" cy="135" rx="57" ry="6" fill="#050925" opacity=".6"/>
+  <ellipse className="ca-shadow" cx="120" cy="135" rx="57" ry="6" fill="#050925" opacity=".6"/>
   {times(10,i=><circle key={i} cx={i%2?207+i*3:29-3*i} cy={24+i*31%102} r={1+i%3*.4} fill={accent} opacity=".7"/>)}
   <g className="ca-object"><Scene slug={slug} accent={accent} paint={ref('paint')} alloy={ref('alloy')} glass={ref('glass')}/></g>
   <path className="ca-star" fill={white} d="M40 16L42 23L49 25L42 27L40 34L38 27L31 25L38 23ZM203 76L205 81L210 83L205 85L203 90L201 85L196 83L201 81Z"/>
+ </svg>;
+}
+
+// Six fields surround a compass rose. The needle pauses on each bearing.
+const bearings=[
+ ['science',440,76],['engineering',543,225],['design',440,374],
+ ['education',160,374],['digital',57,225],['health',160,76]
+];
+export function CareerCompass(){
+ const prefix=useId().replace(/:/g,'')+'-compass-';
+ const url=name=>'url(#'+prefix+name+')';
+ return <svg className="career-compass" viewBox="0 0 600 450" aria-hidden="true" focusable="false" strokeLinejoin="round" strokeLinecap="round">
+  <defs>
+   <radialGradient id={prefix+'face'} cx=".39" cy=".31">
+    <stop stopColor="#3d528e"/><stop offset=".7" stopColor="#232858"/><stop offset="1" stopColor="#101735"/>
+   </radialGradient>
+   <radialGradient id={prefix+'halo'}>
+    <stop stopColor="#60e4fc" stopOpacity=".58"/><stop offset=".7" stopColor="#6876ff" stopOpacity=".17"/><stop offset="1" stopColor="#9b5bff" stopOpacity="0"/>
+   </radialGradient>
+   {[
+    ['gold','#fffacd','#ffcc72','#ac602b','#ffda81'],
+    ['rim','#e7fbff','#68dcd8','#6358b6','#c1acff'],
+    ['metal','#ffffff','#d7e6ff','#998ae6','#8175da'],
+    ['glass','#484a8d','#222b60','#111731','#121d3c'],
+    ...bearings.map(([slug])=>[slug,white,palette[slug],palette[slug],'#584caf'])
+   ].map(([name,a,b,c,d])=><linearGradient key={name} id={prefix+name} x1="10%" y1="0%" x2="80%" y2="100%">
+    <stop stopColor={a}/><stop offset=".38" stopColor={b}/><stop offset=".75" stopColor={c}/><stop offset="1" stopColor={d}/>
+   </linearGradient>)}
+  </defs>
+  <ellipse cx="300" cy="225" rx="298" ry="224" fill={url('halo')}/>
+  {times(54,i=><circle key={i} cx={17+i*173%570} cy={17+i*47%413} r={i%4===0?1.9:1} fill={i%2?sky:white} opacity={.25+i%3*.23}/>)}
+  <g fill="none" strokeWidth="1.4">
+   <ellipse cx="300" cy="225" rx="243" ry="182" stroke="#a6cbff39"/>
+   <ellipse cx="300" cy="225" rx="228" ry="161" stroke="#a6cbff60" strokeDasharray="1 9"/>
+   <ellipse cx="300" cy="225" rx="243" ry="182" stroke={url('rim')} strokeDasharray="74 1270" strokeWidth="3" className="ca-comet"/>
+   {bearings.map(([slug,x,y])=><path key={slug} d={'M300 225L'+x+' '+y} stroke={palette[slug]} strokeDasharray="3 6" opacity=".55"/>)}
+  </g>
+  <g transform="translate(300 225)">
+   <circle cy="10" r="143" fill="#090e26" opacity=".7"/>
+   <circle cy="5" r="141" fill="#6559a7"/>
+   <circle r="141" fill={url('rim')}/><circle r="135" fill={url('glass')}/>
+   <circle r="129" fill={url('face')} stroke={url('gold')} strokeWidth="3"/>
+   {times(72,i=><path key={i} transform={'rotate('+i*5+')'} d={'M0 -121V'+(i%6===0?-105:i%3===0?-111:-116)} stroke={i%6===0?gold:'#9ba9e4'} strokeWidth={i%6===0?3:1.4}/>)}
+   <circle r="97" fill="none" stroke="#b9beff4f"/>
+   {times(8,i=><g key={i} transform={'rotate('+i*45+') scale('+(i%2?.71:1)+')'}>
+    <path d="M0 -96L19 -19L0 0Z" fill="#b4cfff" opacity=".54"/>
+    <path d="M0 -96L-19 -19L0 0Z" fill="#7e8add" opacity=".32"/>
+   </g>)}
+   <circle r="57" fill="none" stroke="#d5cdff77" strokeDasharray="2 6"/>
+   <g transform="rotate(43)">
+    <g className="ca-needle">
+     <path d="M0 -113L23 0L0 113L-23 0Z" fill="#090d2a" opacity=".58" transform="translate(4 5)"/>
+     <path d="M0 -113L23 0L0 113L-23 0Z" fill="#faffff" stroke="#d7faff" strokeWidth="2"/>
+     <path d="M0 -113L-23 0H0Z" fill="#95ffeb"/><path d="M0 -113L23 0H0Z" fill="#19bba9"/>
+     <path d="M0 113L-23 0H0Z" fill="#8665ec"/><path d="M0 113L23 0H0Z" fill="#d6c2ff"/>
+     <circle cy="-112" r="5" fill={white}/>
+    </g>
+   </g>
+   <circle r="24" fill="#141b40"/><circle r="20" fill={url('gold')}/><circle r="12" fill={url('glass')}/>
+   <path fill={white} d="M0 -10Q1 -1 10 0Q1 1 0 10Q-1 1 -10 0Q-1 -1 0 -10"/>
+  </g>
+  {bearings.map(([slug,x,y],i)=><g key={slug} transform={'translate('+x+' '+y+')'}>
+   <g className="ca-satellite" style={{'--lag':(-i*.84)+'s'}}>
+    <circle cy="4" r="47" fill="#070c21" opacity=".6"/>
+    <circle r="46" fill={url('glass')} stroke={url(slug)} strokeWidth="2"/>
+    <circle r="42" fill="none" stroke="#c5d6ff32"/>
+    <g transform="scale(.42) translate(-120 -77)" fill="none">
+     <Scene slug={slug} accent={palette[slug]} paint={url(slug)} alloy={url('metal')} glass={url('glass')}/>
+    </g>
+   </g>
+  </g>)}
+  <path className="ca-north" fill="#fffbd5" d="M300 16Q303 40 322 43Q303 46 300 70Q297 46 278 43Q297 40 300 16"/>
  </svg>;
 }

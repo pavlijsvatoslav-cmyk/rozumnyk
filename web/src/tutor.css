@@ -130,7 +130,7 @@ body:has(.coach-window[open]){overflow:hidden}
  .tutor-intro-tags{grid-column:1/-1}
 }
 @media(max-width:650px){
- .tutor-intro{grid-template-columns:minmax(0,1fr) clamp(92px,30vw,156px);column-gap:.2rem}
+ .tutor-intro{grid-template-columns:minmax(0,1fr) clamp(114px,34vw,176px);column-gap:.2rem}
  .tutor-intro .tutor-hero-star{grid-row:1/2}
  .tutor-intro>*:not(.eyebrow,.tutor-hero-star){grid-column:1/-1}
  .tutor-lesson-star{width:54px}
@@ -165,3 +165,11 @@ body:has(.coach-window[open]){overflow:hidden}
  .tutor-thinking strong{justify-content:center}
  .tutor-thinking p{font-size:.92rem}
 }
+
+.tutor-wave{display:flex;align-items:center;gap:4px;height:32px;margin:.8rem 0 0}
+.tutor-wave i{width:4px;height:22px;transform:scaleY(.23);background:linear-gradient(#75f4db,#9b8afd);border-radius:3px}
+@media(prefers-reduced-motion:no-preference){
+ [data-still=false] .tutor-wave i{animation:tutor-signal 1.8s ease-in-out infinite}
+}
+@keyframes tutor-signal{20%{transform:scaleY(1.2)}48%{transform:scaleY(.3)}68%{transform:scaleY(.8)}}
+@container(max-width:460px){.tutor-wave{justify-content:center}}

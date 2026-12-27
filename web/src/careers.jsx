@@ -1,4 +1,4 @@
-import CareerArt,{JobIcon} from "./CareerArt.jsx";
+import CareerArt,{JobIcon,CareerCompass} from "./CareerArt.jsx";
 import React, { useEffect, useState } from "react";
 import { pageUrl } from "./state.js";
 
@@ -15,7 +15,7 @@ export function CareersPage({grade}) {
   const results=Object.entries(scores).sort((a,b)=>b[1]-a[1]).slice(0,3);
   function restart(){setStep(0);setScores({});setComplete(false);}
   return <section className="page-wrap careers-page"><nav className="crumb"><a href={pageUrl("/",grade)}>Предмети</a><span> / </span><span>Профорієнтація</span></nav>
-    <header className="career-hero"><p className="eyebrow">ЗНАЙОМСЯ З МОЖЛИВОСТЯМИ</p><h1>Професії — це різні способи змінювати світ</h1><p>Подивись, чим займаються фахівці, та спробуй короткі завдання. Тут немає єдиного правильного вибору.</p><a className="button button-primary" href="#career-test">Пройти тест інтересів ↓</a> <a className="button button-outline" href={pageUrl('/simulators',grade)}>Симулятори професій →</a><div className="career-hero-orb" aria-hidden="true">✦</div></header>
+    <header className="career-hero"><div className="career-hero-copy"><p className="eyebrow">ЗНАЙОМСЯ З МОЖЛИВОСТЯМИ</p><h1>Професії — це різні способи змінювати світ</h1><p>Подивись, чим займаються фахівці, та спробуй короткі завдання. Тут немає єдиного правильного вибору.</p><div className="career-choices"><a className="button button-primary" href="#career-test">Пройти тест інтересів ↓</a> <a className="button button-outline" href={pageUrl('/simulators',grade)}>Симулятори професій →</a></div></div><CareerCompass/></header>
     <div className="section-heading"><div><p className="eyebrow">ОБЕРИ НАПРЯМ</p><h2>Що тобі цікаво досліджувати?</h2></div><p>{directions.length} напрямів · анімовані картки професій</p></div>
     <div className="career-grid">{directions.map(direction=><article className="career-card" key={direction.slug}><button className="career-art" onClick={()=>setSelected(direction)} aria-label={"Відкрити напрям "+direction.name}><CareerArt direction={direction}/><span className="career-art-label">НАПРЯМ</span></button><p className="eyebrow">{(categories[direction.parent]||{}).name||"НАПРЯМ"}</p><h3>{direction.name}</h3><p>{direction.summary}</p><button className="text-button" onClick={()=>setSelected(direction)}>Дізнатися більше →</button></article>)}</div>
     <section id="career-test" className="career-test-panel"><div className="section-heading"><div><p className="eyebrow">ТЕСТ ІНТЕРЕСІВ · {questions.length} КРОКІВ</p><h2>Що тобі подобається робити?</h2></div><p>Це підказка для роздумів, а не оцінка здібностей.</p></div>

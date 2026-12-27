@@ -1,8 +1,8 @@
 import {seedOf} from './visualMotion.js';
 import './pictureMotion.css';
 
-const illustrations='.course-art,.ca-scene,.ca-job';
-const selector='img:not([alt="Попередній перегляд GIF"]),.lesson-symbol,.ca-scene,.ca-job,.course-art,svg[role="img"]:not([viewBox="0 0 540 475"]),.duel-art,.pf-art,.wk-medal,svg.cup,svg.uv-face';
+const illustrations='.course-art,.ca-scene,.ca-job,.career-compass';
+const selector='img:not([alt="Попередній перегляд GIF"]),.lesson-symbol,.ca-scene,.ca-job,.career-compass,.course-art,svg[role="img"]:not([viewBox="0 0 540 475"]),.duel-art,.pf-art,.wk-medal,svg.cup,svg.uv-face';
 const motions=[
  [{scale:'.93',rotate:'-3deg'},{scale:'1.015',rotate:'1deg'},{scale:'1',rotate:'0deg'}],
  [{translate:'0 7px',scale:'.96'},{translate:'0 -2px'},{translate:'0',scale:'1'}],
