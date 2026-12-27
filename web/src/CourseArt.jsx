@@ -150,11 +150,13 @@ function Emblem({slug,paint}){
 }
 export default function CourseArt({slug}){
  const id=React.useId();
- return <svg className="course-art" data-course={slug} style={courseTone(slug)} viewBox="-8 -8 116 116" aria-hidden="true" focusable="false">
+ const index=Object.keys(tones).indexOf(slug);
+ const motion={...courseTone(slug),'--drift':(4.1+index%7*.41)+'s','--tilt':(index%2?-1:1)*(3+index%4)+'deg','--lag':-index*.91+'s'};
+ return <svg className="course-art" data-course={slug} style={motion} viewBox="-8 -8 116 116" aria-hidden="true" focusable="false">
   <defs><linearGradient id={id} x1="20%" y1="0%" x2="80%" y2="100%">
    <stop stopColor="#f1faff"/><stop offset=".34" stopColor="var(--course)"/><stop offset="1" stopColor="var(--course)" stopOpacity=".69"/>
   </linearGradient></defs>
-  <g className="course-symbol" strokeLinejoin="round" strokeLinecap="round"><Emblem slug={slug} paint={'url(#'+id+')'}/></g>
+  <g className="course-motion"><g className="course-symbol" strokeLinejoin="round" strokeLinecap="round"><Emblem slug={slug} paint={'url(#'+id+')'}/></g></g>
   <path className="course-glints" fill="#fff4cb" d="M11 0L13 8L20 10L13 12L11 20L9 12L2 10L9 8ZM89 76L91 84L100 87L91 89L89 98L87 89L79 87L87 84Z"/>
  </svg>
 }

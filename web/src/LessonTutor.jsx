@@ -33,7 +33,19 @@ function resetText(value) {
   return new Intl.DateTimeFormat("uk-UA",{timeZone:"Europe/Kyiv",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}).format(new Date(value))+" за Києвом";
 }
 function Thinking(){
-  return <div className="tutor-thinking" role="status" aria-live="polite"><TutorStar className="tutor-thinking-orb" mode="thinking"/><div><strong>Готую відповідь<span className="tutor-thinking-dots" aria-hidden="true"><i/><i/><i/></span></strong><p>Це може зайняти кілька десятків секунд.</p></div></div>;
+  const status=useRef(null);
+  useEffect(()=>{
+    // The submit button can be a full screen below the conversation on mobile.
+    const node=status.current;
+    const frame=requestAnimationFrame(()=>{
+      const bounds=node.getBoundingClientRect(),host=node.closest('dialog')?.getBoundingClientRect();
+      if(bounds.top<(host?.top??0)+68||bounds.bottom>Math.min(host?.bottom??innerHeight,innerHeight)){
+        node.scrollIntoView({block:'center',behavior:'instant'});
+      }
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[]);
+  return <div ref={status} className="tutor-thinking" role="status" aria-live="polite"><TutorStar className="tutor-thinking-orb" mode="thinking"/><div><strong>Готую відповідь<span className="tutor-thinking-dots" aria-hidden="true"><i/><i/><i/></span></strong><p>Це може зайняти кілька десятків секунд.</p></div></div>;
 }
 export default function LessonTutor({grade,slug,lessonId,lessonTitle,initiallyOpen=false,initialMessage="",review=false,onPhase}) {
   const uid=useId(),[open,setOpen]=useState(initiallyOpen),[account,setAccount]=useState(null);
@@ -87,7 +99,15 @@ export default function LessonTutor({grade,slug,lessonId,lessonTitle,initiallyOp
       if(r.answer){
         const question=pending.current.message,mode=pending.current.style;
         setConversation(items=>[...items,{role:"user",content:question},{role:"assistant",content:r.answer,mode}]);setMessage("");pending.current=null;setUncertain(false);
-        requestAnimationFrame(()=>answerRef.current?.focus({preventScroll:true}));
+        requestAnimationFrame(()=>{
+          const answer=answerRef.current;
+          if(!answer)return;
+          answer.focus({preventScroll:true});
+          const {top}=answer.getBoundingClientRect(),host=answer.closest('dialog')?.getBoundingClientRect();
+          if(top<(host?.top??0)+56||top>Math.min(host?.bottom??innerHeight,innerHeight)-80){
+            answer.scrollIntoView({block:'start',behavior:'instant'});
+          }
+        });
       }else if(r.pending){setUncertain(true);setError(r.error);}
       else if(r.status>=400){
         setError(r.error||"Відповідь не надійшла.");

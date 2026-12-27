@@ -33,7 +33,7 @@ function createStar(canvas,large){
  return (dt,mode)=>{
   if(previous&&mode==='answer'&&previous!==mode)burst=1;
   previous=mode;
-  const target={idle:.36,writing:.74,thinking:1.65,answer:.5}[mode];
+  const target={idle:.56,writing:.95,thinking:1.55,answer:.58}[mode];
   speed+=(target-speed)*Math.min(1,dt*4);time+=dt*speed;
   burst=Math.max(0,burst-dt*.72);
   const t=time,breathe=sin(t*2.6),core=99+4*breathe-speed*4;
@@ -73,6 +73,20 @@ function createStar(canvas,large){
    }
    light(...p,20,color,.86);star(...p,8,1);
   }
+  // Luminous spiral arms converge on the central star while the request is pending.
+  if(mode==='thinking'){
+   for(let arm=0;arm<4;arm++){
+    const phase=(t*.34+arm*.25)%1;
+    for(let i=0;i<23;i++){
+     const u=phase-i*.007;
+     if(u<0)break;
+     const r=178-146*u,a=t*.6+arm*PI/2+3*u;
+     c.globalAlpha=sin(PI*u)*(1-i/23);
+     c.fillStyle=colors[arm===3?4:arm];
+     c.beginPath();c.arc(r*cos(a),r*sin(a),3.5-i*.13,0,tau);c.fill();
+    }
+   }
+  }
   for(let i=0;i<(large?124:32);i++){
    const v=i*2.399+t*.55,f=(i*.618+t*.43)%1;
    const radius=burst?37+(1-burst)*(81+i%69):mode==='thinking'?124-96*f:40+i%69+4*cos(i+t);
@@ -80,7 +94,7 @@ function createStar(canvas,large){
    c.beginPath();c.arc(cos(v)*radius,sin(v)*radius,large?1+(i%6)*.12:2.6,0,tau);c.fill();
   }
   light(0,0,73,'#967aff',.75);light(0,0,45,'#57fff0',.6+burst*.3);
-  c.save();c.rotate(.13*sin(t)+burst*PI/2);
+  c.save();c.rotate((mode==="thinking"?t*.52:.28*sin(t))+burst*PI/2);
   star(0,0,35+4*breathe+9*burst,1);star(25,-25,8+2*sin(t*3),.96);star(-26,21,5,.85);c.restore();
  };
 }
@@ -90,7 +104,7 @@ export default function TutorStar({mode='idle',className=''}){
  const sky=useSky(),still=sky?.calm||sky?.paused;
  useEffect(()=>{state.current=mode;},[mode]);
  useEffect(()=>{
-  const paint=createStar(ref.current,className==='tutor-hero-star');
+  const paint=createStar(ref.current,className==='tutor-hero-star'||className==='tutor-thinking-orb');
   paint(0,state.current);
   if(!still)return watchCanvas(ref.current,dt=>paint(dt,state.current));
  },[still,className]);

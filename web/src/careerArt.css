@@ -1,0 +1,78 @@
+.careers-page .career-art,.careers-page .career-modal-stage{display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 86%,#262d54,#0a1126 79%);padding:0}
+.ca-scene{display:block;width:min(100%,278px);height:auto;pointer-events:none}
+.career-modal-stage .ca-scene{width:min(100%,390px)}
+.ca-object{filter:drop-shadow(0 6px 4px #030c2580)}
+.careers-page .career-art-label{color:#b5c9e7;bottom:7px;left:9px;font-size:.6rem}
+.profession-icon.ca-job{position:relative;display:grid;place-items:center;font-size:38px;width:72px;height:64px;background:radial-gradient(closest-side,color-mix(in srgb,var(--hue) 20%,transparent),transparent)}
+.ca-job i{position:absolute;width:4px;height:4px;top:15%;right:7%;border-radius:50%;background:var(--hue);box-shadow:0 0 6px var(--hue)}
+.ca-job i:nth-of-type(2){top:64%;right:95%}
+.ca-job i:last-child{top:73%;right:3%}
+@media(prefers-reduced-motion:no-preference){
+ [data-still=false] .ca-scene[data-visible]{
+  transition:transform .45s ease;
+  & .ca-star{animation:ca-glint 3s ease-in-out infinite}
+  & .ca-drive{animation:ca-spin 7s linear infinite}
+  & .ca-reverse{animation:ca-spin 7s linear infinite reverse}
+  & .ca-type,& .ca-code{transform-box:fill-box;transform-origin:left;animation:ca-type 3s ease-in-out infinite}
+  & .ca-dash{stroke-dasharray:8 6;animation:ca-route 4s linear infinite}
+  & .ca-lens{animation:ca-focus 4.1s ease-in-out infinite}
+  & .ca-heart{transform-origin:120px 77px;animation:ca-beat 2.6s ease-in-out infinite}
+  & .ca-pulse{stroke-dasharray:255;animation:ca-trace 2.6s linear infinite}
+  & .ca-page{transform-origin:120px 80px;animation:ca-turn 4.6s ease-in-out infinite}
+  & .ca-scale{transform-origin:120px 47px;animation:ca-weigh 4.8s ease-in-out infinite}
+  & .ca-pan{animation:ca-weigh 4.8s ease-in-out infinite reverse}
+  & .ca-cube{transform-origin:center;animation:ca-cube 6s ease-in-out infinite}
+  & .ca-sound{transform-box:fill-box;transform-origin:center;animation:ca-wave 1.7s ease-in-out infinite}
+  & .ca-bars{transform-box:fill-box;transform-origin:bottom;animation:ca-grow 4s ease-in-out infinite}
+  & .ca-trend{stroke-dasharray:215;animation:ca-trend 4s ease-in-out infinite}
+  & .ca-rail{animation:ca-rail .75s linear infinite}
+  & .ca-train{animation:ca-ride 3s ease-in-out infinite}
+  & .ca-sprout{transform-origin:120px 98px;animation:ca-grow 5.2s ease-in-out infinite}
+  & .ca-lid{transform-origin:190px 110px;animation:ca-lid 4s ease-in-out infinite}
+  & .ca-steam{animation:ca-steam 2s ease-out infinite}
+  & .ca-hammer{transform-origin:166px 101px;animation:ca-hammer 3.1s ease-in-out infinite}
+  & .ca-spark{animation:ca-spark 3.1s ease-in-out infinite}
+  & .ca-prize{transform-origin:120px 56px;animation:ca-medal 4.2s ease-in-out infinite}
+ }
+ [data-still=false] .career-art:is(:hover,:focus-visible) .ca-scene[data-visible]{transform:perspective(480px) rotateY(-12deg) rotateX(5deg) scale(1.06)}
+ [data-still=false] .ca-job[data-visible]{
+  & span{animation:var(--move,ca-float) var(--tempo) ease-in-out infinite}
+  & i{animation:ca-glint var(--tempo) ease-in-out infinite}
+  & i:last-child{animation-delay:-1s}
+  & .job-type,& .job-clap{--move:ca-key}
+  & .job-voice,& .job-swing,& .job-balance{--move:ca-weigh}
+  & .job-build,& .job-grow,& .job-sprout{--move:ca-grow;transform-origin:bottom}
+  & .job-scan,& .job-dial,& .job-mix{--move:ca-scan}
+  & .job-idea,& .job-signal,& .job-shield{--move:ca-light}
+  & .job-spin{--move:ca-spin}
+  & .job-dash,& .job-saw{--move:ca-dash}
+  & .job-fit,& .job-fold{--move:ca-fit}
+  & .job-step,& .job-beat,& .job-meet{--move:ca-beat}
+ }
+}
+@keyframes ca-spin{to{transform:rotate(360deg)}}
+@keyframes ca-glint{20%,85%{opacity:.1}55%{opacity:1}}
+@keyframes ca-type{0%,90%,100%{scale:.1 1}40%,72%{scale:1}}
+@keyframes ca-route{to{stroke-dashoffset:-56}}
+@keyframes ca-focus{30%,50%{translate:-3px 9px}75%{translate:1px -4px}}
+@keyframes ca-beat{12%,35%{scale:1.12}22%,50%{scale:1}}
+@keyframes ca-trace{0%{stroke-dashoffset:255}70%,100%{stroke-dashoffset:0}}
+@keyframes ca-turn{10%{transform:skewY(0)}60%,85%{transform:skewY(8deg) scaleX(-1)}90%{opacity:0}91%{transform:none;opacity:0}100%{opacity:1}}
+@keyframes ca-weigh{25%{rotate:10deg}75%{rotate:-10deg}}
+@keyframes ca-cube{30%{transform:translateY(-8px) rotate(8deg)}70%{transform:translateY(5px) rotate(-6deg)}}
+@keyframes ca-wave{20%,75%{scale:1 .3}48%{scale:1 1.28}}
+@keyframes ca-grow{20%{scale:1 .55}65%{scale:1 1.05}}
+@keyframes ca-trend{0%,15%{stroke-dashoffset:215}70%,92%{stroke-dashoffset:0}100%{stroke-dashoffset:-215}}
+@keyframes ca-rail{to{translate:-20px}}
+@keyframes ca-ride{25%{translate:6px -2px}75%{translate:-7px 0}}
+@keyframes ca-lid{35%,65%{transform:translateY(-22px) rotate(9deg)}}
+@keyframes ca-steam{from{translate:0 0;opacity:0}35%{opacity:.8}to{translate:5px -54px;opacity:0}}
+@keyframes ca-hammer{0%,60%,100%{rotate:0deg}26%,49%{rotate:16deg}35%{rotate:-1deg}}
+@keyframes ca-spark{0%,32%,48%,56%,74%,100%{opacity:0}35%,60%{opacity:1}}
+@keyframes ca-medal{35%{transform:rotate(144deg) scale(1.22)}75%,100%{transform:rotate(360deg)}}
+@keyframes ca-key{22%,40%,58%{translate:0 3px}30%,50%,70%{translate:0 -3px}}
+@keyframes ca-float{50%{translate:0 -7px}}
+@keyframes ca-scan{25%{rotate:-23deg}72%{rotate:28deg}}
+@keyframes ca-fit{30%{rotate:25deg;translate:-5px -6px}50%{rotate:0deg;translate:0 0}}
+@keyframes ca-dash{30%{translate:-7px 0}70%{translate:7px -2px}}
+@keyframes ca-light{45%{filter:drop-shadow(0 0 8px var(--hue));scale:1.1}}

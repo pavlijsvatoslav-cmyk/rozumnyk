@@ -63,3 +63,16 @@
 @keyframes art-chat{35%{translate:5px 3px}}
 @keyframes art-ink{0%,12%{stroke-dashoffset:100}48%,88%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
 @keyframes art-ribbon{50%{translate:0 7px}}
+
+@media(prefers-reduced-motion:no-preference){
+ [data-still=false] .course-art[data-visible] .course-motion{
+  transform-origin:50px 50px;animation:course-lift var(--drift) ease-in-out var(--lag) infinite;
+ }
+ [data-still=false] .course-art[data-visible]:is([data-course=pe],[data-course=history],[data-course=technology],[data-course=art],[data-course=math],[data-course=geometry]) .course-motion{animation-name:course-roll}
+ [data-still=false] .course-art[data-visible]:is([data-course=physics],[data-course=chemistry],[data-course=geography],[data-course=biology],[data-course=science]) .course-motion{animation-name:course-orbit}
+ [data-still=false] .course-art[data-visible] .course-glints{animation:course-shine 3.8s ease-in-out var(--lag) infinite}
+}
+@keyframes course-lift{0%,100%{transform:translateY(3px)}48%{transform:translateY(-5px) rotate(var(--tilt))}}
+@keyframes course-roll{25%{transform:translate(-3px,2px) rotate(var(--tilt))}75%{transform:translate(3px,-4px) rotate(calc(-1 * var(--tilt)))}}
+@keyframes course-orbit{0%,100%{transform:translateX(-4px)}25%{transform:translateY(-5px) scale(1.04)}50%{transform:translateX(4px)}75%{transform:translateY(4px) scale(.97)}}
+@keyframes course-shine{0%,100%{opacity:.35;scale:.94}46%{opacity:1;scale:1.03}}

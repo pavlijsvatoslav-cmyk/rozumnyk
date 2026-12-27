@@ -1,7 +1,8 @@
 import {seedOf} from './visualMotion.js';
 import './pictureMotion.css';
 
-const selector='img:not([alt="Попередній перегляд GIF"]),.lesson-symbol,.course-art,svg[role="img"]:not([viewBox="0 0 540 475"]),.duel-art,.pf-art,.wk-medal,svg.cup,svg.uv-face';
+const illustrations='.course-art,.ca-scene,.ca-job';
+const selector='img:not([alt="Попередній перегляд GIF"]),.lesson-symbol,.ca-scene,.ca-job,.course-art,svg[role="img"]:not([viewBox="0 0 540 475"]),.duel-art,.pf-art,.wk-medal,svg.cup,svg.uv-face';
 const motions=[
  [{scale:'.93',rotate:'-3deg'},{scale:'1.015',rotate:'1deg'},{scale:'1',rotate:'0deg'}],
  [{translate:'0 7px',scale:'.96'},{translate:'0 -2px'},{translate:'0',scale:'1'}],
@@ -68,7 +69,7 @@ function reveal(el,running){
 export function watchPictures(root){
  const running=new Set(),active=new Set();
  function enter(el){
-  if(el.matches('.course-art'))el.setAttribute('data-visible','');
+  if(el.matches(illustrations))el.setAttribute('data-visible','');
   else reveal(el,running);
  }
  const io=new IntersectionObserver(entries=>{
@@ -100,7 +101,7 @@ export function watchPictures(root){
  function loaded(e){if(active.has(e.target))enter(e.target);}
  function replay(e){
   const el=e.target.closest?.(selector);
-  if(!el||!active.has(el)||(e.relatedTarget instanceof Node&&el.contains(e.relatedTarget))||el.matches('.course-art'))return;
+  if(!el||!active.has(el)||(e.relatedTarget instanceof Node&&el.contains(e.relatedTarget))||el.matches(illustrations))return;
   reveal(el,running);
  }
  root.addEventListener('load',loaded,true);
